@@ -1,0 +1,34 @@
+// Forma de la guía de un proyecto del navegador. Cada proyecto vive en src/proyectos/<slug>/:
+//
+//   guia.ts          esta guía: los pasos con su consigna y sus pistas
+//   inicio/*.cs      los archivos con los que empieza el alumno (en el orden de `archivos`)
+//   pruebas/PasoN.cs las pruebas ocultas de cada paso: una clase PasoN con métodos [Prueba("…")]
+//   solucion/*.cs    una solución completa (herramientas/proyectos.mjs comprueba que pase todo)
+//
+// Las pruebas se compilan junto con los archivos del alumno. Para los programas de consola,
+// Programa.Correr("50", "25") corre su Program.cs «escribiendo» esas líneas y devuelve la Salida.
+
+export interface ArchivoGuia {
+  nombre: string;
+  /** Un archivo de apoyo que el alumno no necesita cambiar (se muestra, pero no se edita) */
+  soloLectura?: boolean;
+}
+
+export interface PasoGuia {
+  titulo: string;
+  /** Qué tiene que lograr. HTML corto: <code>, <b>, <i> */
+  consigna: string;
+  /** Pistas de menos a más concretas; se muestran de a una */
+  pistas: string[];
+}
+
+export interface GuiaProyecto {
+  /** Qué se construye, en dos o tres líneas (HTML) */
+  intro: string;
+  /** Cómo se ve el programa terminado, en la consola */
+  ejemplo?: string;
+  archivos: ArchivoGuia[];
+  /** Lo que aparece escrito en «Lo que escribes en la consola» al empezar */
+  entrada?: string;
+  pasos: PasoGuia[];
+}

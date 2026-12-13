@@ -3,13 +3,9 @@
    la línea de C#, el código) sobre base grafito neutra, y ámbar en gráficos y circuitos. Tipografía Oxanium · Inter · Fira Code.
    Solo modo oscuro. */
 
-@import '@fontsource/oxanium/600.css';
-@import '@fontsource/oxanium/700.css';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
-@import '@fontsource/fira-code/400.css';
-@import '@fontsource/fira-code/600.css';
+@import './fuentes.css';
+
+@view-transition { navigation: auto; }
 
 :root {
   --fondo: #0e1016; --lateral-fondo: rgba(14, 16, 22, 0.84); --superficie: #1b1e25; --superficie-2: #262a32; --hundido: rgba(0, 0, 0, .3);

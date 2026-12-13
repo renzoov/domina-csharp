@@ -100,3 +100,32 @@ Después de la fase 1: proyectos guiados en el navegador (varios archivos y prue
 - **Descargables:** `.zip` con una solución `src/` + `tests/` (xUnit), métodos con `NotImplementedException` y `// TODO`, README en español. La solución en otro `.zip`, detrás de un aviso. «Lo terminé» se marca a mano. `npm run proyectos` verifica (en una máquina con el SDK) que la solución pase todas las pruebas y que el inicio compile y falle, y arma los `.zip`; el build comprueba que nada cambió sin volver a verificar.
 - **Catálogo:** 1 Adivina el número (2) · 2 Dividir la cuenta (3) · 3 Boletín de notas (4) · 4 Validador de contraseñas (5) · 5 Agenda de contactos (6) · 6 Figuras y áreas (7) · 7 Inventario de tienda (8) · 8 Máquina expendedora (9) · 9 Calculadora de expresiones (10) · 10 Cola de prioridad genérica (11) · 11 Sistema de alertas (12) · 12 Análisis de ventas (14) · 13 Conversor de CSV a JSON (16) · 14 Descargador concurrente (18) · 15 Cola de trabajos (19) · 16 Lector de logs sin asignaciones (20) · 17 Tu propio analizador de Roslyn (21) · 18 Detective de memoria (28) · 19 Final: Gestor de tareas de consola (22) · 20 Final: Inspector de ensamblados (27). Entre paréntesis, la sección desde la que se enlaza.
 - **Primera tanda:** la infraestructura (galería, editor multiarchivo con pruebas, `.zip`) y los proyectos 1, 2, 3 y 13. Después, tandas de 3 o 4 en orden.
+
+## Diseño de la página de cada proyecto (2026-12-13)
+
+Se compararon 10 maquetas por tipo (navegador y descargable) con el contenido real de cada proyecto, y se eligió una por proyecto. Queda en el campo `diseno` de `src/data/proyectos.ts`.
+
+| Diseño | Proyectos |
+|---|---|
+| Taller (guía a la izquierda, editor a la derecha, pruebas debajo) | 1, 2 |
+| Banco de pruebas (chips de pasos, editor, un LED por prueba) | 3, 4, 5 |
+| Escena viva (un dibujo del programa que reacciona a las pruebas) | 6, 8, 10, 11 · descargables 14, 18 |
+| Ficha técnica (plano azul con la tabla de casos) | 7, 12 |
+| Misión (tarjeta de misión con checks y barra de avance) | 9 |
+| Explorador (árbol de archivos de la solución) | 13 |
+| Carátula (como la caja de un juego) | 15, 16 |
+| Terminal (la salida de `dotnet test`) | 17 |
+| Ficha de descarga (botón, pasos y tareas marcables) | 19 |
+| Tablero (recuadros con los números del proyecto) | 20 |
+
+Que cada proyecto tenga su diseño hace que no se sientan como la misma plantilla repetida; la base (editor, pruebas, guía) es común.
+
+## Proyectos del navegador: cómo están hechos (2026-12-13)
+
+- Cada proyecto vive en `src/proyectos/<slug>/`: `guia.ts` (pasos, consignas, pistas), `inicio/` (código con el que empieza el alumno), `pruebas/PasoN.cs` (pruebas ocultas de cada paso) y `solucion/` (solo para comprobar).
+- «Comprobar» compila los archivos del alumno con las pruebas de los pasos 1..actual y las corre en el motor (`Compilador.Probar`). El Program.cs del alumno sigue siendo el punto de entrada; el ejecutor de pruebas se llama por reflexión.
+- Para los programas de consola, `Programa.Correr("50", "25")` corre su Program.cs «escribiendo» esas líneas y devuelve lo que mostró. Si pide una línea de más, se corta ahí.
+- `npm run proyectos` (y el build) comprueba con el mismo motor de WebAssembly, en Node, que la solución pase todo y que el código de inicio todavía no pase el paso 1.
+- El progreso de cada proyecto (código y paso) se guarda en localStorage (`domina-csharp:proyecto:<slug>`); al terminar se marca `proyecto:<slug>` en el progreso general.
+- La sección Proyectos no tiene el menú lateral de las lecciones: va a todo el ancho, con un botón ámbar «Volver al curso» junto al título.
+- Las fuentes usan `font-display: optional` y se precargan las siete: no hay cambio de fuente (parpadeo) al abrir una página.

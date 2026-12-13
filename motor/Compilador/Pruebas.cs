@@ -4,9 +4,11 @@ using System.Text.Json;
 using Microsoft.CodeAnalysis;
 
 // Pruebas de los proyectos del navegador. Cada paso de un proyecto trae un archivo de pruebas
-// (Paso1.cs, Paso2.cs…) con una clase estática del mismo nombre y métodos marcados con [Prueba].
-// El motor los compila junto con los archivos del alumno (sin su Program.cs, que es solo para
-// probar a mano) y con FuentePruebas: un mini Assert parecido al de xUnit y el ejecutor.
+// («(pruebas)/Paso1.cs»…) con una clase estática PasoN y métodos marcados con [Prueba].
+// El motor los compila junto con TODOS los archivos del alumno (también su Program.cs, que sigue
+// siendo el punto de entrada) y con FuentePruebas: un mini Assert parecido al de xUnit, el ejecutor
+// y Programa.Correr, que corre el Program.cs del alumno «escribiéndole» líneas en la consola.
+// El ejecutor no es el Main: se llama por reflexión (EjecutorDePruebas.Correr).
 public static partial class Compilador
 {
     const string ArchivoPruebas = "(motor)/Pruebas.cs";
@@ -16,7 +18,7 @@ public static partial class Compilador
     public static async Task<string> Probar(string archivosJson)
     {
         var res = new ResultadoPruebas();
-        var compilacion = CompilarArchivos(LeerArchivos(archivosJson).Append(new Archivo(ArchivoPruebas, FuentePruebas)), "EjecutorDePruebas");
+        var compilacion = CompilarArchivos(LeerArchivos(archivosJson).Append(new Archivo(ArchivoPruebas, FuentePruebas)));
         using var ms = new MemoryStream();
         var emitido = compilacion.Emit(ms);
         var r = new Resultado();
@@ -25,9 +27,21 @@ public static partial class Compilador
         if (!emitido.Success) return JsonSerializer.Serialize(res, ContextoJson.Default.ResultadoPruebas);
         res.Compilo = true;
 
-        // Lo que el código del alumno escriba en la consola durante las pruebas no importa.
-        var (ensamblado, excepcion) = await EjecutarEnsamblado(ms.ToArray(), "", new StringWriter());
-        res.Excepcion = excepcion;
+        // Lo que el código del alumno escriba en la consola fuera de Programa.Correr no importa.
+        var anterior = Console.Out;
+        Console.SetOut(new StringWriter());
+        Assembly? ensamblado = null;
+        try
+        {
+            ensamblado = Assembly.Load(ms.ToArray());
+            var correr = ensamblado.GetType("EjecutorDePruebas")!.GetMethod("Correr")!;
+            await (Task)correr.Invoke(null, null)!;
+        }
+        catch (Exception ex)
+        {
+            res.Excepcion = (ex is TargetInvocationException { InnerException: { } i } ? i : ex).ToString();
+        }
+        finally { Console.SetOut(anterior); }
         if (ensamblado?.GetType("EjecutorDePruebas")?.GetField("Resultados")?.GetValue(null) is System.Collections.IEnumerable lista)
             foreach (var x in lista)
             {
@@ -123,6 +137,74 @@ public static partial class Compilador
             };
         }
 
+        /// <summary>El programa pidió una línea más de las que la prueba le «escribió».</summary>
+        public sealed class FinDeEntrada() : Exception("el programa pidió más datos de los que le escribió la prueba");
+
+        /// <summary>Lo que mostró el Program.cs del alumno al correrlo con Programa.Correr.</summary>
+        public sealed class Salida(string texto, bool pidioMas)
+        {
+            /// <summary>Todo lo que escribió, con lo que «tecleó» la prueba incluido (como en la consola).</summary>
+            public string Texto { get; } = texto.Replace("\r", "");
+            /// <summary>Si quiso leer otra línea cuando la prueba ya no tenía más que escribir.</summary>
+            public bool PidioMas { get; } = pidioMas;
+            /// <summary>Las líneas, sin espacios al final y sin las vacías del final.</summary>
+            public string[] Lineas => Texto.TrimEnd().Split('\n').Select(l => l.TrimEnd()).ToArray();
+            /// <summary>La última línea con texto.</summary>
+            public string Ultima => Lineas.LastOrDefault() ?? "";
+            /// <summary>Cuántas líneas contienen el texto.</summary>
+            public int Cuantas(string texto) => Lineas.Count(l => l.Contains(texto));
+            public override string ToString() => Texto;
+        }
+
+        /// <summary>Corre el Program.cs del alumno como si alguien escribiera las líneas en la consola.</summary>
+        public static class Programa
+        {
+            public static async Task<Salida> Correr(params string[] lineas)
+            {
+                var salida = new StringWriter();
+                var lector = new LectorDePrueba(lineas, salida);
+                // Console.In no se puede leer en WebAssembly (lanza PlatformNotSupportedException): solo se reemplaza.
+                var outAnt = Console.Out;
+                Console.SetOut(salida);
+                Console.SetIn(lector);
+                try
+                {
+                    var entrada = typeof(Programa).Assembly.EntryPoint!;
+                    var asincrono = entrada.ReturnType == typeof(Task) || entrada.ReturnType == typeof(Task<int>)
+                        ? entrada
+                        : entrada.DeclaringType!.GetMethods(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
+                            .FirstOrDefault(m => m != entrada && typeof(Task).IsAssignableFrom(m.ReturnType) && m.GetParameters().Length == entrada.GetParameters().Length);
+                    var args = entrada.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };
+                    try
+                    {
+                        if (asincrono is not null) await (Task)asincrono.Invoke(null, args)!;
+                        else entrada.Invoke(null, args);
+                    }
+                    catch (Exception ex)
+                    {
+                        var real = ex is TargetInvocationException { InnerException: { } i } ? i : ex;
+                        if (real is not FinDeEntrada)
+                            throw new FalloDePrueba($"tu programa se detuvo con {real.GetType().Name}: {real.Message}\n--- lo que mostró ---\n{salida.ToString().TrimEnd()}");
+                    }
+                }
+                finally { Console.SetOut(outAnt); Console.SetIn(TextReader.Null); }
+                return new Salida(salida.ToString(), lector.Agotado);
+            }
+
+            sealed class LectorDePrueba(string[] lineas, TextWriter eco) : TextReader
+            {
+                int i;
+                public bool Agotado { get; private set; }
+                public override string? ReadLine()
+                {
+                    if (i >= lineas.Length) { Agotado = true; throw new FinDeEntrada(); }
+                    eco.WriteLine(lineas[i]);
+                    return lineas[i++];
+                }
+                public override int Peek() => i < lineas.Length ? (lineas[i].Length > 0 ? lineas[i][0] : '\n') : -1;
+            }
+        }
+
         public sealed class ResultadoDePrueba
         {
             public string Paso = "";
@@ -136,7 +218,7 @@ public static partial class Compilador
         {
             public static List<ResultadoDePrueba> Resultados = new();
 
-            public static async Task Main()
+            public static async Task Correr()
             {
                 var pasos = typeof(EjecutorDePruebas).Assembly.GetTypes()
                     .Where(t => t.Name.StartsWith("Paso") && int.TryParse(t.Name[4..], out _))

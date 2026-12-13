@@ -55,6 +55,8 @@ export interface Resultado {
   excepcion: string | null;
   msCompilacion: number;
   msEjecucion: number;
+  /** Solo en proyectos: el programa pidió otra línea y la caja de la consola no tenía más */
+  entradaAgotada?: boolean;
 }
 
 /** Un nodo o token del árbol de sintaxis (claves cortas para que el JSON pese poco). */

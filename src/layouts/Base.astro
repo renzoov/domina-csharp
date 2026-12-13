@@ -7,10 +7,15 @@ import FondoPistas from '../components/FondoPistas.astro';
 import SelectorLineas from '../components/SelectorLineas.astro';
 import { lineaDe } from '../data/temario';
 import { REPO, REPORTAR } from '../data/sitio';
+// Las siete fuentes que usa el sitio (src/styles/fuentes.css), precargadas para que lleguen antes del
+// primer pintado: con font-display: optional, la que no llega a tiempo no se usa en esa página.
+import fTitulo6 from '@fontsource/oxanium/files/oxanium-latin-600-normal.woff2?url';
 import fTitulo from '@fontsource/oxanium/files/oxanium-latin-700-normal.woff2?url';
 import fTexto from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import fTexto6 from '@fontsource/inter/files/inter-latin-600-normal.woff2?url';
+import fTexto7 from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import fMono from '@fontsource/fira-code/files/fira-code-latin-400-normal.woff2?url';
+import fMono6 from '@fontsource/fira-code/files/fira-code-latin-600-normal.woff2?url';
 
 interface Props {
   titulo: string;
@@ -23,7 +28,7 @@ const { titulo, descripcion, linea, noindex } = Astro.props;
 const canonica = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site).href;
 const l = lineaDe(linea);
 const conLado = Astro.slots.has('lado');
-const FUENTES = [fTitulo, fTexto, fTexto6, fMono];
+const FUENTES = [fTitulo, fTitulo6, fTexto, fTexto6, fTexto7, fMono, fMono6];
 ---
 <!doctype html>
 <html lang="es" style={`--linea:${l?.color ?? 'var(--l1)'}`}>
@@ -127,6 +132,9 @@ const FUENTES = [fTitulo, fTexto, fTexto6, fMono];
   .zona { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
   .cabecera { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px 24px; padding: 16px var(--margen) 0; }
   .sin-lado .cabecera { justify-content: space-between; }
+  /* Sin menú lateral (Proyectos) el contenido va centrado, como un sitio aparte dentro del curso */
+  .sin-lado .zona { width: 100%; max-width: 1360px; margin-inline: auto; }
+
   .derecha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
   .pie { margin-top: auto; padding: 0 var(--margen) 28px; }

@@ -1,0 +1,5 @@
+# Cloudflare Pages: los archivos de /_astro llevan un hash en el nombre (cambian de nombre si cambian),
+# así que se pueden guardar para siempre. Sin esto, cada página nueva vuelve a preguntar por las fuentes
+# y el CSS antes de usarlos.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

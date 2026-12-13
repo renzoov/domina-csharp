@@ -14,7 +14,7 @@ import { forceLinting, linter, lintGutter, type Diagnostic as Marca } from '@cod
 import { tags as t } from '@lezer/highlight';
 import { indentWithTab } from '@codemirror/commands';
 import { autocompletion, type Completion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete';
-import { MotorCSharp, TiempoAgotado, type Resultado } from './csharp';
+import { MotorCSharp, TiempoAgotado, type ArchivoFuente, type Resultado, type ResultadoCompletar } from './csharp';
 
 // ---------- El motor: uno solo por página ----------
 
@@ -52,7 +52,12 @@ const resaltado = HighlightStyle.define([
 const letra = /[\p{L}\p{N}_]/u;
 const prioridad: Record<string, number> = { variable: 3, function: 2, property: 1, method: 1, constant: 1, keyword: -1 };
 
-async function completarCSharp(ctx: CompletionContext): Promise<CompletionResult | null> {
+type PedirSugerencias = (texto: string, posicion: number, inicial: string) => Promise<ResultadoCompletar>;
+const sugerenciasDeUnArchivo: PedirSugerencias = (texto, posicion, inicial) => obtenerMotor().completar(texto, posicion, inicial);
+
+const completarCon = (pedir: PedirSugerencias) => (ctx: CompletionContext) => completarCSharp(ctx, pedir);
+
+async function completarCSharp(ctx: CompletionContext, pedir: PedirSugerencias): Promise<CompletionResult | null> {
   if (!listo) return null;
   const palabra = ctx.matchBefore(/[\p{L}\p{N}_]*$/u)!;
   const trasPunto = ctx.state.sliceDoc(palabra.from - 1, palabra.from) === '.';
@@ -63,7 +68,7 @@ async function completarCSharp(ctx: CompletionContext): Promise<CompletionResult
   const texto = ctx.state.doc.toString();
 
   let r;
-  try { r = await obtenerMotor().completar(texto, palabra.from, inicial); } catch { return null; }
+  try { r = await pedir(texto, palabra.from, inicial); } catch { return null; }
   if (ctx.aborted || r.elementos.length === 0) return null;
 
   const opciones = r.elementos.map((e): Completion => ({
@@ -98,14 +103,16 @@ const temaSugerencias = EditorView.theme({
 
 export interface Editor { vista: EditorView; codigo(): string; poner(codigo: string): void }
 
-export function crearEditor(caja: HTMLElement, codigo: string, ejecutar: () => void, ajustar = false): Editor {
+type PedirDiagnosticos = (texto: string) => Promise<Resultado['diagnosticos']>;
+
+function extensiones(diagnosticos: PedirDiagnosticos, sugerencias: PedirSugerencias, ejecutar: () => void, ajustar: boolean, soloLectura = false) {
   const diagnosticar = linter(async (vista) => {
     if (!listo) return [];
     const texto = vista.state.doc.toString();
-    let r: Resultado;
-    try { r = await obtenerMotor().diagnosticar(texto); } catch { return []; }
+    let ds: Resultado['diagnosticos'];
+    try { ds = await diagnosticos(texto); } catch { return []; }
     if (vista.state.doc.toString() !== texto) return [];
-    return r.diagnosticos.map((d): Marca => {
+    return ds.map((d): Marca => {
       const doc = vista.state.doc;
       const linea = doc.line(Math.min(Math.max(d.linea, 1), doc.lines));
       const desde = Math.min(linea.from + d.columna - 1, linea.to);
@@ -116,15 +123,11 @@ export function crearEditor(caja: HTMLElement, codigo: string, ejecutar: () => v
     });
   }, { delay: 450 });
 
-  const vista = new EditorView({
-    parent: caja,
-    state: EditorState.create({
-      doc: codigo,
-      extensions: [
+  return [
         basicSetup,
         StreamLanguage.define(csharp),
         // «override»: solo Roslyn; el modo clike trae su propia lista de palabras clave, sin contexto.
-        autocompletion({ override: [completarCSharp] }),
+        autocompletion({ override: [completarCon(sugerencias)] }),
         temaSugerencias,
         syntaxHighlighting(resaltado),
         indentUnit.of('    '),
@@ -135,7 +138,16 @@ export function crearEditor(caja: HTMLElement, codigo: string, ejecutar: () => v
         ...(ajustar ? [EditorView.lineWrapping] : []),
         diagnosticar,
         EditorView.contentAttributes.of({ 'aria-label': 'Editor de código C#', spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
-      ],
+        ...(soloLectura ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : []),
+  ];
+}
+
+export function crearEditor(caja: HTMLElement, codigo: string, ejecutar: () => void, ajustar = false): Editor {
+  const vista = new EditorView({
+    parent: caja,
+    state: EditorState.create({
+      doc: codigo,
+      extensions: extensiones(async (t) => (await obtenerMotor().diagnosticar(t)).diagnosticos, sugerenciasDeUnArchivo, ejecutar, ajustar),
     }),
   });
   // Cuando el motor termina de cargar, se revisa el código que ya está escrito.
@@ -144,6 +156,69 @@ export function crearEditor(caja: HTMLElement, codigo: string, ejecutar: () => v
     vista,
     codigo: () => vista.state.doc.toString(),
     poner: (c) => vista.dispatch({ changes: { from: 0, to: vista.state.doc.length, insert: c } }),
+  };
+}
+
+// ---------- Un editor con varios archivos (proyectos) ----------
+
+export interface ArchivoEditable { nombre: string; codigo: string; soloLectura?: boolean }
+
+export interface EditorArchivos {
+  vista: EditorView;
+  /** Todos los archivos con su contenido actual */
+  archivos(): ArchivoFuente[];
+  /** El archivo que se está viendo */
+  actual(): string;
+  abrir(nombre: string): void;
+  poner(nombre: string, codigo: string): void;
+  /** Se llama cada vez que cambia el texto de algún archivo */
+  alCambiar(f: () => void): void;
+}
+
+/** Un solo EditorView que cambia de estado al cambiar de pestaña: cada archivo guarda su propio deshacer. */
+export function crearEditorArchivos(caja: HTMLElement, lista: ArchivoEditable[], ejecutar: () => void): EditorArchivos {
+  const estados = new Map<string, EditorState>();
+  const cambios = new Set<() => void>();
+  let actual = lista[0].nombre;
+  const contenido = (nombre: string) => (nombre === actual ? vista.state : estados.get(nombre)!).doc.toString();
+  const todos = (): ArchivoFuente[] => lista.map((a) => ({ nombre: a.nombre, codigo: contenido(a.nombre) }));
+  // Roslyn compila el proyecto entero, pero el editor solo marca los errores del archivo abierto.
+  const diagnosticos = (nombre: string): PedirDiagnosticos => async (texto) => {
+    const archivos = todos().map((a) => (a.nombre === nombre ? { ...a, codigo: texto } : a));
+    return (await obtenerMotor().diagnosticarArchivos(archivos)).diagnosticos.filter((d) => d.archivo === nombre);
+  };
+  const sugerencias = (nombre: string): PedirSugerencias => async (texto, posicion, inicial) => {
+    const archivos = todos().map((a) => (a.nombre === nombre ? { ...a, codigo: texto } : a));
+    return obtenerMotor().completarArchivos(archivos, nombre, posicion, inicial);
+  };
+  const avisar = EditorView.updateListener.of((u) => { if (u.docChanged) cambios.forEach((f) => f()); });
+  for (const a of lista)
+    estados.set(a.nombre, EditorState.create({
+      doc: a.codigo,
+      extensions: [...extensiones(diagnosticos(a.nombre), sugerencias(a.nombre), ejecutar, false, a.soloLectura), avisar],
+    }));
+  const vista = new EditorView({ parent: caja, state: estados.get(actual)! });
+  alListo.add(() => forceLinting(vista));
+  return {
+    vista,
+    archivos: todos,
+    actual: () => actual,
+    abrir(nombre) {
+      if (nombre === actual) return;
+      estados.set(actual, vista.state);
+      actual = nombre;
+      vista.setState(estados.get(nombre)!);
+      if (listo) forceLinting(vista);
+    },
+    poner(nombre, codigo) {
+      if (nombre === actual) vista.dispatch({ changes: { from: 0, to: vista.state.doc.length, insert: codigo } });
+      else {
+        const e = estados.get(nombre)!;
+        estados.set(nombre, e.update({ changes: { from: 0, to: e.doc.length, insert: codigo } }).state);
+        cambios.forEach((f) => f());
+      }
+    },
+    alCambiar: (f) => { cambios.add(f); },
   };
 }
 
@@ -163,11 +238,12 @@ export function limpiarTraza(ex: string): string {
 export function pintarResultado(pre: HTMLElement, r: Resultado) {
   if (!r.compilo) {
     const errores = r.diagnosticos.filter((d) => d.severidad === 'Error');
-    pre.innerHTML = errores.map((d) => `<span class="error">(${d.linea},${d.columna}): error ${d.id}: ${escapar(d.mensaje)}</span>`).join('\n');
+    pre.innerHTML = errores.map((d) => `<span class="error">${d.archivo && d.archivo !== 'Program.cs' ? escapar(d.archivo) : ''}(${d.linea},${d.columna}): error ${d.id}: ${escapar(d.mensaje)}</span>`).join('\n');
     return;
   }
   let html = escapar(r.salida.replace(/\s+$/, ''));
   if (r.excepcion) html += `${html ? '\n' : ''}<span class="excepcion">Excepción no controlada: ${escapar(limpiarTraza(r.excepcion))}</span>`;
+  if (r.entradaAgotada) html += `${html ? '\n' : ''}<span class="aviso">(Pidió otra línea y la caja de la consola no tiene más: el programa se detuvo aquí.)</span>`;
   if (!html) html = '<span class="aviso">(no escribe nada)</span>';
   const avisos = r.diagnosticos.filter((d) => d.severidad !== 'Error').length;
   if (avisos) html += `\n<span class="aviso">${avisos === 1 ? '1 advertencia' : `${avisos} advertencias`} del compilador: pasa el mouse por lo subrayado.</span>`;

@@ -1,18 +1,18 @@
 ---
 // Galería de proyectos: los 20, agrupados por nivel. Cada reto de sección enlaza los que desbloquea.
 import Base from '../../layouts/Base.astro';
-import MenuLinea from '../../components/MenuLinea.astro';
-import Apoyo from '../../components/Apoyo.astro';
+import Volver from '../../components/proyectos/Volver.astro';
 import TarjetaProyecto from '../../components/proyectos/TarjetaProyecto.astro';
-import { LINEAS } from '../../data/temario';
 import { NIVELES, PROYECTOS, type Nivel } from '../../data/proyectos';
 
 const grupos = (Object.keys(NIVELES) as Nivel[]).map((n) => ({ nivel: n, proyectos: PROYECTOS.filter((p) => p.nivel === n) }));
 const publicados = PROYECTOS.filter((p) => p.publicado).length;
 ---
 <Base titulo="Proyectos · domina.csharp" descripcion="Veinte proyectos para practicar C# de verdad: en el navegador con pruebas automáticas, o descargables para resolver con dotnet test.">
-  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/proyectos" />
-  <Apoyo titulo="Proyectos" texto="Programas completos para juntar lo que aprendiste. Los <b>del navegador</b> se resuelven aquí mismo, paso a paso, y cada paso se comprueba con pruebas automáticas. Los <b>descargables</b> son una solución de .NET para abrir en tu editor y resolver con <code>dotnet test</code>. Cada reto de sección te avisa cuando desbloqueas uno.">
+  <main id="contenido" class="proyectos" tabindex="-1" data-pagefind-body data-pagefind-filter="linea:Para el camino" data-pagefind-meta="seccion:Proyectos">
+    <p class="etiqueta">¿Listo para construir?</p>
+    <div class="titulo"><h1>Proyectos</h1><Volver href="/" texto="Volver al curso" /></div>
+    <p class="entrada">Programas completos para juntar lo que aprendiste. Los <b>del navegador</b> se resuelven aquí mismo, paso a paso, y cada paso se comprueba con pruebas automáticas. Los <b>descargables</b> son una solución de .NET para abrir en tu editor y resolver con <code>dotnet test</code>. Cada reto de sección te avisa cuando desbloqueas uno.</p>
     <ul class="resumen" aria-label="Resumen">
       <li><b>{PROYECTOS.length}</b> proyectos</li>
       <li><b>{PROYECTOS.filter((p) => p.tipo === 'navegador').length}</b> en el navegador</li>
@@ -28,7 +28,7 @@ const publicados = PROYECTOS.filter((p) => p.publicado).length;
         </div>
       </section>
     ))}
-  </Apoyo>
+  </main>
 </Base>
 
 <script>
@@ -44,6 +44,12 @@ const publicados = PROYECTOS.filter((p) => p.publicado).length;
 </script>
 
 <style>
+  .proyectos { width: 100%; padding: clamp(20px, 4vw, 44px) var(--margen) 72px; outline: none; }
+  .titulo { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; margin: 8px 0 14px; }
+  h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); margin: 0; }
+  .entrada { color: var(--texto-2); max-width: 72ch; font-size: 1.08rem; margin: 0 0 24px; }
+  .entrada :global(b) { color: var(--negrita); }
+  h2 { font-size: 1.6rem; margin: 44px 0 16px; color: var(--l2); }
   .resumen { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 0 0 8px; padding: 0; font: 500 .85rem var(--mono); color: var(--texto-3); }
   .resumen b { color: var(--acento); font-size: 1.05rem; }
   .obras { font-style: italic; }

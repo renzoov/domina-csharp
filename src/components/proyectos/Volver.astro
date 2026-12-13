@@ -1,0 +1,38 @@
+---
+// Botón para salir de Proyectos y volver al curso: va al lado del título, en ámbar y animado para que se note
+// que por ahí se regresa (la sección de Proyectos no tiene el menú lateral de las lecciones).
+interface Props { href: string; texto: string }
+const { href, texto } = Astro.props;
+---
+<a class="volver" href={href}>
+  <span class="v-flecha" aria-hidden="true">←</span>
+  <span>{texto}</span>
+</a>
+
+<style>
+  .volver {
+    position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; flex: none;
+    padding: 10px 18px 10px 14px; border-radius: 999px; text-decoration: none;
+    font: 700 .95rem/1 var(--cuerpo); color: var(--l2);
+    border: 1.5px solid var(--l2); background: color-mix(in srgb, var(--l2) 12%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--l2) 50%, transparent);
+    animation: v-pulso 2.4s ease-out infinite;
+    transition: background .2s, color .2s, transform .2s;
+  }
+  /* Un brillo que cruza el botón cada tanto */
+  .volver::after {
+    content: ''; position: absolute; inset: 0 auto 0 -60%; width: 40%;
+    background: linear-gradient(100deg, transparent, rgb(255 230 170 / .45), transparent);
+    transform: skewX(-20deg); animation: v-brillo 3.6s ease-in-out infinite;
+  }
+  .v-flecha {
+    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--l2); color: #1a1205; font-weight: 800; animation: v-empuja 1.2s ease-in-out infinite;
+  }
+  .volver:hover, .volver:focus-visible { background: var(--l2); color: #1a1205; transform: translateX(-3px); animation-play-state: paused; }
+  .volver:hover .v-flecha, .volver:focus-visible .v-flecha { background: #1a1205; color: var(--l2); }
+  @keyframes v-pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--l2) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px transparent; } }
+  @keyframes v-brillo { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+  @keyframes v-empuja { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .volver, .volver::after, .v-flecha { animation: none; } }
+</style>

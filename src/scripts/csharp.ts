@@ -80,7 +80,8 @@ export class MotorCSharp {
   // ---------- Proyectos de varios archivos ----------
 
   ejecutarArchivos(archivos: ArchivoFuente[], entrada = ''): Promise<Resultado> {
-    return this.pedir({ tipo: 'ejecutarArchivos', archivos, entrada });
+    // La primera compilación de un proyecto, con el motor recién cargado, puede tardar varios segundos.
+    return this.pedir({ tipo: 'ejecutarArchivos', archivos, entrada }, 15000);
   }
 
   diagnosticarArchivos(archivos: ArchivoFuente[]): Promise<Resultado> {
@@ -93,10 +94,10 @@ export class MotorCSharp {
 
   /** Compila los archivos con las pruebas ocultas de los pasos y las corre. */
   probar(archivos: ArchivoFuente[]): Promise<ResultadoPruebas> {
-    return this.pedir<ResultadoPruebas>({ tipo: 'probar', archivos });
+    return this.pedir<ResultadoPruebas>({ tipo: 'probar', archivos }, 25000);
   }
 
-  private async pedir<R = Resultado>(m: SinId<MensajeAlWorker>): Promise<R> {
+  private async pedir<R = Resultado>(m: SinId<MensajeAlWorker>, msMaximo = this.msMaximo): Promise<R> {
     await this.listo;
     const id = this.siguienteId++;
     return new Promise<R>((resolver, rechazar) => {
@@ -104,8 +105,8 @@ export class MotorCSharp {
         this.limpiar(id);
         this.worker.terminate();
         this.crear();
-        rechazar(new TiempoAgotado(this.msMaximo));
-      }, this.msMaximo);
+        rechazar(new TiempoAgotado(msMaximo));
+      }, msMaximo);
       this.pendientes.set(id, (r) => {
         clearTimeout(reloj);
         resolver(r);

@@ -102,9 +102,11 @@ public static partial class Compilador
     /// <summary>Ejecuta un proyecto de varios archivos (su Program.cs).</summary>
     [JSExport]
     public static async Task<string> EjecutarArchivos(string archivosJson, string entrada) =>
-        Json(await CompilarYEjecutar(CompilarArchivos(LeerArchivos(archivosJson)), entrada));
+        Json(await CompilarYEjecutar(CompilarArchivos(LeerArchivos(archivosJson)), entrada, cortarAlAgotar: true));
 
-    static async Task<Resultado> CompilarYEjecutar(CSharpCompilation compilacion, string entrada)
+    /// <param name="cortarAlAgotar">Los proyectos son interactivos (un juego que pregunta y pregunta): cuando se acaban las
+    /// líneas de la caja de la consola, el programa se detiene en vez de recibir null para siempre.</param>
+    static async Task<Resultado> CompilarYEjecutar(CSharpCompilation compilacion, string entrada, bool cortarAlAgotar = false)
     {
         var res = new Resultado();
         var reloj = Stopwatch.StartNew();
@@ -118,19 +120,24 @@ public static partial class Compilador
         // Ejecutar capturando la consola.
         var salida = new StringWriter();
         reloj.Restart();
-        (_, res.Excepcion) = await EjecutarEnsamblado(ms.ToArray(), entrada, salida);
+        (_, res.Excepcion) = await EjecutarEnsamblado(ms.ToArray(), entrada, salida, cortarAlAgotar);
         res.MsEjecucion = reloj.ElapsedMilliseconds;
         res.Salida = salida.ToString();
+        if (res.Excepcion == EntradaAgotada.Marca)
+        {
+            res.Excepcion = null;
+            res.EntradaAgotada = true;
+        }
         return res;
     }
 
     /// <summary>Carga el ensamblado y corre su punto de entrada con la consola redirigida.</summary>
-    static async Task<(Assembly? ensamblado, string? excepcion)> EjecutarEnsamblado(byte[] imagen, string entrada, StringWriter salida)
+    static async Task<(Assembly? ensamblado, string? excepcion)> EjecutarEnsamblado(byte[] imagen, string entrada, StringWriter salida, bool cortarAlAgotar = false)
     {
         var anterior = Console.Out;
         Console.SetOut(salida);
         // En el navegador Console.In no existe: el texto de entrada se inyecta con SetIn.
-        try { Console.SetIn(new EcoLector(entrada ?? "", salida)); } catch (PlatformNotSupportedException) { }
+        try { Console.SetIn(cortarAlAgotar ? new LectorQueCorta(entrada ?? "", salida) : new EcoLector(entrada ?? "", salida)); } catch (PlatformNotSupportedException) { }
         Assembly? ensamblado = null;
         try
         {
@@ -152,9 +159,17 @@ public static partial class Compilador
                 puntoEntrada.Invoke(null, args);
             return (ensamblado, null);
         }
+        catch (TargetInvocationException ex) when (ex.InnerException is EntradaAgotada)
+        {
+            return (ensamblado, EntradaAgotada.Marca);
+        }
         catch (TargetInvocationException ex) when (ex.InnerException is not null)
         {
             return (ensamblado, ex.InnerException.ToString());
+        }
+        catch (EntradaAgotada)
+        {
+            return (ensamblado, EntradaAgotada.Marca);
         }
         catch (Exception ex)
         {
@@ -179,6 +194,23 @@ public class Resultado
     public string? Excepcion { get; set; }
     public long MsCompilacion { get; set; }
     public long MsEjecucion { get; set; }
+    /// <summary>El programa pidió otra línea y la caja de la consola ya no tenía (solo en proyectos).</summary>
+    public bool EntradaAgotada { get; set; }
+}
+
+/// <summary>Se lanza dentro del programa del alumno cuando pide una línea que no hay; el motor la atrapa.</summary>
+sealed class EntradaAgotada() : Exception("Se acabaron las líneas de la caja de la consola.")
+{
+    public const string Marca = "(entrada agotada)";
+}
+
+/// <summary>Como EcoLector, pero en vez de devolver null al terminarse el texto, detiene el programa.</summary>
+sealed class LectorQueCorta(string texto, TextWriter eco) : TextReader
+{
+    private readonly EcoLector lector = new(texto, eco);
+    public override string? ReadLine() => lector.ReadLine() ?? throw new EntradaAgotada();
+    public override int Read() { var c = lector.Read(); return c >= 0 ? c : throw new EntradaAgotada(); }
+    public override int Peek() => lector.Peek();
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

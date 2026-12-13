@@ -1,0 +1,255 @@
+---
+// Espacio de trabajo de un proyecto del navegador: guía por pasos, editor de varios archivos, pruebas
+// ocultas por paso y consola. Dos diseños (elegidos por proyecto en src/data/proyectos.ts):
+//   taller  la guía a la izquierda; el editor, las pruebas y la consola a la derecha
+//   banco   los pasos como chips unidos por una pista; en el centro la consigna y el editor; a la
+//           derecha un «banco de pruebas» con un LED por prueba
+// El comportamiento es el mismo en los dos (src/scripts/proyecto.ts): se engancha a los data-*.
+import type { GuiaProyecto } from '../../proyectos/tipos';
+
+interface Props {
+  slug: string;
+  diseno: 'taller' | 'banco';
+  guia: GuiaProyecto;
+  /** Código de inicio de cada archivo, en el orden de guia.archivos */
+  inicio: string[];
+  /** Código de las pruebas de cada paso */
+  pruebas: string[];
+}
+const { slug, diseno, guia, inicio, pruebas } = Astro.props;
+const datos = {
+  slug,
+  archivos: guia.archivos.map((a, i) => ({ nombre: a.nombre, codigo: inicio[i], soloLectura: a.soloLectura ?? false })),
+  pruebas,
+  pasos: guia.pasos.map((p) => p.titulo),
+  entrada: guia.entrada ?? '',
+};
+const n = guia.pasos.length;
+---
+<div class:list={['espacio', diseno]} data-espacio>
+  <script type="application/json" data-datos set:html={JSON.stringify(datos).replace(/</g, '\\u003c')} />
+
+  {diseno === 'banco' && (
+    <ol class="chips" aria-label="Pasos">
+      {guia.pasos.map((p, i) => (
+        <li><button type="button" class="chip" data-ir={i} disabled={i > 0}><span>{String(i + 1).padStart(2, '0')}</span><small>{p.titulo}</small></button></li>
+      ))}
+    </ol>
+  )}
+
+  <section class="guia" aria-label="Guía">
+    <p class="g-et">Paso <span data-num>1</span> de {n}</p>
+    {guia.pasos.map((p, i) => (
+      <div class="consigna" data-consigna={i} hidden={i > 0}>
+        <h3>{p.titulo}</h3>
+        <p set:html={p.consigna} />
+        <div class="pistas">
+          <ol>{p.pistas.map((t) => <li hidden set:html={t} />)}</ol>
+          <button type="button" class="enlace" data-pista>Pedir una pista <span>(1 de {p.pistas.length})</span></button>
+        </div>
+      </div>
+    ))}
+    {diseno === 'taller' && (
+      <ol class="g-lista" aria-label="Pasos">
+        {guia.pasos.map((p, i) => (
+          <li><button type="button" data-ir={i} disabled={i > 0}><i>{i + 1}</i><span>{p.titulo}</span></button></li>
+        ))}
+      </ol>
+    )}
+    {guia.ejemplo && (
+      <details class="ejemplo">
+        <summary>Cómo se ve terminado</summary>
+        <pre>{guia.ejemplo}</pre>
+      </details>
+    )}
+  </section>
+
+  <div class="trabajo">
+    <div class="tabs" role="tablist" aria-label="Archivos">
+      {guia.archivos.map((a, i) => (
+        <button type="button" role="tab" data-tab={a.nombre} aria-selected={i === 0 ? 'true' : 'false'} title={a.soloLectura ? 'Archivo de apoyo: no hace falta cambiarlo' : undefined}>
+          {a.nombre}{a.soloLectura && <span class="candado" aria-label="(solo lectura)">🔒</span>}
+        </button>
+      ))}
+    </div>
+    <div class="editor" data-editor></div>
+    <div class="barra">
+      {diseno === 'taller' && <button type="button" class="b1" data-comprobar>Comprobar paso 1</button>}
+      <button type="button" class="b2" data-ejecutar title="Ctrl+Enter">Ejecutar ▶</button>
+      <button type="button" class="enlace" data-reiniciar>Empezar de nuevo</button>
+      {diseno === 'taller' && <span class="resumen" data-resumen aria-live="polite"></span>}
+    </div>
+    {diseno === 'taller' && <ul class="pruebas lista" data-pruebas aria-label="Pruebas del paso"></ul>}
+    <div class="consola">
+      <label>
+        <span>Lo que escribes en la consola <small>(una línea por cada ReadLine)</small></span>
+        <textarea data-entrada spellcheck="false" rows="3"></textarea>
+      </label>
+      <div class="salida-caja">
+        <span class="c-et">Consola</span>
+        <pre class="salida" data-salida>Pulsa «Ejecutar ▶» para correr tu Program.cs.</pre>
+      </div>
+    </div>
+  </div>
+
+  {diseno === 'banco' && (
+    <aside class="banco-pruebas" aria-label="Banco de pruebas">
+      <p class="g-et">Banco de pruebas</p>
+      <ul class="pruebas led" data-pruebas></ul>
+      <div class="medidor" aria-hidden="true"><span data-medidor></span></div>
+      <p class="resumen" data-resumen aria-live="polite"></p>
+      <button type="button" class="b1" data-comprobar>Comprobar paso 1</button>
+    </aside>
+  )}
+
+  <div class="final" data-final hidden>
+    <p class="f-titulo">¡Proyecto terminado!</p>
+    <p>Pasaste las pruebas de los {n} pasos. Puedes seguir mejorándolo: el código queda guardado en este navegador.</p>
+    <a href="/proyectos">Ver los otros proyectos →</a>
+  </div>
+</div>
+
+<script>
+  import { montarProyecto } from '../../scripts/proyecto';
+  document.querySelectorAll<HTMLElement>('[data-espacio]').forEach(montarProyecto);
+</script>
+
+<style>
+  .espacio { display: grid; gap: 18px; margin-top: 8px; }
+  .taller { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); align-items: start; }
+  .banco { grid-template-columns: 150px minmax(0, 1fr) 270px; align-items: start; }
+  .banco .guia { grid-column: 2; grid-row: 1; }
+  .banco .trabajo { grid-column: 2; grid-row: 2; }
+  .banco .chips { grid-column: 1; grid-row: 1 / 3; }
+  .banco .banco-pruebas { grid-column: 3; grid-row: 1 / 3; position: sticky; top: 16px; }
+  .final { grid-column: 1 / -1; }
+
+  .g-et { margin: 0 0 4px; font: 600 .7rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--l3); }
+  button { cursor: pointer; }
+  .b1, .b2 { font: 700 .84rem/1 var(--cuerpo); padding: 10px 14px; border-radius: var(--radio-chico); border: 1px solid transparent; }
+  .b1 { background: var(--acento); color: var(--sobre-acento); }
+  .b2 { background: var(--superficie-2); color: var(--texto); border-color: var(--borde-fuerte); }
+  .b1:hover { filter: brightness(1.1); } .b2:hover { border-color: var(--acento); }
+  .b1:disabled, .b2:disabled { opacity: .6; cursor: progress; }
+  .enlace { background: none; border: 0; padding: 0; color: var(--l2); font: 600 .84rem var(--cuerpo); text-decoration: underline; text-underline-offset: 3px; }
+  .enlace span { color: var(--texto-3); font-weight: 400; }
+
+  /* ---------- Guía ---------- */
+  .guia { padding: 16px; border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde); }
+  .taller .guia { position: sticky; top: 16px; }
+  .banco .guia { border-left: 3px solid var(--acento); background: color-mix(in srgb, var(--acento) 8%, var(--superficie)); }
+  .consigna h3 { margin: 2px 0 8px; font: 700 1.25rem var(--titulo); color: var(--l2); }
+  .consigna > p { margin: 0 0 10px; color: var(--texto-2); line-height: 1.6; }
+  .consigna :global(code) { color: var(--texto); }
+  .consigna :global(b) { color: var(--negrita); }
+  .pistas ol { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 6px; color: var(--texto-2); font-size: .92rem; }
+  .pistas li::marker { color: var(--l2); font-weight: 700; }
+  .pistas li { animation: aparece .3s ease-out; }
+  @keyframes aparece { from { opacity: 0; transform: translateY(-4px); } }
+  .g-lista { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px dashed var(--borde-fuerte); display: grid; gap: 4px; }
+  .g-lista button { width: 100%; display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 6px; border: 0; background: none; color: var(--texto-3); font: 500 .9rem var(--cuerpo); text-align: left; }
+  .g-lista button:not(:disabled):hover { background: var(--superficie-2); }
+  .g-lista button:disabled { opacity: .5; cursor: not-allowed; }
+  .g-lista i { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 5px; border: 1.5px solid var(--borde-fuerte); font: 700 .72rem var(--mono); font-style: normal; }
+  .g-lista .hecho { color: var(--texto-2); }
+  .g-lista .hecho i { background: var(--ok); border-color: var(--ok); color: #06210f; }
+  .g-lista .actual { color: var(--texto); font-weight: 700; }
+  .g-lista .actual i { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 30%, transparent); box-shadow: 0 0 10px -2px var(--acento); }
+  .g-lista [aria-current] { background: var(--superficie-2); }
+  .ejemplo { margin-top: 14px; }
+  .ejemplo summary { cursor: pointer; font: 600 .84rem var(--cuerpo); color: var(--l3); }
+  .ejemplo pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 6px; background: #07080b; font: .78rem/1.55 var(--mono); color: var(--ok); white-space: pre-wrap; }
+
+  /* ---------- Chips (diseño banco) ---------- */
+  .chips { list-style: none; margin: 0; padding: 6px 0 0; display: grid; gap: 16px; position: relative; align-content: start; }
+  .chips::before { content: ''; position: absolute; left: 21px; top: 26px; bottom: 26px; width: 2px; background: linear-gradient(var(--l2) var(--avance, 0%), var(--borde-fuerte) var(--avance, 0%)); }
+  .chip { position: relative; width: 100%; display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: center; padding: 0; border: 0; background: none; text-align: left; }
+  .chip:disabled { cursor: not-allowed; }
+  .chip span { width: 44px; height: 38px; display: grid; place-items: center; border-radius: 5px; background: var(--chip); border: 1.5px solid var(--chip-borde); font: 700 .85rem var(--mono); color: var(--texto-3); box-shadow: 0 0 0 4px var(--fondo); transition: border-color .3s, box-shadow .3s, background .3s; }
+  .chip small { font-size: .76rem; color: var(--texto-3); line-height: 1.25; }
+  .chip.hecho span { border-color: var(--l2); color: var(--l2); }
+  .chip.hecho small { color: var(--texto-2); }
+  .chip.actual span { border-color: var(--acento); color: var(--texto); background: color-mix(in srgb, var(--acento) 30%, var(--chip)); box-shadow: 0 0 0 4px var(--fondo), 0 0 16px var(--acento); }
+  .chip.actual small { color: var(--texto); font-weight: 600; }
+  .chip[aria-current] small { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- Editor ---------- */
+  .tabs { display: flex; gap: 2px; align-items: end; overflow-x: auto; }
+  .tabs button { padding: 8px 14px; font: 500 .8rem var(--mono); background: var(--superficie); color: var(--texto-3); border-radius: 6px 6px 0 0; border: 1px solid var(--borde); border-bottom: 0; white-space: nowrap; }
+  .tabs button[aria-selected='true'] { background: var(--codigo-fondo); color: var(--texto); box-shadow: inset 0 2px 0 var(--acento); }
+  .candado { margin-left: 6px; font-size: .7rem; }
+  .editor { border: 1px solid var(--borde); border-radius: 0 6px 6px 6px; overflow: hidden; }
+  .editor :global(.cm-editor) { background: var(--codigo-fondo); color: var(--texto); font-size: .9rem; min-height: 300px; max-height: 70vh; }
+  .editor :global(.cm-scroller) { font-family: var(--mono); line-height: 1.6; }
+  .editor :global(.cm-gutters) { background: var(--codigo-fondo); color: var(--texto-3); border-right: 1px solid var(--borde); }
+  .editor :global(.cm-activeLine), .editor :global(.cm-activeLineGutter) { background: color-mix(in srgb, var(--acento) 6%, transparent); }
+  .editor :global(.cm-cursor) { border-left-color: var(--acento); }
+  .editor :global(.cm-selectionBackground), .editor :global(.cm-focused .cm-selectionBackground) { background: color-mix(in srgb, var(--l2) 28%, transparent) !important; }
+  .editor :global(.cm-focused) { outline: none; }
+  .editor :global(.cm-tooltip) { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde-fuerte); font-family: var(--cuerpo); }
+  .editor :global(.cm-diagnostic-error) { border-left-color: var(--mal); }
+  .editor :global(.cm-diagnostic-warning) { border-left-color: var(--acento); }
+  .trabajo :global(.estado) { font: 400 .76rem/1.4 var(--mono); color: var(--texto-3); padding: 6px 2px 0; }
+  .trabajo :global(.estado .barra) { display: block; height: 3px; margin-top: 4px; background: var(--borde); border-radius: 2px; overflow: hidden; }
+  .trabajo :global(.estado .barra[hidden]) { display: none; }
+  .trabajo :global(.estado .barra i) { display: block; height: 100%; width: 0; background: var(--acento); transition: width .2s; }
+  .barra { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 12px 0; }
+  .barra .resumen { margin-left: auto; }
+  .resumen { font: 500 .8rem var(--mono); color: var(--texto-3); }
+  .resumen:global(.ok) { color: var(--ok); }
+
+  /* ---------- Pruebas ---------- */
+  .pruebas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .pruebas :global(li) { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; color: var(--texto-2); }
+  .pruebas :global(li i) { font-style: normal; font-weight: 700; flex: none; }
+  .pruebas :global(small) { display: block; margin-top: 3px; color: var(--texto-3); font: 400 .76rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: auto; }
+  .pruebas :global(.de-antes) { font: 600 .66rem var(--mono); color: var(--l2); margin-right: 6px; }
+  .lista :global(li) { padding: 8px 11px; border-radius: 6px; background: var(--superficie); border-left: 3px solid var(--borde-fuerte); }
+  .lista :global(li.ok) { border-left-color: var(--ok); } .lista :global(li.mal) { border-left-color: var(--mal); }
+  .lista :global(li.ok i) { color: var(--ok); } .lista :global(li.mal i) { color: var(--mal); }
+  .lista :global(li.aviso) { border-left-color: var(--l2); }
+  .led :global(li i) { width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: #2a2d35; color: transparent; font-size: 0; }
+  .led :global(li.ok i) { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .led :global(li.mal i) { background: var(--mal); box-shadow: 0 0 8px var(--mal); }
+  .led :global(li.aviso i) { background: var(--l2); box-shadow: 0 0 8px var(--l2); }
+  .led :global(li.vacio) { color: var(--texto-3); font-style: italic; }
+  .banco-pruebas { display: grid; gap: 14px; padding: 16px; border-radius: var(--radio); background: #08090c; border: 1.5px solid color-mix(in srgb, var(--acento) 40%, transparent); box-shadow: 0 0 30px -14px var(--acento); }
+  .banco-pruebas .b1 { width: 100%; }
+  .medidor { height: 7px; border-radius: 4px; background: #1b1e25; overflow: hidden; }
+  .medidor span { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--l2); box-shadow: 0 0 8px var(--l2); transition: width .4s ease-out; }
+
+  /* ---------- Consola ---------- */
+  .consola { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 12px; margin-top: 14px; }
+  .consola label { display: grid; gap: 4px; align-content: start; }
+  .consola label > span, .c-et { font: 600 .68rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
+  .consola small { text-transform: none; letter-spacing: 0; }
+  .consola textarea { font: 400 .85rem/1.5 var(--mono); background: var(--codigo-fondo); color: var(--texto); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-chico); padding: 6px 8px; resize: vertical; }
+  .salida-caja { display: grid; gap: 4px; align-content: start; min-width: 0; }
+  .salida { margin: 0; min-height: 80px; max-height: 320px; overflow: auto; padding: 10px 12px; border-radius: var(--radio-chico); background: #07080b; border: 1px solid var(--borde); font: 400 .85rem/1.55 var(--mono); color: var(--ok); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .salida :global(.error), .salida :global(.excepcion) { color: var(--mal); }
+  .salida :global(.aviso) { color: var(--texto-3); }
+
+  /* ---------- Paso superado y final ---------- */
+  .espacio :global(.festejo) { animation: festejo .9s ease-out; }
+  @keyframes festejo { 30% { box-shadow: 0 0 0 4px var(--ok), 0 0 30px var(--ok); } }
+  .final { padding: 22px 24px; border-radius: var(--radio); text-align: center; background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--l2) 22%, transparent), transparent 70%), var(--superficie); border: 1.5px solid var(--l2); }
+  .final p { margin: 0 0 8px; color: var(--texto-2); }
+  .f-titulo { font: 700 1.6rem var(--titulo); color: var(--l2) !important; }
+  .final a { font-weight: 700; color: var(--l2); }
+
+  @media (max-width: 1100px) {
+    .banco { grid-template-columns: 1fr 250px; }
+    .banco .chips { grid-column: 1 / -1; grid-row: auto; display: flex; overflow-x: auto; gap: 10px; padding-bottom: 4px; }
+    .banco .chips::before { display: none; }
+    .banco .chip { grid-template-columns: 40px auto; min-width: 140px; }
+    .banco .guia, .banco .trabajo { grid-column: 1; grid-row: auto; }
+    .banco .banco-pruebas { grid-column: 2; grid-row: 2 / 4; }
+  }
+  @media (max-width: 860px) {
+    .taller, .banco { grid-template-columns: minmax(0, 1fr); }
+    .taller .guia { position: static; }
+    .banco .banco-pruebas { grid-column: 1; grid-row: auto; position: static; }
+    .consola { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pistas li, .espacio :global(.festejo) { animation: none; } }
+</style>
