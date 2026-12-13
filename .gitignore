@@ -23,8 +23,11 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# motor de C# generado (node herramientas/compilador.mjs)
-public/compilador/
+# Motor de C# (node herramientas/compilador.mjs): va en el repositorio para que el despliegue lo tenga
+# (Cloudflare construye desde git y no tiene el SDK de .NET). Sin las copias precomprimidas: el host
+# comprime solo, y así pesa la mitad.
+public/compilador/**/*.br
+public/compilador/**/*.gz
 motor/**/bin/
 motor/**/obj/
 

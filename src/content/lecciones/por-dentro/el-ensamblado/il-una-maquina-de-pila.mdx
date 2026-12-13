@@ -10,6 +10,7 @@ intro: 'Un procesador real trabaja con registros: «suma rcx y rdx, deja el resu
 import PilaIl from '../../../../components/anim/PilaIl.astro';
 import Ejemplo from '../../../../components/Ejemplo.astro';
 import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import SeElClr from '../../../../components/ejercicios/SeElClr.astro';
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
@@ -53,5 +54,27 @@ Muchas tienen formas cortas para los casos comunes: `ldc.i4.0` a `ldc.i4.8` apil
     opciones={['[24]', '[2, 12]', '[9]', '[2, 3, 4]']}
     correcta={1}
     explicacion="<code>mul</code> saca los dos de arriba (3 y 4) y apila 12. El 2 queda debajo."
+  />
+  <SeElClr
+    id="clr-pila-il"
+    pregunta={"Este IL calcula <code>var r = (2 + 3) * 4;</code> sin que el compilador lo resuelva de antemano (de verdad lo haría: emitiría <code>ldc.i4.s 20</code>). Ejecútalo como la máquina de pila del CLR."}
+    codigo={`ldc.i4.2
+ldc.i4.3
+add
+ldc.i4.4
+mul
+stloc.0`}
+    lenguaje="txt"
+    paneles={["Pila de evaluación", "Locales"]}
+    inicio={{"Locales": ["V_0 (r) = 0"]}}
+    pasos={[
+      {"linea": 1, "opciones": ["Guarda 2 en <code>r</code>", "Apila el 2"], "correcta": 1, "explicacion": "<code>ldc</code> = <em>load constant</em>: pone una constante en la pila de evaluación.", "estado": {"Pila de evaluación": ["2"]}},
+      {"linea": 2, "opciones": ["Apila el 3, encima del 2", "Reemplaza el 2 por el 3"], "correcta": 0, "explicacion": "La pila crece.", "estado": {"Pila de evaluación": ["2", "3"]}},
+      {"linea": 3, "opciones": ["Suma el tope con <code>r</code>", "Saca los dos valores de arriba, los suma y apila el 5"], "correcta": 1, "explicacion": "Las operaciones no tienen operandos escritos: los toman de la pila.", "estado": {"Pila de evaluación": ["5"]}},
+      {"linea": 4, "opciones": ["Apila el 4", "Multiplica por 4"], "correcta": 0, "explicacion": "Primero hay que tener los dos operandos.", "estado": {"Pila de evaluación": ["5", "4"]}},
+      {"linea": 5, "opciones": ["Saca 5 y 4, multiplica y apila el 20", "Multiplica todo lo que hay en la pila"], "correcta": 0, "explicacion": "<code>mul</code> usa exactamente dos valores.", "estado": {"Pila de evaluación": ["20"]}},
+      {"linea": 6, "opciones": ["Copia el 20 a la variable local 0 y lo deja en la pila", "Saca el 20 y lo guarda en la variable local 0 (<code>r</code>)"], "correcta": 1, "explicacion": "<code>stloc</code> = <em>store local</em>: consume el valor. Al terminar una instrucción de C#, la pila queda vacía.", "estado": {"Pila de evaluación": [], "Locales": ["+V_0 (r) = 20"]}},
+    ]}
+    explicacion={"En IL no hay registros: todo pasa por la pila de evaluación. El JIT después lo convierte en registros de la CPU."}
   />
 </Ejercicios>

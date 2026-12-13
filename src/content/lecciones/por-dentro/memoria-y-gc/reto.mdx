@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Ordena from '../../../../components/ejercicios/Ordena.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-memoria-y-gc"
+    preguntas={[
+      { pregunta: "¿Qué cuesta casi siempre asignar un objeto chico?", opciones: ["Buscar un hueco libre en todo el heap", "Mover un puntero en la zona de asignación", "Una llamada al sistema operativo"], correcta: 1, explicacion: "Por eso asignar es barato. Lo caro viene después: recolectar.", repasar: "asignar-un-objeto" },
+      { pregunta: "¿Por qué el GC tiene generaciones?", opciones: ["Por compatibilidad", "Porque la mayoría de los objetos muere joven: revisar seguido solo la generación 0 es barato", "Para ordenar los objetos"], correcta: 1, explicacion: "Los que sobreviven pasan a la 1 y a la 2, que se revisan menos.", repasar: "generaciones" },
+      { pregunta: "¿Qué objetos sobreviven a una recolección?", opciones: ["Los creados hace poco", "Los alcanzables desde una raíz: variables locales vivas, campos estáticos, handles", "Los que tienen finalizador"], correcta: 1, explicacion: "El GC marca desde las raíces; lo que no marca es basura.", repasar: "marcar-y-compactar" },
+      { pregunta: "¿Cuál es una fuga de memoria típica en .NET?", opciones: ["Olvidar llamar a <code>free</code>", "Un evento estático que sigue sujetando a objetos suscritos que ya no usas", "Usar muchos <code>int</code>"], correcta: 1, explicacion: "Mientras algo alcanzable los referencie, el GC no puede llevárselos.", repasar: "fugas-de-memoria" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

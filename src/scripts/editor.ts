@@ -206,7 +206,7 @@ export function barraEstado(): HTMLElement {
     barra.hidden = true;
     texto.textContent = 'Listo. Ctrl+Enter para ejecutar.';
   } else {
-    texto.textContent = 'Descargando el motor de C# (unos 10 MB, solo la primera vez)…';
+    texto.textContent = 'Descargando el motor de C# (unos 8 MB, solo la primera vez)…';
     const prog = (c: number, tot: number) => { relleno.style.width = `${Math.round((c / Math.max(tot, 1)) * 100)}%`; };
     oyentes.add(prog);
     alListo.add(() => { oyentes.delete(prog); barra.hidden = true; texto.textContent = 'Listo. Escribe y pulsa Ctrl+Enter para ejecutar.'; });

@@ -12,14 +12,58 @@
     <!-- Mensajes de excepción completos, no solo su clave interna. -->
     <UseSystemResourceKeys>false</UseSystemResourceKeys>
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
-    <!-- El código del alumno se carga por reflexión: si se recorta el framework,
-         desaparecen tipos que el alumno puede usar (List<T>, LINQ...). -->
-    <PublishTrimmed>false</PublishTrimmed>
+    <!-- Recorte del framework para descargar menos. Modo partial: solo se recortan los ensamblados
+         marcados como recortables (los del framework); Roslyn y el motor quedan enteros.
+         Lo que el alumno puede usar (los ensamblados detrás de sus referencias) se conserva entero
+         con TrimmerRootAssembly, más abajo: si no, desaparecerían tipos y miembros que solo usa su código. -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <!-- Lo que el recorte apaga por omisión y el código del alumno puede necesitar -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
+    <_AggressiveAttributeTrimming>false</_AggressiveAttributeTrimming>
+    <DebuggerSupport>true</DebuggerSupport>
+    <!-- Avisos del recorte sobre Roslyn: no aplican, porque Roslyn queda entero -->
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
     <WasmEnableWebcil>true</WasmEnableWebcil>
     <CompressionEnabled>true</CompressionEnabled>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.*" />
+  </ItemGroup>
+  <!-- Ensamblados detrás de las referencias del alumno (herramientas/compilador.mjs, REFERENCIAS),
+       siguiendo los reenvíos de tipos: se conservan enteros. Si se agrega una referencia, agregarla aquí. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Microsoft.CSharp" />
+    <TrimmerRootAssembly Include="System.Collections" />
+    <TrimmerRootAssembly Include="System.Collections.Concurrent" />
+    <TrimmerRootAssembly Include="System.Collections.Immutable" />
+    <TrimmerRootAssembly Include="System.Console" />
+    <TrimmerRootAssembly Include="System.Linq" />
+    <TrimmerRootAssembly Include="System.Linq.Expressions" />
+    <TrimmerRootAssembly Include="System.Linq.Parallel" />
+    <TrimmerRootAssembly Include="System.Linq.Queryable" />
+    <TrimmerRootAssembly Include="System.Memory" />
+    <TrimmerRootAssembly Include="System.Net.Http" />
+    <TrimmerRootAssembly Include="System.Net.Primitives" />
+    <TrimmerRootAssembly Include="System.ObjectModel" />
+    <TrimmerRootAssembly Include="System.Private.CoreLib" />
+    <TrimmerRootAssembly Include="System.Private.Uri" />
+    <TrimmerRootAssembly Include="System.Reflection.Emit" />
+    <TrimmerRootAssembly Include="System.Reflection.Metadata" />
+    <TrimmerRootAssembly Include="System.Reflection.Primitives" />
+    <TrimmerRootAssembly Include="System.Runtime" />
+    <TrimmerRootAssembly Include="System.Runtime.InteropServices" />
+    <TrimmerRootAssembly Include="System.Runtime.Intrinsics" />
+    <TrimmerRootAssembly Include="System.Runtime.Loader" />
+    <TrimmerRootAssembly Include="System.Runtime.Numerics" />
+    <TrimmerRootAssembly Include="System.Text.Encoding.Extensions" />
+    <TrimmerRootAssembly Include="System.Text.Json" />
+    <TrimmerRootAssembly Include="System.Text.RegularExpressions" />
+    <TrimmerRootAssembly Include="System.Threading" />
+    <TrimmerRootAssembly Include="System.Threading.Channels" />
+    <TrimmerRootAssembly Include="System.Threading.Tasks.Parallel" />
+    <TrimmerRootAssembly Include="System.Threading.Thread" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Comun/EcoLector.cs" Link="EcoLector.cs" />

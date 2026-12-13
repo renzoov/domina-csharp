@@ -11,6 +11,19 @@ intro: 'Con genéricos, una pieza de código sirve para cualquier tipo sin perde
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-genericos"
+    preguntas={[
+      { pregunta: "¿Qué resuelven los genéricos?", opciones: ["Hacen el código más rápido de escribir, nada más", "Código reutilizable para cualquier tipo, con seguridad de tipos y sin boxing", "Permiten mezclar tipos en una lista"], correcta: 1, explicacion: "Antes estaba <code>ArrayList</code>: todo era <code>object</code>, con casts y boxing.", repasar: "por-que-existen-los-genericos" },
+      { pregunta: "¿Qué permite <code>where T : IComparable&lt;T&gt;</code>?", opciones: ["Llamar a <code>CompareTo</code> sobre valores <code>T</code>", "Que <code>T</code> sea cualquier tipo", "Comparar con <code>==</code>"], correcta: 0, explicacion: "La restricción limita qué tipos valen y, a cambio, deja usar lo que esos tipos tienen.", repasar: "restricciones" },
+      { pregunta: "¿Se puede asignar un <code>IEnumerable&lt;string&gt;</code> a una variable <code>IEnumerable&lt;object&gt;</code>?", opciones: ["Sí: <code>IEnumerable&lt;out T&gt;</code> es covariante", "No, nunca", "Solo con un cast"], correcta: 0, explicacion: "Solo se lee de él, así que es seguro. Con <code>List&lt;T&gt;</code> no se puede: podrías meter un <code>int</code>.", repasar: "covarianza-y-contravarianza" },
+      { pregunta: "¿Compila <code>T Sumar&lt;T&gt;(T a, T b) where T : INumber&lt;T&gt; =&gt; a + b;</code>?", opciones: ["No: <code>+</code> no existe para <code>T</code>", "Sí: <code>INumber&lt;T&gt;</code> trae los operadores", "Solo para <code>int</code>"], correcta: 1, explicacion: "Generic math: las interfaces pueden declarar operadores estáticos abstractos.", repasar: "generic-math" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Opciones

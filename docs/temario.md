@@ -4,7 +4,7 @@ Propuesta del 2026-12-12, para discutir con grill-me. Nada está decidido todav�
 
 El curso tiene **dos ejes**: el lenguaje a fondo (de cero a C# 15) y **qué pasa por dentro** (Roslyn, ensamblados, IL, CLR, JIT, GC). Los frameworks de aplicaciones (ASP.NET Core, Blazor, MAUI…) **no se enseñan**: solo aparecen en un mapa final que dice para qué sirve cada uno.
 
-Todo el código de las lecciones se compila y se ejecuta en el navegador con Roslyn y el runtime de .NET 11 en WebAssembly (ver `/prueba-compilador`). Ya se comprobó que el motor compila uniones de C# 15 y `continue` con etiqueta.
+Todo el código de las lecciones se compila y se ejecuta en el navegador con Roslyn y el runtime de .NET 11 en WebAssembly. Ya se comprobó que el motor compila uniones de C# 15 y `continue` con etiqueta.
 
 ## Libros usados como guía (solo orden y cobertura: no se copia nada)
 

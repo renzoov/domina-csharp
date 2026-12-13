@@ -1,0 +1,83 @@
+---
+// Autoevaluación: varias preguntas seguidas, de una en una, sin segunda oportunidad. Al final dice
+// cuántas acertaste y enlaza las lecciones que conviene repasar (las de las preguntas falladas).
+// Sirve para medirse antes del reto, no para practicar: por eso no hay pistas y se puede repetir.
+// Cuenta como resuelta al terminarla, con cualquier puntaje.
+import { tituloHtml, LINEAS, ruta } from '../../data/temario';
+
+interface Pregunta {
+  pregunta: string;
+  opciones: string[];
+  correcta: number;
+  /** Por qué; se muestra al responder, acierte o no (HTML simple) */
+  explicacion: string;
+  /** Slug de la lección de esta sección que conviene repasar si se falla */
+  repasar?: string;
+}
+interface Props { id: string; preguntas: Pregunta[] }
+const { id, preguntas } = Astro.props;
+
+// La sección sale de la ruta de la página (/<linea>/<seccion>/reto)
+const [, linea, seccion] = Astro.url.pathname.replace(/\/$/, '').split('/');
+const s = LINEAS.find((l) => l.slug === linea)?.secciones.find((x) => x.slug === seccion);
+const leccion = (slug: string) => {
+  const l = s?.lecciones.find((x) => x.slug === slug);
+  if (!l) throw new Error(`Autoevaluación «${id}»: no hay una lección «${slug}» en ${linea}/${seccion}`);
+  return { href: ruta(linea, seccion, slug), titulo: tituloHtml(l.titulo) };
+};
+const datos = preguntas.map((p, i) => {
+  if (p.correcta < 0 || p.correcta >= p.opciones.length) throw new Error(`Autoevaluación «${id}», pregunta ${i + 1}: la opción correcta no existe`);
+  return { ...p, repasar: p.repasar ? leccion(p.repasar) : undefined };
+});
+---
+<section class="ejercicio auto" id={`ej-${id}`} data-ejercicio={id} data-tipo="autoevaluacion">
+  <p class="ej-tipo">Autoevaluación</p>
+  <p class="auto-intro">{preguntas.length} preguntas, una sola oportunidad en cada una. Al final verás qué repasar.</p>
+  <div class="auto-puntos" aria-hidden="true">{datos.map(() => <span class="auto-punto" data-punto></span>)}</div>
+  <ol class="auto-preguntas">
+    {datos.map((p, i) => (
+      <li class="auto-pregunta" data-pregunta={i} data-correcta={p.correcta} hidden={i > 0}>
+        <p class="auto-n">Pregunta {i + 1} de {datos.length}</p>
+        <p class="ej-pregunta" set:html={p.pregunta} />
+        <div class="ej-opciones" role="group" aria-label={`Opciones de la pregunta ${i + 1}`}>
+          {p.opciones.map((o, k) => <button type="button" class="ej-opcion" data-opcion={k} set:html={o} />)}
+        </div>
+        <div class="auto-respuesta" data-respuesta hidden aria-live="polite">
+          <p class="ej-veredicto" data-veredicto></p>
+          <p set:html={p.explicacion} />
+          {p.repasar && <p class="auto-repasar" data-repasar hidden>Repasa: <a href={p.repasar.href} set:html={p.repasar.titulo} /></p>}
+        </div>
+      </li>
+    ))}
+  </ol>
+  <button type="button" class="ej-comprobar" data-siguiente-pregunta hidden>Siguiente pregunta ›</button>
+  <div class="auto-final" data-final hidden aria-live="polite">
+    <p class="ej-veredicto" data-total></p>
+    <div data-a-repasar hidden>
+      <p>Te conviene repasar:</p>
+      <ul>{datos.map((p, i) => p.repasar && <li data-repaso={i} hidden><a href={p.repasar.href} set:html={p.repasar.titulo} /></li>)}</ul>
+    </div>
+    <button type="button" class="auto-repetir" data-repetir>Hacerla otra vez</button>
+  </div>
+</section>
+
+<style>
+  .auto-intro { margin: 8px 0 10px; font-size: .88rem; color: var(--texto-3); }
+  .auto-puntos { display: flex; gap: 6px; margin-bottom: 10px; }
+  .auto-punto { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--borde-fuerte); }
+  .auto-punto.actual { border-color: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 25%, transparent); }
+  .auto-punto.bien { background: var(--ok); border-color: var(--ok); }
+  .auto-punto.mal { background: var(--mal); border-color: var(--mal); }
+  .auto-preguntas { list-style: none; margin: 0; padding: 0; }
+  .auto-pregunta[hidden] { display: none; }
+  .auto-n { margin: 0; font: 400 .75rem/1 var(--mono); color: var(--texto-3); }
+  .auto-respuesta { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--borde-fuerte); color: var(--texto-2); font-size: .93rem; }
+  .auto-respuesta p { margin: 4px 0; }
+  .auto-respuesta[hidden], .auto-final [hidden], .auto-repasar[hidden] { display: none; }
+  .auto-repasar a, .auto-final a { color: var(--l2); }
+  .auto-final { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--borde-fuerte); color: var(--texto-2); font-size: .93rem; }
+  .auto-final[hidden] { display: none; }
+  .auto-final ul { margin: 4px 0 0; padding-left: 20px; }
+  .auto-repetir { margin-top: 10px; background: none; border: 0; padding: 4px 0; color: var(--l2); font: 400 .84rem var(--mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .auto .ej-comprobar[hidden] { display: none; }
+</style>

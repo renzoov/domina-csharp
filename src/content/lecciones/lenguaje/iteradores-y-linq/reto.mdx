@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-iteradores-y-linq"
+    preguntas={[
+      { pregunta: "<code>var q = nums.Where(n =&gt; n &gt; 1); nums.Add(5);</code> ¿Incluye <code>q.Count()</code> al 5?", opciones: ["No: la consulta ya se calculó", "Sí: <code>Where</code> no hace nada hasta que se recorre", "Lanza una excepción"], correcta: 1, explicacion: "Ejecución diferida: la consulta es una receta. Con <code>.ToList()</code> se calcula en ese momento.", repasar: "ejecucion-diferida-e-inmediata" },
+      { pregunta: "¿Qué genera el compilador para un método con <code>yield return</code>?", opciones: ["Una lista con todos los valores", "Una máquina de estados que produce los valores de a uno, cuando se piden", "Un hilo nuevo"], correcta: 1, explicacion: "Cada <code>MoveNext</code> avanza hasta el siguiente <code>yield return</code>.", repasar: "yield-return" },
+      { pregunta: "¿Qué necesita un tipo para usarlo en <code>foreach</code>?", opciones: ["Implementar <code>IEnumerable</code>, sí o sí", "Un método <code>GetEnumerator()</code> accesible", "Ser una colección del framework"], correcta: 1, explicacion: "<code>foreach</code> busca el patrón, no la interfaz.", repasar: "foreach-por-dentro" },
+      { pregunta: "¿En qué se diferencia <code>IQueryable</code> de <code>IEnumerable</code>?", opciones: ["En nada", "Guarda la consulta como árbol de expresiones para que un proveedor la traduzca, por ejemplo a SQL", "Es más lento siempre"], correcta: 1, explicacion: "Con <code>IEnumerable</code> el filtro corre en memoria, en C#.", repasar: "ienumerable-contra-iqueryable" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

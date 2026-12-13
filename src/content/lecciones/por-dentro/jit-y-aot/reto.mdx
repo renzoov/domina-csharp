@@ -10,6 +10,19 @@ intro: 'Estos casos piden elegir cómo compilar según lo que más importa: arra
 ---
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-jit-y-aot"
+    preguntas={[
+      { pregunta: "¿Cuándo compila el JIT un método?", opciones: ["Al arrancar el programa, todos", "La primera vez que se llama", "Al compilar con <code>dotnet build</code>"], correcta: 1, explicacion: "Antes de eso, el método apunta a un stub que llama al JIT.", repasar: "que-es-el-jit" },
+      { pregunta: "¿Qué hace la tiered compilation?", opciones: ["Compila todo optimizado desde el principio", "Compila rápido y sin optimizar, y recompila optimizado lo que se llama mucho", "Compila en paralelo"], correcta: 1, explicacion: "Arranque rápido y, con el tiempo, código rápido (con PGO).", repasar: "tiered-compilation-y-pgo" },
+      { pregunta: "¿Qué pierdes con Native AOT?", opciones: ["Velocidad de arranque", "El JIT: no se puede generar código al ejecutar (<code>Reflection.Emit</code>) y hay que cuidar la reflexión", "Nada"], correcta: 1, explicacion: "A cambio, arranca muy rápido y no necesita el runtime instalado.", repasar: "native-aot-y-trimming" },
+      { pregunta: "¿Qué es ReadyToRun?", opciones: ["Native AOT con otro nombre", "Código precompilado dentro del <code>.dll</code>, que el JIT puede reemplazar después", "Un modo del GC"], correcta: 1, explicacion: "Mejora el arranque sin perder el JIT.", repasar: "readytorun" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Opciones

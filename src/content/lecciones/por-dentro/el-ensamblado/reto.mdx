@@ -11,6 +11,19 @@ intro: 'Abrir un ensamblado y entender lo que hay dentro quita mucha magia a .NE
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-el-ensamblado"
+    preguntas={[
+      { pregunta: "¿Cómo queda <code>a + b</code> en IL?", opciones: ["<code>add a, b</code>", "<code>ldloc a</code>, <code>ldloc b</code>, <code>add</code>", "<code>a = a + b</code>"], correcta: 1, explicacion: "El IL es una máquina de pila: se apilan los operandos y la operación los consume.", repasar: "il-una-maquina-de-pila" },
+      { pregunta: "¿Qué es el <code>.exe</code> junto a tu <code>.dll</code>?", opciones: ["Tu programa compilado a máquina", "Un lanzador nativo (apphost) que arranca el runtime y carga tu <code>.dll</code>", "Una copia del runtime"], correcta: 1, explicacion: "Tu código está en el <code>.dll</code>.", repasar: "el-exe-y-el-dll-el-apphost" },
+      { pregunta: "¿Qué dice el <code>runtimeconfig.json</code>?", opciones: ["Qué runtime y qué versión usar", "La lista de archivos fuente", "El código IL"], correcta: 0, explicacion: "El host lo lee antes de cargar nada.", repasar: "runtimeconfig-json-deps-json-y-nuget" },
+      { pregunta: "¿Qué son los metadatos de un ensamblado?", opciones: ["Comentarios", "Tablas con los tipos, métodos, campos y referencias: lo que lee la reflexión", "La firma digital"], correcta: 1, explicacion: "Gracias a ellos el runtime no necesita archivos de cabecera.", repasar: "que-hay-dentro-de-un-dll" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Ordena

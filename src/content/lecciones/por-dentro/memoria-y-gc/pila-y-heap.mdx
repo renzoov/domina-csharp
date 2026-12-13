@@ -15,6 +15,7 @@ import Nota from '../../../../components/Nota.astro';
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import SeElClr from '../../../../components/ejercicios/SeElClr.astro';
 
 ## La pila
 
@@ -83,5 +84,28 @@ Lo correcto es pensar en **cómo se copian** (por valor o por referencia), no en
     opciones={['Se borra al terminar el método, con el marco de la pila', 'Sigue viva en el heap, porque el campo estático la referencia', 'Se copia a la pila del método que llamó', 'Queda corrupta']}
     correcta={1}
     explicacion="Lo que se descarta con el marco es la variable local, es decir, la referencia. El objeto vive en el heap mientras algo lo referencie, y un campo estático lo referencia durante todo el programa."
+  />
+  <SeElClr
+    id="clr-pila-heap"
+    pregunta="Ejecuta tú este programa, línea por línea. En cada una, elige qué hace el CLR con la memoria."
+    codigo={`struct Punto { public int X; }
+class Caja { public int Valor; }
+
+Punto a = new Punto { X = 1 };
+Punto b = a;
+b.X = 2;
+Caja c = new Caja { Valor = 1 };
+Caja d = c;
+d.Valor = 2;`}
+    paneles={['Pila', 'Heap']}
+    pasos={[
+      { linea: 4, opciones: ['Crea un <code>Punto</code> en el heap y guarda en <code>a</code> una referencia', 'Reserva <code>a</code> en el marco de la pila, con el <code>Punto</code> entero adentro', 'Nada: espera a que se use <code>a</code>'], correcta: 1, explicacion: '<code>Punto</code> es un struct: la variable <em>es</em> el valor. Sus 4 bytes viven en el marco del método.', estado: { Pila: ['a: Punto { X = 1 }'] } },
+      { linea: 5, opciones: ['Hace que <code>b</code> apunte al mismo <code>Punto</code> que <code>a</code>', 'Copia los bytes de <code>a</code> en <code>b</code>', 'Mueve el <code>Punto</code> al heap para compartirlo'], correcta: 1, explicacion: 'Asignar un struct copia su contenido. Desde ahora hay dos <code>Punto</code> independientes.', estado: { Pila: ['a: Punto { X = 1 }', 'b: Punto { X = 1 }'] } },
+      { linea: 6, opciones: ['Cambia <code>b</code> y también <code>a</code>', 'Cambia solo <code>b</code>; <code>a</code> sigue con <code>X = 1</code>'], correcta: 1, explicacion: 'Son dos copias: escribir en una no toca la otra.', estado: { Pila: ['a: Punto { X = 1 }', '+b: Punto { X = 2 }'] } },
+      { linea: 7, opciones: ['Reserva la <code>Caja</code> entera en la pila', 'Crea un objeto <code>Caja</code> en el heap y guarda en <code>c</code> una referencia a él', 'Crea la <code>Caja</code> en el heap y copia su contenido a <code>c</code>'], correcta: 1, explicacion: '<code>Caja</code> es una clase: el objeto va al heap administrado. En la pila queda solo la referencia (8 bytes en 64 bits).', estado: { Pila: ['a: Punto { X = 1 }', 'b: Punto { X = 2 }', 'c → Caja #1'], Heap: ['Caja #1 { Valor = 1 }'] } },
+      { linea: 8, opciones: ['Crea otra <code>Caja</code> en el heap, copia de la primera', 'Copia la referencia: <code>d</code> apunta a la misma <code>Caja</code>'], correcta: 1, explicacion: 'Se copia la referencia, no el objeto. Sigue habiendo una sola <code>Caja</code> en el heap.', estado: { Pila: ['a: Punto { X = 1 }', 'b: Punto { X = 2 }', 'c → Caja #1', 'd → Caja #1'] } },
+      { linea: 9, opciones: ['Cambia solo lo que ve <code>d</code>', 'Cambia la única <code>Caja</code>: <code>c.Valor</code> también vale 2'], correcta: 1, explicacion: '<code>c</code> y <code>d</code> llevan al mismo objeto, así que el cambio se ve por las dos.', estado: { Heap: ['+Caja #1 { Valor = 2 }'] } },
+    ]}
+    explicacion="Asignar un struct copia el valor; asignar una clase copia la referencia. Por eso <code>a</code> y <code>b</code> terminan distintos, y <code>c</code> y <code>d</code> ven lo mismo."
   />
 </Ejercicios>

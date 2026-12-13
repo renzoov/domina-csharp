@@ -11,6 +11,19 @@ intro: 'El rendimiento en .NET moderno consiste sobre todo en no asignar memoria
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-alto-rendimiento"
+    preguntas={[
+      { pregunta: "¿Qué es un <code>Span&lt;T&gt;</code>?", opciones: ["Una copia más rápida de un array", "Una vista sobre memoria contigua, sin copiar", "Un tipo de lista que crece"], correcta: 1, explicacion: "Puede apuntar a un array, a la pila o a memoria nativa.", repasar: "span-t" },
+      { pregunta: "¿Por qué un <code>Span&lt;T&gt;</code> no puede ser campo de una clase?", opciones: ["Por un error de diseño", "Porque es un <code>ref struct</code>: nunca puede quedar en el heap", "Sí puede"], correcta: 1, explicacion: "Podría apuntar a la pila: si quedara en el heap, viviría más que esa memoria.", repasar: "ref-struct-y-scoped" },
+      { pregunta: "¿Para qué sirve <code>ArrayPool&lt;T&gt;.Shared</code>?", opciones: ["Para compartir un array entre hilos", "Para reutilizar arrays y no asignar uno nuevo cada vez", "Para arrays de más de 2 GB"], correcta: 1, explicacion: "Menos asignaciones, menos trabajo para el GC. Hay que devolverlo con <code>Return</code>.", repasar: "stackalloc-y-arraypool" },
+      { pregunta: "¿Cómo mides si un cambio hizo más rápido tu código?", opciones: ["Con un <code>Stopwatch</code> en Debug", "Con BenchmarkDotNet, en Release", "Mirando el código"], correcta: 1, explicacion: "BenchmarkDotNet calienta el JIT, repite y da estadísticas.", repasar: "medir-con-benchmarkdotnet" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

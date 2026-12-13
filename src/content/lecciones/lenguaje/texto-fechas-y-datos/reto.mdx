@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-texto-fechas-y-datos"
+    preguntas={[
+      { pregunta: "Armas un texto con 10 000 piezas en un bucle. ¿Qué usas?", opciones: ["<code>texto += pieza</code>", "<code>StringBuilder</code>", "<code>string.Concat</code> en cada vuelta"], correcta: 1, explicacion: "Cada <code>+=</code> crea un string nuevo y copia todo lo anterior.", repasar: "stringbuilder-y-formato" },
+      { pregunta: "<code>double.Parse(\"1.5\")</code> en una máquina configurada en español de España…", opciones: ["da 1.5 siempre", "da 15: allí el punto separa miles", "lanza siempre una excepción"], correcta: 1, explicacion: "Para datos (archivos, JSON) se usa <code>CultureInfo.InvariantCulture</code>.", repasar: "cultura-y-globalizacion" },
+      { pregunta: "¿Qué guarda <code>DateTimeOffset</code> que <code>DateTime</code> no?", opciones: ["Los milisegundos", "El desfase respecto de UTC", "El día de la semana"], correcta: 1, explicacion: "Con el desfase, el momento exacto no es ambiguo.", repasar: "fechas-y-horas" },
+      { pregunta: "Sin configurar nada, <code>JsonSerializer.Serialize</code> con una propiedad <code>Nombre</code> escribe…", opciones: ["<code>\"nombre\"</code>", "<code>\"Nombre\"</code>", "<code>\"NOMBRE\"</code>"], correcta: 1, explicacion: "Usa los nombres tal cual. Para camelCase hay que pedir <code>JsonNamingPolicy.CamelCase</code> (o las opciones web).", repasar: "json-con-system-text-json" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

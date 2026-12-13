@@ -11,6 +11,7 @@ import StubJit from '../../../../components/anim/StubJit.astro';
 import Ejemplo from '../../../../components/Ejemplo.astro';
 import BajoElCapo from '../../../../components/BajoElCapo.astro';
 import Nota from '../../../../components/Nota.astro';
+import SeElClr from '../../../../components/ejercicios/SeElClr.astro';
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 
@@ -52,5 +53,22 @@ El costo es el **arranque**: cada método que se usa por primera vez hay que com
     opciones={['Arranca más rápido', 'Puede aprovechar las instrucciones exactas del procesador donde corre y lo que observa del programa en marcha', 'Ocupa menos memoria', 'No necesita el runtime']}
     correcta={1}
     explicacion="El arranque es su punto débil; su fuerza es optimizar para la máquina y el uso reales."
+  />
+  <SeElClr
+    id="clr-jit"
+    pregunta={"Sigue a <code>Doble</code> desde que es solo IL hasta que es código máquina optimizado."}
+    codigo={`Console.WriteLine(Doble(2));
+Console.WriteLine(Doble(5));
+
+static int Doble(int x) => x * 2;`}
+    paneles={["Entrada de Doble", "Código nativo"]}
+    inicio={{"Entrada de Doble": ["→ precode («compílame»)"]}}
+    pasos={[
+      {"linea": 1, "pregunta": "Primera llamada a <code>Doble</code>. ¿Qué hace el CLR?", "opciones": ["Interpreta el IL de <code>Doble</code> instrucción por instrucción", "Salta al precode, que llama al JIT: compila el IL de <code>Doble</code> a código máquina", "Nada especial: ya estaba compilado desde <code>dotnet build</code>"], "correcta": 1, "explicacion": "El <code>.dll</code> solo tiene IL. La primera llamada dispara la compilación.", "estado": {"Código nativo": ["Doble · x64 · tier 0"]}},
+      {"linea": 1, "pregunta": "Ya compiló. ¿Qué cambia?", "opciones": ["La entrada de <code>Doble</code> pasa a apuntar al código nativo, y se ejecuta", "Nada: cada llamada vuelve a pasar por el JIT"], "correcta": 0, "explicacion": "Se actualiza el precode: desde ahora la llamada salta directo.", "estado": {"Entrada de Doble": ["+→ código tier 0"]}},
+      {"linea": 2, "pregunta": "Segunda llamada. ¿Qué hace el CLR?", "opciones": ["Vuelve a compilar <code>Doble</code>", "Salta directo al código nativo, sin JIT"], "correcta": 1, "explicacion": "La compilación se paga una sola vez por método.", "estado": {}},
+      {"linea": 2, "pregunta": "Imagina que <code>Doble</code> se llama miles de veces. ¿Qué pasa?", "opciones": ["Queda siempre el código tier 0", "La tiered compilation la recompila optimizada (tier 1) y cambia la entrada"], "correcta": 1, "explicacion": "Tier 0 se compila rápido, sin optimizar. Los métodos que se llaman mucho se recompilan con optimizaciones (y con PGO, sabiendo cómo se usan).", "estado": {"Entrada de Doble": ["+→ código tier 1"], "Código nativo": ["~Doble · x64 · tier 0", "+Doble · x64 · tier 1 (optimizado)"]}},
+    ]}
+    explicacion={"Precode → JIT la primera vez → código tier 0 → recompilación optimizada si el método es muy usado."}
   />
 </Ejercicios>

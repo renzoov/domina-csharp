@@ -11,6 +11,19 @@ intro: 'Metaprogramar es escribir código que trabaja sobre código. Estos casos
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-metaprogramacion"
+    preguntas={[
+      { pregunta: "¿Qué es un atributo como <code>[Obsolete]</code>?", opciones: ["Un comentario", "Metadatos que quedan en el ensamblado: los lee el compilador o el código con reflexión", "Una directiva del preprocesador"], correcta: 1, explicacion: "Un atributo no hace nada por sí mismo: alguien tiene que leerlo.", repasar: "atributos" },
+      { pregunta: "¿Qué problema tiene la reflexión con Native AOT?", opciones: ["Ninguno", "El trimming puede quitar lo que solo se usa por reflexión, y no se puede generar código al ejecutar", "No existe en .NET 11"], correcta: 1, explicacion: "Por eso hoy se prefieren los generadores de código.", repasar: "reflexion" },
+      { pregunta: "¿Cuándo trabaja un generador de código?", opciones: ["Al ejecutar el programa", "Al compilar: agrega código C# que se compila con el tuyo", "Al instalar el paquete"], correcta: 1, explicacion: "No cuesta nada en tiempo de ejecución.", repasar: "generadores-de-codigo" },
+      { pregunta: "Con <code>dynamic d = 5; d.Volar();</code>, ¿cuándo aparece el error?", opciones: ["Al compilar", "Al ejecutar: con <code>dynamic</code> los miembros se buscan en tiempo de ejecución", "Nunca"], correcta: 1, explicacion: "Lanza <code>RuntimeBinderException</code>. El compilador no revisa nada.", repasar: "dynamic" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

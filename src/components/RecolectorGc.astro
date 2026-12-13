@@ -80,7 +80,7 @@ const OBJETOS = [
   const ORDEN = ['A', 'B', 'C', 'D', 'E', 'F'];
   // Estado absoluto de cada paso: posición, opacidad y estado de cada objeto, y casilla del puntero
   const ESTADOS: { obj: Record<string, Partial<O> & { c: number; g: 0 | 1 }>; puntero: number; raices: boolean }[] = (() => {
-    const base = (o: number, est: Est) => Object.fromEntries(ORDEN.map((id, i) => [id, { c: i, g: 0 as const, o, est }]));
+    const base = (o: number, est: Est) => Object.fromEntries(ORDEN.map((id, i) => [id, { c: i, g: 0 as 0 | 1, o, est }]));
     const vivos = (est: Est, basura: Est, oBasura: number) => {
       const b = base(1, basura);
       for (const id of ['A', 'C', 'D']) b[id].est = est;

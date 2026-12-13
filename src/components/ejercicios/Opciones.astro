@@ -13,7 +13,7 @@ interface Props {
   pistas?: string[];
   etiqueta?: string;
 }
-const { id, pregunta, opciones, correcta, explicacion, pistas, etiqueta = 'Autoevaluación' } = Astro.props;
+const { id, pregunta, opciones, correcta, explicacion, pistas, etiqueta = 'Elige la respuesta' } = Astro.props;
 if (correcta < 0 || correcta >= opciones.length) throw new Error(`Ejercicio «${id}»: la opción correcta no existe`);
 ---
 <section class="ejercicio" id={`ej-${id}`} data-ejercicio={id} data-tipo="opciones" data-correcta={correcta}>

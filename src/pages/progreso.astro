@@ -12,7 +12,7 @@ import { LINEAS, ruta, totalLecciones, SLUG_RETO, tituloPlano } from '../data/te
 const todas = await getCollection('lecciones');
 // Rutas ya publicadas: el temario completo se muestra, pero solo se enlaza lo que existe
 const publicadas = new Set(todas.map((x) => ruta(x.data.linea, x.data.seccion, x.data.tema)));
-const EJ = /<(?:Opciones|Escribe|Ordena|Detective|PrediceSalida|Laboratorio)\s+id="([^"]+)"/g;
+const EJ = /<(?:Opciones|Escribe|Ordena|Detective|PrediceSalida|Laboratorio|SeElClr|Autoevaluacion)\s+id="([^"]+)"/g;
 const ejerciciosDe = (linea: string, seccion: string) =>
   todas.filter((x) => x.data.linea === linea && x.data.seccion === seccion).flatMap((x) => [...(x.body ?? '').matchAll(EJ)].map((m) => m[1]));
 const datos = LINEAS.map((l) => ({

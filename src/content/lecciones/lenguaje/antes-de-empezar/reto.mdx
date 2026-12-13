@@ -13,6 +13,19 @@ import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Ordena from '../../../../components/ejercicios/Ordena.astro';
 import Detective from '../../../../components/ejercicios/Detective.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-antes-de-empezar"
+    preguntas={[
+      { pregunta: "¿Qué es .NET respecto de C#?", opciones: ["Otro nombre de C#", "La plataforma donde corre C#: el runtime, las bibliotecas y las herramientas", "Un editor de código"], correcta: 1, explicacion: "C# es el lenguaje; .NET es la plataforma que lo compila y lo ejecuta (y también a F# y Visual Basic).", repasar: "que-es-csharp-y-que-es-net" },
+      { pregunta: "¿Qué hace <code>dotnet new console</code>?", opciones: ["Compila y ejecuta el programa", "Crea un proyecto de consola: un <code>.csproj</code> y un <code>Program.cs</code>", "Instala el SDK de .NET"], correcta: 1, explicacion: "Crea el proyecto a partir de una plantilla. Para compilar y ejecutar está <code>dotnet run</code>.", repasar: "proyectos-y-la-cli" },
+      { pregunta: "Aparece <code>error CS1002: Se esperaba ;</code>. ¿Quién lo informa y cuándo?", opciones: ["El compilador, antes de que se ejecute nada", "El runtime, al llegar a esa línea", "El sistema operativo"], correcta: 0, explicacion: "Los errores <code>CS####</code> son del compilador: el programa ni siquiera llega a existir.", repasar: "leer-un-error" },
+      { pregunta: "Un <code>Program.cs</code> que solo tiene <code>Console.WriteLine(\"Hola\");</code>…", opciones: ["no compila: falta <code>Main</code>", "compila: son instrucciones de nivel superior y el compilador genera el <code>Main</code>", "compila, pero no escribe nada"], correcta: 1, explicacion: "Desde C# 9 se puede escribir el código suelto en un archivo: el compilador lo envuelve en un <code>Main</code>.", repasar: "tu-primer-programa" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Ordena

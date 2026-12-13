@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Ordena from '../../../../components/ejercicios/Ordena.astro';
 import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-el-viaje-completo"
+    preguntas={[
+      { pregunta: "¿Qué hay en el <code>.dll</code> que genera <code>dotnet build</code>?", opciones: ["Código máquina de tu CPU", "IL y metadatos", "El código fuente comprimido"], correcta: 1, explicacion: "El código máquina lo produce el JIT al ejecutar (salvo con ReadyToRun o Native AOT).", repasar: "de-program-cs-a-la-cpu" },
+      { pregunta: "¿Por qué el mismo <code>.dll</code> corre en Windows x64 y en Linux ARM64?", opciones: ["Porque trae una versión para cada uno", "Porque el IL no depende de la CPU: el runtime de cada máquina lo compila para ella", "No corre"], correcta: 1, explicacion: "Es la idea de la máquina virtual.", repasar: "compilado-interpretado-y-maquina-virtual" },
+      { pregunta: "¿Qué entiende la CPU?", opciones: ["C#", "IL", "Instrucciones de máquina de su arquitectura"], correcta: 2, explicacion: "Todo lo demás son capas para llegar ahí.", repasar: "cpu-memoria-y-sistema-operativo" },
+      { pregunta: "C# es…", opciones: ["interpretado línea por línea", "compilado a IL, y el IL compilado a máquina por el JIT", "compilado directo a máquina, siempre"], correcta: 1, explicacion: "Dos compilaciones: Roslyn antes y el JIT al ejecutar.", repasar: "compilado-interpretado-y-maquina-virtual" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Opciones

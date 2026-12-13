@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-clases-y-objetos"
+    preguntas={[
+      { pregunta: "<code>public int Edad { get; private set; }</code> significa…", opciones: ["que nadie puede cambiar <code>Edad</code>", "que se lee desde afuera, pero solo la clase puede cambiarla", "que es un campo público"], correcta: 1, explicacion: "Cada accesor puede tener su propio nivel de acceso.", repasar: "campos-propiedades-y-field" },
+      { pregunta: "¿Para qué sirve <code>required</code> en una propiedad?", opciones: ["Para que no sea <code>null</code> en tiempo de ejecución", "Para obligar a asignarla al crear el objeto", "Para que sea de solo lectura"], correcta: 1, explicacion: "<code>new Persona { }</code> sin esa propiedad no compila.", repasar: "constructores-init-y-required" },
+      { pregunta: "Un campo <code>static</code>…", opciones: ["existe una vez por objeto", "existe una sola vez, compartido por el tipo", "no se puede cambiar"], correcta: 1, explicacion: "Pertenece al tipo, no a cada instancia.", repasar: "miembros-y-clases-static" },
+      { pregunta: "Un miembro de una clase sin modificador de acceso es…", opciones: ["<code>public</code>", "<code>private</code>", "<code>internal</code>"], correcta: 1, explicacion: "Dentro de una clase, lo que no dice nada es <code>private</code>. Un tipo sin modificador es <code>internal</code>.", repasar: "modificadores-de-acceso" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

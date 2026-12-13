@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-control-de-flujo"
+    preguntas={[
+      { pregunta: "<code>for (int i = 0; i &lt; 3; i++) { if (i == 1) continue; Console.Write(i); }</code> ¿Qué escribe?", opciones: ["02", "0", "012"], correcta: 0, explicacion: "<code>continue</code> salta al siguiente giro; <code>break</code> habría terminado el bucle.", repasar: "break-y-continue" },
+      { pregunta: "Una variable declarada dentro de las llaves de un <code>if</code>, ¿se puede usar después del bloque?", opciones: ["Sí, en todo el método", "No: su ámbito termina en la llave que cierra", "Solo si el <code>if</code> se cumplió"], correcta: 1, explicacion: "Cada bloque <code>{ }</code> abre un ámbito nuevo.", repasar: "bloques-y-ambito" },
+      { pregunta: "¿Cuántas veces se ejecuta el cuerpo de <code>do { … } while (false);</code>?", opciones: ["Ninguna", "Una", "Infinitas"], correcta: 1, explicacion: "<code>do</code> revisa la condición al final: el cuerpo corre al menos una vez.", repasar: "bucles" },
+      { pregunta: "Una expresión <code>switch</code> no cubre todos los valores posibles. ¿Qué pasa?", opciones: ["No compila", "Compila con la advertencia CS8509, y si llega un valor sin brazo lanza <code>SwitchExpressionException</code>", "Devuelve <code>default</code> en silencio"], correcta: 1, explicacion: "Por eso conviene que sea exhaustiva o que tenga un brazo <code>_</code>.", repasar: "switch" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

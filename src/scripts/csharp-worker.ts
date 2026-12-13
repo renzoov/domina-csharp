@@ -104,12 +104,19 @@ const listo: Promise<Exportaciones> = (async () => {
 
   const exp: Exportaciones = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName);
 
-  // Ensamblados de referencia: contra ellos compila Roslyn el código del alumno.
-  const nombres: string[] = await (await fetch(new URL('refs.json', base))).json();
-  const imagenes = await Promise.all(
-    nombres.map(async (n) => new Uint8Array(await (await fetch(new URL(`refs/${n}.bin`, base))).arrayBuffer())),
-  );
-  for (const img of imagenes) exp.Compilador.AgregarReferencia(img);
+  // Ensamblados de referencia: contra ellos compila Roslyn el código del alumno. Vienen en un solo
+  // paquete comprimido con gzip (herramientas/compilador.mjs), uno detrás de otro.
+  const indice: { paquete: string; refs: { nombre: string; bytes: number }[] } = await (await fetch(new URL('refs.json', base))).json();
+  const crudo = new Uint8Array(await (await fetch(new URL(indice.paquete, base))).arrayBuffer());
+  // Si algún servidor ya lo descomprimió por el camino, no empieza con la firma de gzip (1f 8b).
+  const datos = crudo[0] === 0x1f && crudo[1] === 0x8b
+    ? new Uint8Array(await new Response(new Blob([crudo]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+    : crudo;
+  let pos = 0;
+  for (const r of indice.refs) {
+    exp.Compilador.AgregarReferencia(datos.slice(pos, pos + r.bytes));
+    pos += r.bytes;
+  }
 
   // Lo que bajó por la red (transferSize, 0 si vino de caché) y su tamaño real.
   const recursos = performance.getEntriesByType('resource') as PerformanceResourceTiming[];

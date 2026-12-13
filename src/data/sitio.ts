@@ -20,7 +20,9 @@ export function reportarLeccion(ruta: string, titulo: string): string {
 }
 
 /** Páginas de apoyo del lateral («Para el camino»). Las que no existen todavía van como «pronto». */
-export const CAMINO = [
+interface Enlace { href: string; titulo: string; icono: string; destacado?: boolean; /** Todavía no existe: se muestra «pronto» */ pronto?: boolean }
+
+export const CAMINO: Enlace[] = [
   { href: '/rayos', titulo: 'Rayos C#', icono: 'M4 6h16v12H4z M8 10l3 2-3 2 M13 14h3', destacado: true },
   { href: '/novedades', titulo: 'Novedades por versión', icono: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z' },
   { href: '/errores', titulo: 'Errores del compilador', icono: 'M12 3l9 16H3z M12 10v4 M12 17v.5' },

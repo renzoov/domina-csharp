@@ -11,6 +11,19 @@ intro: 'Esta sección explica la mitad de los errores que vas a encontrar en có
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-valor-y-referencia"
+    preguntas={[
+      { pregunta: '<code>var a = new List&lt;int&gt;(); var b = a; b.Add(1);</code> ¿Cuántos elementos tiene <code>a</code>?', opciones: ['0: <code>b</code> es una copia', '1: <code>a</code> y <code>b</code> son la misma lista', 'No compila'], correcta: 1, explicacion: '<code>List&lt;T&gt;</code> es una clase: <code>b = a</code> copia la referencia, no la lista.', repasar: 'que-se-copia-al-asignar' },
+      { pregunta: '¿Cuándo conviene un <code>struct</code> en lugar de una clase?', opciones: ['Siempre: es más rápido', 'Para valores chicos e inmutables, como una coordenada o un monto', 'Cuando el objeto tiene mucho estado que cambia', 'Cuando quieres herencia'], correcta: 1, explicacion: 'Un struct se copia entero en cada asignación: vale la pena si es chico y no cambia. Los structs no admiten herencia.', repasar: 'structs' },
+      { pregunta: 'Dos <code>record</code> con los mismos valores, <code>r1 == r2</code>…', opciones: ['da <code>true</code>: los records comparan su contenido', 'da <code>false</code>: son objetos distintos', 'no compila'], correcta: 0, explicacion: 'El compilador genera <code>Equals</code> y <code>==</code> que comparan propiedad por propiedad.', repasar: 'records' },
+      { pregunta: '<code>object o = 5;</code> ¿Qué hace el runtime?', opciones: ['Guarda el 5 en la variable, sin más', 'Crea una caja en el heap con una copia del 5 (boxing)', 'Convierte el 5 en texto'], correcta: 1, explicacion: 'Una variable <code>object</code> guarda una referencia: el <code>int</code> se copia a una caja en el heap.', repasar: 'boxing-y-unboxing' },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

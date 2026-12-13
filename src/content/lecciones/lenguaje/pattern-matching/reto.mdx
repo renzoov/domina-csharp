@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-pattern-matching"
+    preguntas={[
+      { pregunta: "¿Qué hace <code>if (obj is string s)</code>?", opciones: ["Convierte <code>obj</code> en texto", "Comprueba si es un <code>string</code> y, si lo es, lo deja en <code>s</code>", "Compara <code>obj</code> con la variable <code>s</code>"], correcta: 1, explicacion: "Un patrón de tipo con declaración: prueba y conversión en un paso.", repasar: "is-y-patrones-de-tipo" },
+      { pregunta: "Con <code>int x</code>, ¿cuándo es verdadero <code>x is &gt; 0 and &lt; 10</code>?", opciones: ["Si x está entre 1 y 9", "Siempre", "No compila"], correcta: 0, explicacion: "Patrones relacionales combinados con <code>and</code>.", repasar: "patrones-relacionales-y-logicos" },
+      { pregunta: "¿Qué comprueba <code>p is { Edad: &gt;= 18 }</code>?", opciones: ["Solo que <code>p</code> tiene una propiedad <code>Edad</code>", "Que <code>p</code> no es <code>null</code> y su <code>Edad</code> es 18 o más", "Que <code>p</code> vale 18"], correcta: 1, explicacion: "Un patrón de propiedad también descarta el <code>null</code>.", repasar: "patrones-de-propiedad-y-posicionales" },
+      { pregunta: "¿Qué comprueba <code>v is [1, .., var ultimo]</code>?", opciones: ["Que <code>v</code> tiene exactamente dos elementos", "Que empieza con 1 y tiene al menos dos elementos; el último queda en <code>ultimo</code>", "Que contiene un 1"], correcta: 1, explicacion: "<code>..</code> acepta cualquier cantidad de elementos en medio, incluso ninguno.", repasar: "patrones-de-lista" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

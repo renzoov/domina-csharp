@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-uniones"
+    preguntas={[
+      { pregunta: "Con <code>union Mascota(Perro, Gato);</code>, ¿compila <code>Mascota m = new Perro(\"Firulais\");</code>?", opciones: ["No: hay que envolver el perro", "Sí: hay conversión implícita desde cada caso", "Solo con un cast"], correcta: 1, explicacion: "Cada caso se convierte solo en la unión.", repasar: "declarar-una-union" },
+      { pregunta: "Un <code>switch</code> sobre una <code>Mascota</code> maneja <code>Perro</code> y <code>Gato</code>, sin <code>_</code>. Agregas <code>Ave</code> a la unión. ¿Qué pasa?", opciones: ["Nada", "El compilador avisa con CS8509 en ese <code>switch</code>", "El programa ya no compila en ningún lado"], correcta: 1, explicacion: "Esa es la gracia: cada <code>switch</code> que olvida el caso nuevo queda marcado.", repasar: "switch-exhaustivo-sobre-uniones" },
+      { pregunta: "¿Qué tiene <code>default(Mascota)</code>?", opciones: ["Un <code>Perro</code> vacío", "<code>Value</code> en <code>null</code>: la unión vacía", "No existe: una unión no tiene valor por defecto"], correcta: 1, explicacion: "Una unión es un struct. Un brazo <code>null</code> la maneja sin tener que usar <code>_</code>.", repasar: "switch-exhaustivo-sobre-uniones" },
+      { pregunta: "Cada estado de un pedido (pendiente, enviado, entregado) no trae datos. ¿Qué usas?", opciones: ["Un <code>enum</code>", "Una <code>union</code>", "Una jerarquía <code>closed</code>"], correcta: 0, explicacion: "Para valores sin datos alcanza un enum. Una unión conviene cuando cada caso trae sus propios datos.", repasar: "uniones-closed-y-enums" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

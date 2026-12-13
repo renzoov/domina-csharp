@@ -11,6 +11,19 @@ intro: 'El último reto de la línea: tomar código que funciona pero que nadie 
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-escribir-buen-csharp"
+    preguntas={[
+      { pregunta: "¿Cómo se llama, por convención, un método asíncrono que lee un archivo?", opciones: ["<code>leerArchivo</code>", "<code>LeerArchivoAsync</code>", "<code>Leer_Archivo</code>"], correcta: 1, explicacion: "PascalCase y el sufijo <code>Async</code>.", repasar: "convenciones-y-estilo" },
+      { pregunta: "¿Para qué sirve un <code>.editorconfig</code>?", opciones: ["Para configurar el tema del editor", "Para fijar reglas de estilo y la severidad de los analizadores en todo el repositorio", "Para compilar más rápido"], correcta: 1, explicacion: "Lo leen el compilador, Visual Studio, VS Code y Rider: todos siguen las mismas reglas.", repasar: "analizadores-y-editorconfig" },
+      { pregunta: "En xUnit, ¿qué diferencia hay entre <code>[Fact]</code> y <code>[Theory]</code>?", opciones: ["Ninguna", "<code>[Theory]</code> se repite con distintos datos (<code>[InlineData]</code>)", "<code>[Fact]</code> es más lento"], correcta: 1, explicacion: "Un <code>Fact</code> es un caso; una <code>Theory</code>, una regla probada con varios.", repasar: "pruebas-con-xunit" },
+      { pregunta: "Una clase expone sus pedidos. ¿Qué devuelve?", opciones: ["La <code>List&lt;Pedido&gt;</code> interna", "Un <code>IReadOnlyList&lt;Pedido&gt;</code>", "Un array público"], correcta: 1, explicacion: "Así nadie de afuera agrega o borra pedidos sin pasar por la clase.", repasar: "buenas-practicas" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Opciones

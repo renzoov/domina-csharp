@@ -11,6 +11,19 @@ intro: 'Liberar recursos a tiempo es lo que separa un programa que funciona en p
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-recursos"
+    preguntas={[
+      { pregunta: "Con <code>using var f = File.OpenRead(\"a.txt\");</code>, ¿cuándo se cierra el archivo?", opciones: ["Cuando el GC lo recolecte", "Al salir del bloque donde se declaró", "Nunca, hay que cerrarlo a mano"], correcta: 1, explicacion: "<code>using</code> llama a <code>Dispose</code> al terminar el ámbito, aunque haya una excepción.", repasar: "idisposable-y-using" },
+      { pregunta: "¿Llama el GC a <code>Dispose</code>?", opciones: ["Sí, siempre", "No: lo llama tu código (o <code>using</code>)", "Solo en Release"], correcta: 1, explicacion: "El GC solo libera memoria. Archivos, conexiones y sockets los liberas tú.", repasar: "idisposable-y-using" },
+      { pregunta: "¿Cuándo corre un finalizador?", opciones: ["Al salir del método", "En algún momento después de que el objeto queda inalcanzable, sin garantía de cuándo", "Cuando llamas a <code>Dispose</code>"], correcta: 1, explicacion: "Por eso es solo una red de seguridad. Hoy casi siempre lo cubre <code>SafeHandle</code>.", repasar: "finalizadores-y-safehandle" },
+      { pregunta: "¿Para qué existe <code>await using</code>?", opciones: ["Para tipos con <code>DisposeAsync</code> (<code>IAsyncDisposable</code>)", "Para usar <code>using</code> en otro hilo", "No existe"], correcta: 0, explicacion: "Liberar algunos recursos implica esperar, por ejemplo vaciar un buffer a la red.", repasar: "iasyncdisposable" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

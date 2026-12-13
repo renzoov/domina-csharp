@@ -10,6 +10,7 @@ intro: 'Un <code>throw</code> parece un salto al <code>catch</code>. En realidad
 import Ejemplo from '../../../../components/Ejemplo.astro';
 import BajoElCapo from '../../../../components/BajoElCapo.astro';
 import Nota from '../../../../components/Nota.astro';
+import SeElClr from '../../../../components/ejercicios/SeElClr.astro';
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
@@ -56,5 +57,35 @@ Lanzar implica crear el objeto, capturar la traza (recorrer cada marco de la pil
     opciones={['Lo mismo que lanzar', 'Prácticamente nada: los manejadores están en tablas aparte que solo se leen si hay una excepción', 'Duplica el tiempo del método', 'Un boxing']}
     correcta={1}
     explicacion="El costo aparece al lanzar: crear la excepción, capturar la traza y recorrer la pila."
+  />
+  <SeElClr
+    id="clr-excepciones"
+    pregunta={"Una excepción, un filtro y un <code>finally</code>. Haz las dos pasadas del CLR y descubre en qué orden se escribe todo."}
+    codigo={`try
+{
+    Procesar();
+}
+catch (InvalidOperationException) when (Registrar())
+{
+    Console.WriteLine("catch");
+}
+
+void Procesar()
+{
+    try { throw new InvalidOperationException(); }
+    finally { Console.WriteLine("finally"); }
+}
+
+bool Registrar() { Console.WriteLine("filtro"); return true; }`}
+    paneles={["Pila de llamadas", "Consola"]}
+    inicio={{"Pila de llamadas": ["&lt;Main&gt;$"]}}
+    pasos={[
+      {"linea": 3, "opciones": ["Apila un marco para <code>Procesar</code>", "Ejecuta el <code>catch</code> por las dudas"], "correcta": 0, "explicacion": "Todavía no pasó nada raro: es una llamada común.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$", "Procesar"]}},
+      {"linea": 12, "opciones": ["Ejecuta enseguida el <code>finally</code> de <code>Procesar</code>", "Primera pasada: sube por la pila buscando un <code>catch</code> que acepte la excepción, sin desenrollar nada", "Termina el programa"], "correcta": 1, "explicacion": "Antes de tocar nada, el CLR busca quién va a manejar la excepción.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$", "+Procesar ⚡ excepción"]}},
+      {"linea": 5, "pregunta": "Encontró un <code>catch</code> de <code>InvalidOperationException</code> con un filtro. ¿Qué hace?", "opciones": ["Entra directo al <code>catch</code>", "Evalúa el filtro: llama a <code>Registrar</code> con la pila todavía intacta"], "correcta": 1, "explicacion": "El filtro corre en la primera pasada, encima de <code>Procesar</code>, que sigue en la pila.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$", "Procesar ⚡ excepción", "Registrar (filtro)"], "Consola": ["filtro"]}},
+      {"linea": 13, "pregunta": "El filtro dio <code>true</code>. ¿Qué hace ahora?", "opciones": ["Entra al <code>catch</code> sin pasar por el <code>finally</code>", "Segunda pasada: desenrolla la pila hasta ese <code>catch</code> y, en el camino, ejecuta el <code>finally</code> de <code>Procesar</code>"], "correcta": 1, "explicacion": "Recién ahora se desenrolla: cada <code>finally</code> que se cruza se ejecuta.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$", "~Procesar"], "Consola": ["filtro", "finally"]}},
+      {"linea": 7, "opciones": ["Ejecuta el cuerpo del <code>catch</code>", "Vuelve a lanzar la excepción"], "correcta": 0, "explicacion": "La pila ya está desenrollada hasta el método que atrapa.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$"], "Consola": ["filtro", "finally", "catch"]}},
+    ]}
+    explicacion={"Dos pasadas: primero se busca el <code>catch</code> (y corren los filtros), después se desenrolla ejecutando los <code>finally</code>. Por eso se escribe <em>filtro</em> antes que <em>finally</em>."}
   />
 </Ejercicios>

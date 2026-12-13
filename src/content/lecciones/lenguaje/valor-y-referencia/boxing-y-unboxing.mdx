@@ -11,6 +11,7 @@ import Boxing from '../../../../components/anim/Boxing.astro';
 import Ejemplo from '../../../../components/Ejemplo.astro';
 import Nota from '../../../../components/Nota.astro';
 import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import SeElClr from '../../../../components/ejercicios/SeElClr.astro';
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 
@@ -55,5 +56,23 @@ Una `List<int>` guarda los `int` directamente en su arreglo interno: sin cajas. 
     opciones={['Porque <code>List</code> es más nueva', 'Porque <code>List&lt;int&gt;</code> guarda <code>int</code> directamente, y <code>ArrayList</code> guarda <code>object</code>', 'Porque <code>ArrayList</code> está en otro ensamblado', 'No hay diferencia']}
     correcta={1}
     explicacion="Con genéricos, el runtime crea una versión de la lista especializada para <code>int</code>, con un <code>int[]</code> por dentro."
+  />
+  <SeElClr
+    id="clr-boxing"
+    pregunta={"Haz de CLR con este código. Sigue la caja: cuándo aparece, qué contiene y qué pasa al abrirla."}
+    codigo={`int n = 5;
+object caja = n;
+n = 9;
+int sacado = (int)caja;
+long mal = (long)caja;`}
+    paneles={["Pila", "Heap"]}
+    pasos={[
+      {"linea": 1, "opciones": ["Crea un <code>Int32</code> en el heap", "Reserva <code>n</code> en la pila con el 5 adentro"], "correcta": 1, "explicacion": "Un <code>int</code> local vive en el marco del método.", "estado": {"Pila": ["n: int = 5"]}},
+      {"linea": 2, "opciones": ["Guarda en <code>caja</code> la dirección de <code>n</code>", "Crea una caja en el heap con una copia del 5 y guarda en <code>caja</code> su referencia", "Nada: <code>object</code> acepta cualquier cosa tal cual"], "correcta": 1, "explicacion": "Boxing: una variable <code>object</code> solo guarda referencias, así que el 5 se copia a un objeto nuevo en el heap.", "estado": {"Pila": ["n: int = 5", "caja → Int32 #1"], "Heap": ["Int32 #1 [ 5 ]"]}},
+      {"linea": 3, "opciones": ["Cambia <code>n</code> y también lo que hay en la caja", "Cambia solo <code>n</code>; la caja sigue con 5"], "correcta": 1, "explicacion": "La caja tiene una copia: es independiente de <code>n</code>.", "estado": {"Pila": ["+n: int = 9", "caja → Int32 #1"]}},
+      {"linea": 4, "opciones": ["Hace que <code>sacado</code> apunte a la caja", "Comprueba que la caja tiene un <code>int</code> y copia el 5 a <code>sacado</code>"], "correcta": 1, "explicacion": "Unboxing: se verifica el tipo exacto y se copia el valor de vuelta a la pila.", "estado": {"Pila": ["n: int = 9", "caja → Int32 #1", "sacado: int = 5"]}},
+      {"linea": 5, "pregunta": "¿Y en esta línea?", "opciones": ["Copia el 5 a <code>mal</code> como <code>long</code>", "Lanza <code>InvalidCastException</code>: la caja tiene un <code>int</code>, no un <code>long</code>"], "correcta": 1, "explicacion": "El unboxing exige el tipo exacto. Lo correcto sería <code>(long)(int)caja</code>.", "estado": {}},
+    ]}
+    explicacion={"El boxing copia el valor a un objeto nuevo en el heap; el unboxing lo copia de vuelta, solo al tipo exacto."}
   />
 </Ejercicios>

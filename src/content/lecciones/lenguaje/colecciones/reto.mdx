@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-colecciones"
+    preguntas={[
+      { pregunta: "<code>int[] a = new int[3]; a[3] = 1;</code> ¿Qué pasa?", opciones: ["El array crece a 4", "Lanza <code>IndexOutOfRangeException</code>", "No hace nada"], correcta: 1, explicacion: "Los índices van de 0 a 2. Un array no cambia de tamaño.", repasar: "arrays" },
+      { pregunta: "Necesitas buscar productos por su código muchas veces. ¿Qué colección?", opciones: ["<code>List&lt;Producto&gt;</code>", "<code>Dictionary&lt;string, Producto&gt;</code>", "<code>Queue&lt;Producto&gt;</code>"], correcta: 1, explicacion: "Un diccionario encuentra por clave en tiempo constante; en una lista hay que recorrerla.", repasar: "dictionary-hashset-queue-y-stack" },
+      { pregunta: "¿Qué es <code>numeros[^1]</code>?", opciones: ["El primer elemento", "El último elemento", "Un error: los índices no son negativos"], correcta: 1, explicacion: "<code>^1</code> cuenta desde el final: <code>^1</code> es el último, <code>^2</code> el penúltimo.", repasar: "index-y-range" },
+      { pregunta: "<code>List&lt;int&gt; todos = [1, 2, ..otros];</code> ¿Qué contiene <code>todos</code>?", opciones: ["1, 2 y la lista <code>otros</code> como un elemento", "1, 2 y después cada elemento de <code>otros</code>", "No compila"], correcta: 1, explicacion: "En una collection expression, <code>..</code> esparce los elementos de otra colección.", repasar: "collection-expressions" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

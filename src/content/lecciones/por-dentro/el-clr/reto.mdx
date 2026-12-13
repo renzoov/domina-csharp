@@ -10,6 +10,19 @@ intro: 'El runtime explica comportamientos que desde el lenguaje parecen arbitra
 ---
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-el-clr"
+    preguntas={[
+      { pregunta: "¿Qué tiene un objeto en el heap, además de sus campos?", opciones: ["Nada", "Un encabezado y un puntero a su MethodTable", "Una copia de su clase"], correcta: 1, explicacion: "El puntero al MethodTable dice de qué tipo es: así funcionan <code>GetType()</code> y las llamadas virtuales.", repasar: "un-objeto-en-memoria" },
+      { pregunta: "¿Cómo compila el JIT <code>List&lt;int&gt;</code> y <code>List&lt;string&gt;</code>?", opciones: ["Un solo código para todo", "Código propio para cada tipo por valor; los tipos por referencia comparten uno", "Con boxing"], correcta: 1, explicacion: "Una referencia mide lo mismo sea del tipo que sea; un <code>int</code> y un <code>long</code>, no.", repasar: "como-se-implementan-los-genericos" },
+      { pregunta: "¿Cómo encuentra el CLR qué método llamar en una llamada virtual?", opciones: ["Lo decide el compilador", "Mira la tabla de métodos virtuales del tipo real del objeto", "Prueba cada clase base"], correcta: 1, explicacion: "Una indirección más que una llamada normal.", repasar: "como-se-llama-a-un-metodo" },
+      { pregunta: "¿En qué orden trabaja el CLR cuando se lanza una excepción?", opciones: ["Ejecuta los <code>finally</code> y después busca un <code>catch</code>", "Primero busca un <code>catch</code> (evaluando filtros) y después desenrolla ejecutando los <code>finally</code>", "Solo busca el primer <code>catch</code>"], correcta: 1, explicacion: "Dos pasadas: por eso un filtro <code>when</code> ve la pila intacta.", repasar: "las-excepciones-por-dentro" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Opciones

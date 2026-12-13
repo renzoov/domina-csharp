@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-asincronia"
+    preguntas={[
+      { pregunta: "¿Qué hace <code>await</code> mientras la tarea no termina?", opciones: ["Bloquea el hilo", "Devuelve el control y libera el hilo; el resto del método sigue al terminar la tarea", "Crea un hilo nuevo"], correcta: 1, explicacion: "Ese es el punto: esperar sin ocupar un hilo.", repasar: "async-y-await" },
+      { pregunta: "Tres tareas que ya están corriendo tardan 1 s cada una. ¿Cuánto tarda <code>await Task.WhenAll(t1, t2, t3)</code>?", opciones: ["Unos 3 s", "Cerca de 1 s", "0 s"], correcta: 1, explicacion: "Corren a la vez: se espera a la más lenta.", repasar: "whenall-whenany-y-wheneach" },
+      { pregunta: "¿Cómo detiene un <code>CancellationToken</code> una operación?", opciones: ["Mata el hilo", "No la detiene solo: el código tiene que revisarlo o pasarlo a lo que llama", "Lanza una excepción en cualquier punto"], correcta: 1, explicacion: "La cancelación es cooperativa.", repasar: "cancelacion-y-timeouts" },
+      { pregunta: "¿Cuándo es aceptable <code>async void</code>?", opciones: ["Siempre", "Solo en manejadores de eventos", "Nunca compila"], correcta: 1, explicacion: "No se puede esperar y sus excepciones no se atrapan con un <code>try</code> alrededor de la llamada.", repasar: "async-y-await" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

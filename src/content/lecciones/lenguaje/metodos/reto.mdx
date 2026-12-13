@@ -11,6 +11,19 @@ intro: 'Con métodos, un programa se arma con piezas que tienen nombre. Estos ca
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-metodos"
+    preguntas={[
+      { pregunta: "<code>void Sumar(int n) { n++; }</code> y luego <code>int x = 1; Sumar(x);</code> ¿Cuánto vale <code>x</code>?", opciones: ["1", "2", "No compila"], correcta: 0, explicacion: "Los argumentos se pasan por valor: <code>n</code> es una copia de <code>x</code>.", repasar: "parametros" },
+      { pregunta: "¿En qué se diferencian <code>ref</code> y <code>out</code>?", opciones: ["En nada", "<code>out</code> obliga al método a asignar el parámetro; <code>ref</code> exige que llegue ya asignado", "<code>ref</code> solo sirve con clases"], correcta: 1, explicacion: "Ambos pasan la variable misma, no una copia. Cambia quién tiene que darle valor.", repasar: "parametros" },
+      { pregunta: "Con <code>int Sumar(params int[] numeros)</code>, ¿qué llamada vale?", opciones: ["Solo <code>Sumar(new[] { 1, 2, 3 })</code>", "<code>Sumar(1, 2, 3)</code>: el compilador arma el array", "Ninguna: <code>params</code> va al principio"], correcta: 1, explicacion: "<code>params</code> deja pasar una cantidad variable de argumentos; también acepta el array directamente.", repasar: "opcionales-y-params" },
+      { pregunta: "¿Qué devuelve <code>(int min, int max) Rango(int[] v)</code>?", opciones: ["Dos valores en una tupla con nombres", "Un array de dos elementos", "No compila: un método devuelve un solo valor"], correcta: 0, explicacion: "Las tuplas agrupan valores sin declarar un tipo: <code>var (min, max) = Rango(v);</code>", repasar: "tuplas" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Ordena from '../../../../components/ejercicios/Ordena.astro';
 import Escribe from '../../../../components/ejercicios/Escribe.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-la-evolucion-de-net"
+    preguntas={[
+      { pregunta: "¿En qué año salió .NET Framework 1.0, con C# 1.0?", opciones: ["1995", "2002", "2010"], correcta: 1, explicacion: "Solo para Windows, y cerrado.", repasar: "net-framework" },
+      { pregunta: "¿Qué trajo .NET Core en 2016?", opciones: ["Solo mejoras de velocidad", "Un .NET multiplataforma y de código abierto", "El fin de C#"], correcta: 1, explicacion: "Se reescribió para correr en Linux y macOS.", repasar: "net-core" },
+      { pregunta: "¿Qué pasó con .NET 5 en 2020?", opciones: ["Se volvió a cerrar el código", "Se unificó todo bajo un solo .NET y se dejó de decir «Core»", "Se dejó de publicar"], correcta: 1, explicacion: "Desde entonces, una versión por año; las pares con soporte largo.", repasar: "un-solo-net" },
+      { pregunta: "¿Qué fue Mono?", opciones: ["Una versión de C# para un solo núcleo", "Una implementación libre de .NET para Linux, base de Xamarin y de Unity", "Un editor"], correcta: 1, explicacion: "Hoy su runtime vive dentro de .NET y es el que corre en WebAssembly, como en este sitio.", repasar: "mono-xamarin-y-unity" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Ordena

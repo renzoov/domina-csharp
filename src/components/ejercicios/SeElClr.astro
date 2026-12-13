@@ -1,0 +1,106 @@
+---
+// Sé el CLR: el alumno hace de runtime. Se marca una línea del código y elige qué hace el CLR ahí
+// (reservar en la pila o en el heap, copiar, apilar un marco, compilar con el JIT, recolectar…).
+// Al acertar, los paneles de la derecha (la pila, el heap, lo que haga falta) cambian como cambiaría
+// la memoria de verdad. Se resuelve al llegar al último paso.
+//
+// Los paneles cuyo nombre empieza con «Pila» crecen de abajo hacia arriba; el resto se lee de arriba
+// hacia abajo (la consola, el heap). En el estado de cada paso, un elemento que empieza con «~» se muestra tachado (muerto, liberado,
+// recolectado) y uno que empieza con «+» se resalta (es lo que acaba de cambiar).
+import { Code } from 'astro:components';
+import { temaCodigo } from '../../lib/tema-codigo.mjs';
+import Pie from './Pie.astro';
+
+interface Paso {
+  /** Línea del código (desde 1) que se está ejecutando */
+  linea: number;
+  /** Lo que se pregunta en este paso (HTML simple). Por omisión, «¿Qué hace el CLR?» */
+  pregunta?: string;
+  opciones: string[];
+  correcta: number;
+  /** Por qué; se muestra al acertar (HTML simple) */
+  explicacion: string;
+  /** Cómo quedan los paneles después de este paso: nombre del panel → elementos, de abajo hacia arriba */
+  estado: Record<string, string[]>;
+}
+interface Props {
+  id: string;
+  pregunta: string;
+  codigo: string;
+  /** Lenguaje del código: csharp, o «txt» para IL */
+  lenguaje?: string;
+  /** Nombres de los paneles, en orden (por ejemplo, Pila y Heap) */
+  paneles: string[];
+  /** Cómo están los paneles antes del primer paso */
+  inicio?: Record<string, string[]>;
+  pasos: Paso[];
+  explicacion: string;
+  pistas?: string[];
+}
+const { id, pregunta, codigo, lenguaje = 'csharp', paneles, inicio = {}, pasos, explicacion, pistas } = Astro.props;
+const lineas = codigo.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n').length;
+pasos.forEach((p, i) => {
+  if (p.correcta < 0 || p.correcta >= p.opciones.length) throw new Error(`Sé el CLR «${id}», paso ${i + 1}: la opción correcta no existe`);
+  if (p.linea < 1 || p.linea > lineas) throw new Error(`Sé el CLR «${id}», paso ${i + 1}: la línea ${p.linea} no existe`);
+  for (const k of Object.keys(p.estado)) if (!paneles.includes(k)) throw new Error(`Sé el CLR «${id}», paso ${i + 1}: no hay un panel «${k}»`);
+});
+---
+<section class="ejercicio se-clr" id={`ej-${id}`} data-ejercicio={id} data-tipo="clr">
+  <p class="ej-tipo">Sé el CLR</p>
+  <p class="ej-pregunta" set:html={pregunta} />
+  <div class="clr">
+    <div class="clr-codigo" data-codigo><Code code={codigo} lang={lenguaje as any} theme={temaCodigo} /></div>
+    <div class="clr-paneles" style={`--columnas: ${paneles.length}`}>
+      {paneles.map((n) => (
+        <div class="clr-panel">
+          <p class="clr-nombre">{n}</p>
+          <ol class:list={['clr-lista', { pila: n.startsWith('Pila') }]} data-panel={n} aria-label={n} aria-live="polite"></ol>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="clr-paso">
+    <p class="clr-avance" data-avance></p>
+    <p class="clr-pregunta" data-pregunta-paso></p>
+    <div class="ej-opciones" role="group" aria-label="¿Qué hace el CLR?" data-opciones-paso></div>
+    <p class="clr-feedback" data-feedback aria-live="polite"></p>
+    <div class="clr-botones">
+      <button type="button" class="ej-comprobar" data-siguiente-paso hidden>Siguiente paso ›</button>
+      <button type="button" class="clr-reiniciar" data-reiniciar hidden>Empezar de nuevo</button>
+    </div>
+  </div>
+  <script type="application/json" data-pasos set:html={JSON.stringify({ inicio, pasos })} />
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>
+
+<style>
+  .clr { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 12px; }
+  @container (max-width: 560px) { .clr { grid-template-columns: 1fr; } }
+  .clr-codigo { overflow-x: auto; }
+  .clr-codigo :global(pre) { margin: 0 !important; font-size: .8rem !important; }
+  .clr-codigo :global(.line) { display: inline-block; min-width: 100%; padding: 0 4px; margin: 0 -4px; border-radius: 3px; transition: background .25s; }
+  .clr-codigo :global(.line.actual) { background: color-mix(in srgb, var(--acento) 22%, transparent); box-shadow: inset 3px 0 0 var(--acento); }
+  .clr-codigo :global(.line.pasada) { opacity: .55; }
+  .clr-paneles { display: grid; grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); gap: 8px; }
+  .clr-panel { border: 1px dashed var(--borde-fuerte); border-radius: var(--radio-chico); padding: 6px; background: var(--superficie); min-height: 120px; display: flex; flex-direction: column; }
+  .clr-nombre { margin: 0 0 6px; font: 600 .68rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); text-align: center; }
+  .clr-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  /* Los paneles que son pilas («Pila», «Pila de llamadas»…) crecen de abajo hacia arriba */
+  .clr-lista.pila { margin-top: auto; flex-direction: column-reverse; }
+  .clr-lista :global(li) { padding: 5px 7px; border-radius: var(--radio-chico); border: 1px solid var(--borde-fuerte); background: var(--superficie-2); font: 400 .76rem/1.35 var(--mono); color: var(--texto); overflow-wrap: anywhere; }
+  .clr-lista :global(li.nuevo) { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); animation: clr-entra .35s ease-out both; }
+  .clr-lista :global(li.muerto) { text-decoration: line-through; opacity: .5; border-style: dashed; }
+  .clr-lista :global(li code) { font: inherit; }
+  @keyframes clr-entra { from { transform: translateY(-6px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .clr-lista :global(li.nuevo) { animation: none; } }
+  .clr-paso { border-top: 1px dashed var(--borde-fuerte); padding-top: 10px; }
+  .clr-avance { margin: 0; font: 400 .75rem/1 var(--mono); color: var(--texto-3); }
+  .clr-pregunta { margin: 6px 0 10px; font-weight: 600; color: var(--texto); }
+  .clr-feedback { margin: 10px 0 0; font-size: .9rem; color: var(--texto-2); }
+  .clr-feedback:empty { display: none; }
+  .clr-feedback :global(.ok) { color: var(--ok); font-weight: 700; }
+  .clr-feedback :global(.no) { color: var(--mal); font-weight: 700; }
+  .clr-botones { display: flex; gap: 12px; align-items: center; }
+  .clr-reiniciar { background: none; border: 0; padding: 12px 0 0; color: var(--l2); font: 400 .84rem var(--mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .clr-botones [hidden] { display: none; }
+</style>

@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-errores-y-excepciones"
+    preguntas={[
+      { pregunta: "¿Cuándo se ejecuta un bloque <code>finally</code>?", opciones: ["Solo si hubo una excepción", "Siempre al salir del <code>try</code>, con excepción o sin ella", "Solo si no hubo excepción"], correcta: 1, explicacion: "Por eso ahí se liberan recursos. (Solo no corre si el proceso muere de golpe.)", repasar: "try-catch-y-finally" },
+      { pregunta: "Dentro de un <code>catch (Exception ex)</code>, ¿qué diferencia hay entre <code>throw;</code> y <code>throw ex;</code>?", opciones: ["Ninguna", "<code>throw;</code> conserva la traza original; <code>throw ex;</code> la reinicia en esa línea", "<code>throw;</code> no compila"], correcta: 1, explicacion: "Para relanzar, casi siempre <code>throw;</code>: así no pierdes dónde ocurrió el error.", repasar: "lanzar-excepciones" },
+      { pregunta: "¿Qué hace <code>when</code> en <code>catch (IOException e) when (e.HResult == 32)</code>?", opciones: ["Nada: es un comentario", "Filtra: si la condición es falsa, ese <code>catch</code> no atrapa la excepción", "Repite el <code>try</code>"], correcta: 1, explicacion: "El filtro se evalúa antes de desenrollar la pila: si da <code>false</code>, la excepción sigue buscando otro <code>catch</code>.", repasar: "filtros-when" },
+      { pregunta: "El usuario escribe un número y puede equivocarse. ¿Qué conviene?", opciones: ["<code>int.Parse</code> dentro de un <code>try</code>", "<code>int.TryParse</code>: un error esperado no es una excepción", "Dejar que el programa falle"], correcta: 1, explicacion: "Las excepciones son para lo inesperado. Un dato mal escrito es normal: se informa con un resultado.", repasar: "excepciones-o-resultados" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

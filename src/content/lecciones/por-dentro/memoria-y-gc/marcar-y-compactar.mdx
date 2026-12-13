@@ -11,6 +11,7 @@ import Ejemplo from '../../../../components/Ejemplo.astro';
 import RecolectorGc from '../../../../components/RecolectorGc.astro';
 import BajoElCapo from '../../../../components/BajoElCapo.astro';
 import Nota from '../../../../components/Nota.astro';
+import SeElClr from '../../../../components/ejercicios/SeElClr.astro';
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Ordena from '../../../../components/ejercicios/Ordena.astro';
@@ -81,5 +82,28 @@ Los sobrevivientes se promueven, los hilos se reanudan y el programa sigue sin e
     opciones={['Nada', 'Actualizar todas las referencias que apuntaban a la dirección vieja', 'Llamar al constructor de nuevo', 'Pedir permiso al sistema operativo']}
     correcta={1}
     explicacion="Cada variable, campo o elemento de arreglo que apuntaba al objeto tiene que apuntar a la dirección nueva. Por eso necesita saber con precisión dónde hay referencias."
+  />
+  <SeElClr
+    id="clr-gc"
+    pregunta={"Crea los objetos y después haz de recolector de basura: marca desde las raíces, barre y compacta."}
+    codigo={`var a = new Nodo("A");
+a.Siguiente = new Nodo("B");
+new Nodo("C");
+var d = new Nodo("D");
+d = null;
+GC.Collect();
+
+class Nodo(string nombre) { public Nodo? Siguiente; }`}
+    paneles={["Raíces", "Heap"]}
+    pasos={[
+      {"linea": 1, "opciones": ["Crea A en el heap; la variable local <code>a</code> lo referencia", "Crea A en la pila"], "correcta": 0, "explicacion": "Las variables locales de un método son raíces.", "estado": {"Raíces": ["a → A"], "Heap": ["A"]}},
+      {"linea": 2, "opciones": ["Crea B y lo vuelve raíz", "Crea B; solo lo referencia el campo <code>Siguiente</code> de A"], "correcta": 1, "explicacion": "B no es raíz, pero se llega a él desde una.", "estado": {"Heap": ["A", "B (desde A.Siguiente)"]}},
+      {"linea": 3, "opciones": ["No crea nada: el resultado no se usa", "Crea C, pero nadie guarda su referencia"], "correcta": 1, "explicacion": "El objeto existe en el heap, aunque nadie lo pueda alcanzar.", "estado": {"Heap": ["A", "B (desde A.Siguiente)", "C"]}},
+      {"linea": 4, "opciones": ["Crea D; la variable <code>d</code> lo referencia", "Reutiliza el lugar de C"], "correcta": 0, "explicacion": "El GC todavía no pasó: C sigue ocupando su lugar.", "estado": {"Raíces": ["a → A", "d → D"], "Heap": ["A", "B (desde A.Siguiente)", "C", "D"]}},
+      {"linea": 5, "opciones": ["Borra D del heap en ese momento", "<code>d</code> deja de apuntar a D; D sigue en el heap, sin referencias"], "correcta": 1, "explicacion": "Nada se libera al soltar una referencia: hay que esperar a una recolección.", "estado": {"Raíces": ["a → A", "+d = null"]}},
+      {"linea": 6, "pregunta": "Fase de marcado: desde las raíces, ¿qué objetos alcanza el GC?", "opciones": ["Solo A", "A y B", "A, B, C y D"], "correcta": 1, "explicacion": "Desde <code>a</code> se llega a A, y desde A a B. C y D no se alcanzan desde ninguna raíz.", "estado": {"Heap": ["+A ✓", "+B ✓", "C", "D"]}},
+      {"linea": 6, "pregunta": "Barrer y compactar: ¿qué queda?", "opciones": ["Libera también B, porque no es raíz", "Libera C y D, y junta A y B al principio del heap"], "correcta": 1, "explicacion": "Lo no marcado es basura. Al compactar, el GC mueve los vivos y actualiza las referencias que apuntaban a ellos.", "estado": {"Heap": ["A", "B (desde A.Siguiente)", "~C", "~D"]}},
+    ]}
+    explicacion={"Vive lo alcanzable desde una raíz, aunque no sea raíz (B). Lo que no se alcanza se libera, aunque haya tenido una variable (D)."}
   />
 </Ejercicios>

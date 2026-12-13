@@ -10,6 +10,19 @@ intro: 'Cada error que ves al compilar viene de una fase concreta. Estos casos p
 ---
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-roslyn"
+    preguntas={[
+      { pregunta: "¿En qué orden trabaja el compilador?", opciones: ["Semántica, léxico, sintaxis, emisión", "Léxico, sintaxis, semántica, emisión", "Emisión, léxico, sintaxis, semántica"], correcta: 1, explicacion: "Texto → tokens → árbol → símbolos y tipos → IL.", repasar: "que-es-roslyn" },
+      { pregunta: "¿Qué es un token?", opciones: ["Una línea de código", "La unidad mínima: una palabra clave, un nombre, un operador, un literal", "Un error"], correcta: 1, explicacion: "<code>int x = 5;</code> tiene cinco tokens.", repasar: "lexico-de-texto-a-tokens" },
+      { pregunta: "¿Guarda el árbol de sintaxis de Roslyn los espacios y comentarios?", opciones: ["No: se descartan", "Sí, como trivia: con el árbol se reconstruye el texto exacto", "Solo los comentarios"], correcta: 1, explicacion: "Por eso los analizadores y los arreglos automáticos no te desordenan el código.", repasar: "el-arbol-de-sintaxis" },
+      { pregunta: "¿Qué es el lowering?", opciones: ["Bajar la versión de C#", "Reescribir <code>foreach</code>, <code>using</code>, <code>async</code> y otros en construcciones más simples antes de emitir IL", "Optimizar el código máquina"], correcta: 1, explicacion: "Mucho de C# es azúcar: el IL no sabe qué es un <code>foreach</code>.", repasar: "lowering" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Opciones

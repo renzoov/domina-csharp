@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-herencia-e-interfaces"
+    preguntas={[
+      { pregunta: "<code>Hablar</code> es <code>virtual</code> en <code>Animal</code> y <code>Perro</code> hace <code>override</code>. <code>Animal a = new Perro(); a.Hablar();</code> ¿Qué versión corre?", opciones: ["La de <code>Animal</code>", "La de <code>Perro</code>", "Las dos"], correcta: 1, explicacion: "Con <code>override</code> manda el tipo real del objeto, no el de la variable.", repasar: "virtual-override-y-new" },
+      { pregunta: "Y si <code>Perro</code> usa <code>new</code> en lugar de <code>override</code>?", opciones: ["La de <code>Perro</code>", "La de <code>Animal</code>: <code>new</code> oculta el método, no lo reemplaza", "No compila"], correcta: 1, explicacion: "Con <code>new</code> manda el tipo de la variable. Por eso casi nunca es lo que quieres.", repasar: "virtual-override-y-new" },
+      { pregunta: "¿Qué puede hacer una clase con las interfaces que no puede hacer con las clases base?", opciones: ["Implementar varias a la vez", "Tener constructores", "Tener campos"], correcta: 0, explicacion: "Una clase hereda de una sola clase, pero implementa todas las interfaces que quiera.", repasar: "interfaces" },
+      { pregunta: "Una clase <code>sealed</code>…", opciones: ["no se puede instanciar", "no se puede heredar", "no puede tener métodos virtuales propios"], correcta: 1, explicacion: "La que no se puede instanciar es la <code>abstract</code>.", repasar: "clases-abstractas-y-selladas" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

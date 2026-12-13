@@ -9,6 +9,7 @@ intro: 'En el IL, una llamada es <code>call</code> o <code>callvirt</code> con u
 ---
 import Analogia from '../../../../components/Analogia.astro';
 import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import SeElClr from '../../../../components/ejercicios/SeElClr.astro';
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 
@@ -63,5 +64,26 @@ Son dos o tres lecturas de memoria extra: rápido, pero impide que el JIT haga *
     opciones={['No las acelera', 'Porque el JIT sabe que no hay overrides posibles y puede hacer llamadas directas e inlining', 'Porque ocupa menos memoria', 'Porque evita el GC']}
     correcta={1}
     explicacion="Sin clases derivadas posibles, el método que se ejecuta está determinado: se puede desvirtualizar."
+  />
+  <SeElClr
+    id="clr-llamadas"
+    pregunta={"Lleva tú la pila de llamadas de este programa: qué marco se apila, cuál se desapila y qué devuelve cada uno."}
+    codigo={`int Doble(int x) => x * 2;
+int Calcular(int a)
+{
+    int d = Doble(a);
+    return d + 1;
+}
+Console.WriteLine(Calcular(3));`}
+    paneles={["Pila de llamadas", "Consola"]}
+    inicio={{"Pila de llamadas": ["&lt;Main&gt;$"]}}
+    pasos={[
+      {"linea": 7, "opciones": ["Ejecuta <code>WriteLine</code> primero y después <code>Calcular</code>", "Apila un marco para <code>Calcular</code> con <code>a = 3</code> y salta a su código", "Ejecuta <code>Calcular</code> en otro hilo"], "correcta": 1, "explicacion": "Los argumentos se evalúan antes de llamar: primero hay que saber cuánto vale <code>Calcular(3)</code>.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$", "Calcular (a = 3)"]}},
+      {"linea": 4, "opciones": ["Reemplaza el marco de <code>Calcular</code> por el de <code>Doble</code>", "Apila un marco para <code>Doble</code> con <code>x = 3</code> encima del de <code>Calcular</code>"], "correcta": 1, "explicacion": "<code>Calcular</code> no terminó: su marco queda abajo, esperando.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$", "Calcular (a = 3)", "Doble (x = 3)"]}},
+      {"linea": 1, "pregunta": "<code>Doble</code> calcula <code>3 * 2</code>. ¿Qué pasa al terminar?", "opciones": ["Desapila el marco de <code>Doble</code>, devuelve 6, y <code>Calcular</code> sigue donde estaba con <code>d = 6</code>", "Vuelve al principio del programa con el 6"], "correcta": 0, "explicacion": "Al volver se desapila el marco y la ejecución sigue justo después de la llamada. (En Release, el JIT probablemente insertaría <code>Doble</code> dentro de <code>Calcular</code>: se ahorra la llamada).", "estado": {"Pila de llamadas": ["&lt;Main&gt;$", "Calcular (a = 3, d = 6)"]}},
+      {"linea": 5, "opciones": ["Desapila <code>Calcular</code> y devuelve 7 a quien la llamó", "Devuelve 7 y deja su marco en la pila"], "correcta": 0, "explicacion": "Cada marco vive lo que dura su llamada.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$"]}},
+      {"linea": 7, "pregunta": "Con el 7 en la mano, ¿qué sigue?", "opciones": ["Termina sin escribir nada", "Llama a <code>WriteLine</code> con 7: apila su marco, escribe y lo desapila"], "correcta": 1, "explicacion": "Ahora sí, con el argumento calculado.", "estado": {"Pila de llamadas": ["&lt;Main&gt;$"], "Consola": ["7"]}},
+    ]}
+    explicacion={"Cada llamada apila un marco con sus parámetros y variables, y cada retorno lo desapila. Por eso una recursión sin fin termina en <code>StackOverflowException</code>."}
   />
 </Ejercicios>

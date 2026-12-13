@@ -11,6 +11,19 @@ intro: 'C# no es un lenguaje funcional puro, pero toma lo mejor de ellos. Estos 
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-estilo-funcional"
+    preguntas={[
+      { pregunta: "¿Qué es una función de orden superior?", opciones: ["Una función muy importante", "Una que recibe o devuelve funciones", "Una función estática"], correcta: 1, explicacion: "<code>Where</code> y <code>Select</code> lo son: reciben una lambda.", repasar: "funciones-de-orden-superior" },
+      { pregunta: "¿Qué hace <code>lista.Add(4)</code> sobre una <code>ImmutableList&lt;int&gt;</code>?", opciones: ["Agrega el 4 a la lista", "Devuelve una lista nueva con el 4; la original no cambia", "Lanza una excepción"], correcta: 1, explicacion: "Hay que usar lo que devuelve: <code>lista = lista.Add(4);</code>", repasar: "inmutabilidad" },
+      { pregunta: "¿Qué es memoizar una función?", opciones: ["Guardar los resultados ya calculados para no repetir el cálculo", "Ejecutarla en otro hilo", "Escribirla en una línea"], correcta: 0, explicacion: "Sirve con funciones puras: mismo argumento, mismo resultado.", repasar: "currificacion-y-memoizacion" },
+      { pregunta: "Una función recursiva se llama a sí misma un millón de veces en C#. ¿Qué pasa?", opciones: ["Nada: C# optimiza siempre la recursión de cola", "Probablemente <code>StackOverflowException</code>, y el proceso termina", "Se vuelve más lenta, nada más"], correcta: 1, explicacion: "Cada llamada ocupa un marco de pila y C# no garantiza la eliminación de la recursión de cola. Hay que pasarla a un bucle.", repasar: "recursion-sin-desbordar-la-pila" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

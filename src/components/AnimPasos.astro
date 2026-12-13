@@ -6,7 +6,8 @@
 //   (on, ok, mal, azul, marca) · txt: texto nuevo · a: atributos SVG (se animan si son números)
 //   d: retraso de esa pieza en ese paso.
 // Los cambios se acumulan: el paso 3 es el 1, más el 2, más el 3. Así se puede ir y volver.
-interface Paso { t: string; x: string; e?: Record<string, Record<string, unknown>> }
+// Una pieza que un paso no toca puede faltar (TypeScript la ve como undefined al unir los pasos).
+interface Paso { t: string; x: string; e?: Record<string, Record<string, unknown> | undefined> }
 interface Props { titulo: string; pasos: Paso[]; viewBox: string; etiqueta: string; ancho?: number }
 const { titulo, pasos, viewBox, etiqueta, ancho = 600 } = Astro.props;
 ---

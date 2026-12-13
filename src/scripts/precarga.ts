@@ -39,15 +39,16 @@ async function listaDelRuntime(): Promise<{ urls: string[]; version: string }> {
   for (const clave of ['jsModuleNative', 'jsModuleRuntime', 'wasmNative', 'coreAssembly', 'assembly']) {
     for (const x of (r[clave] ?? []) as Recurso[]) nombres.push(fw(x.name));
   }
-  // ICU por fragmentos: para es-MX el runtime usa solo el de idiomas europeos.
-  for (const x of (r.icu ?? []) as Recurso[]) if (x.virtualPath === 'icudt_EFIGS.dat') nombres.push(fw(x.name));
+  // ICU por fragmentos: el runtime pide siempre el que no trae chino, japonés ni coreano (medido con
+  // es-MX, en-US y ja-JP). El más chico, EFIGS, no alcanza: una lección usa la cultura tr-TR.
+  for (const x of (r.icu ?? []) as Recurso[]) if (x.virtualPath === 'icudt_no_CJK.dat') nombres.push(fw(x.name));
   // Recursos en español de Roslyn (los mensajes del compilador).
   for (const [cultura, lista] of Object.entries(r.satelliteResources ?? {}) as [string, Recurso[]][]) {
     for (const x of lista) nombres.push(fw(`${cultura}/${x.name}`));
   }
   // Ensamblados de referencia contra los que compila Roslyn.
-  const refs: string[] = await (await fetch(`${BASE}refs.json`, { cache: 'force-cache' })).json();
-  for (const n of refs) nombres.push(`${BASE}refs/${n}.bin`);
+  const indice: { paquete: string } = await (await fetch(`${BASE}refs.json`)).json();
+  nombres.push(`${BASE}${indice.paquete}`);
 
   const version = (r.wasmNative?.[0]?.name as string | undefined) ?? 'x';
   return { urls: nombres, version };

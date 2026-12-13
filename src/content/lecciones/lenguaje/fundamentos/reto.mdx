@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-fundamentos"
+    preguntas={[
+      { pregunta: "¿Cuánto vale <code>int x = 7 / 2;</code>?", opciones: ["3", "3.5", "4"], correcta: 0, explicacion: "Entre dos <code>int</code> la división es entera: se descarta la parte decimal.", repasar: "numeros" },
+      { pregunta: "<code>int n = int.MaxValue; n++;</code> ¿Cuánto vale <code>n</code>?", opciones: ["Lanza <code>OverflowException</code>", "<code>int.MinValue</code>: da la vuelta", "Se convierte en <code>long</code>"], correcta: 1, explicacion: "Por omisión la aritmética no se comprueba (<code>unchecked</code>): el valor da la vuelta. Con <code>checked</code> lanzaría <code>OverflowException</code>.", repasar: "desbordamiento" },
+      { pregunta: "¿Qué significa <code>var</code> en <code>var total = 0;</code>?", opciones: ["Que <code>total</code> puede cambiar de tipo después", "Que el compilador deduce el tipo (<code>int</code>) y queda fijo", "Que <code>total</code> no tiene tipo"], correcta: 1, explicacion: "<code>var</code> no es dinámico: es <code>int</code> como si lo hubieras escrito.", repasar: "var-y-const" },
+      { pregunta: "<code>string s = \"hola\"; s.ToUpper(); Console.WriteLine(s);</code> ¿Qué escribe?", opciones: ["hola", "HOLA", "No compila"], correcta: 0, explicacion: "Los <code>string</code> son inmutables: <code>ToUpper</code> devuelve un texto nuevo, que aquí se pierde.", repasar: "texto" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

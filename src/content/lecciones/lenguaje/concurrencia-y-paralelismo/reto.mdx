@@ -11,6 +11,19 @@ intro: 'Los errores de concurrencia no aparecen en las pruebas: aparecen en prod
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-concurrencia-y-paralelismo"
+    preguntas={[
+      { pregunta: "Varios hilos hacen <code>contador++</code> sobre el mismo campo. ¿Qué puede pasar?", opciones: ["Nada malo", "Se pierden incrementos: leer, sumar y escribir no es atómico", "No compila"], correcta: 1, explicacion: "Una condición de carrera: dos hilos leen el mismo valor y escriben lo mismo.", repasar: "condiciones-de-carrera" },
+      { pregunta: "¿Qué arregla <code>contador++</code> sin usar <code>lock</code>?", opciones: ["<code>volatile</code>", "<code>Interlocked.Increment(ref contador)</code>", "<code>Thread.Sleep</code>"], correcta: 1, explicacion: "Hace la operación entera de forma atómica.", repasar: "interlocked-monitor-y-semaphoreslim" },
+      { pregunta: "¿Qué es un deadlock?", opciones: ["Un hilo que termina antes de tiempo", "Dos hilos que esperan cada uno un lock que tiene el otro", "Un bucle infinito"], correcta: 1, explicacion: "Nadie avanza. Tomar los locks siempre en el mismo orden lo evita.", repasar: "deadlocks-y-otras-trampas" },
+      { pregunta: "Un hilo produce trabajos y otros los consumen a su ritmo. ¿Qué usas?", opciones: ["Un <code>Channel&lt;T&gt;</code>", "Una <code>List&lt;T&gt;</code> compartida", "Variables estáticas"], correcta: 0, explicacion: "Un canal es una cola segura entre hilos, con espera asíncrona.", repasar: "channels" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <Opciones

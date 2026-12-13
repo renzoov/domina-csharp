@@ -14,6 +14,8 @@ export function iniciarEjercicios() {
     else if (ej.dataset.tipo === 'escribe') escribe(ej, id);
     else if (ej.dataset.tipo === 'predice') predice(ej, id);
     else if (ej.dataset.tipo === 'laboratorio') laboratorio(ej, id);
+    else if (ej.dataset.tipo === 'clr') seElClr(ej, id);
+    else if (ej.dataset.tipo === 'autoevaluacion') autoevaluacion(ej, id);
   });
 }
 
@@ -162,4 +164,167 @@ function laboratorio(ej: HTMLElement, id: string) {
     const { abrirLaboratorio } = await import('./laboratorio');
     abrirLaboratorio(ej, () => { resolver(ej, id); mostrar(ej, true, '¡Lo lograste! Tu programa escribe exactamente lo pedido.'); });
   });
+}
+
+/** Sé el CLR: un paso por línea; al acertar, los paneles muestran cómo queda la memoria */
+function seElClr(ej: HTMLElement, id: string) {
+  interface Paso { linea: number; pregunta?: string; opciones: string[]; correcta: number; explicacion: string; estado: Record<string, string[]> }
+  const { inicio, pasos } = JSON.parse(ej.querySelector('[data-pasos]')!.textContent!) as { inicio: Record<string, string[]>; pasos: Paso[] };
+  const lineas = [...ej.querySelectorAll<HTMLElement>('[data-codigo] .line')];
+  const paneles = new Map([...ej.querySelectorAll<HTMLOListElement>('[data-panel]')].map((p) => [p.dataset.panel!, p]));
+  const avance = ej.querySelector<HTMLElement>('[data-avance]')!;
+  const pregunta = ej.querySelector<HTMLElement>('[data-pregunta-paso]')!;
+  const opciones = ej.querySelector<HTMLElement>('[data-opciones-paso]')!;
+  const feedback = ej.querySelector<HTMLElement>('[data-feedback]')!;
+  const siguiente = ej.querySelector<HTMLButtonElement>('[data-siguiente-paso]')!;
+  const reiniciar = ej.querySelector<HTMLButtonElement>('[data-reiniciar]')!;
+  let k = 0;
+  let estado: Record<string, string[]> = {};
+
+  // Los paneles no nombrados en un paso quedan como estaban
+  const pintarPaneles = (nuevo: Record<string, string[]>, anterior: Record<string, string[]>) => {
+    for (const [nombre, ol] of paneles) {
+      const antes = new Set((anterior[nombre] ?? []).map((t) => t.replace(/^[~+]/, '')));
+      ol.innerHTML = '';
+      for (const t of nuevo[nombre] ?? []) {
+        const li = document.createElement('li');
+        const texto = t.replace(/^[~+]/, '');
+        li.innerHTML = texto;
+        if (t.startsWith('~')) li.classList.add('muerto');
+        else if (t.startsWith('+') || !antes.has(texto)) li.classList.add('nuevo');
+        ol.append(li);
+      }
+    }
+  };
+  const marcarLinea = (n: number | null, hasta: number) => lineas.forEach((l, i) => {
+    l.classList.toggle('actual', i + 1 === n);
+    l.classList.toggle('pasada', n !== null && i + 1 !== n && pasos.slice(0, hasta).some((p) => p.linea === i + 1));
+  });
+
+  function mostrarPaso() {
+    const p = pasos[k];
+    avance.textContent = `Paso ${k + 1} de ${pasos.length} · línea ${p.linea}`;
+    pregunta.innerHTML = p.pregunta ?? '¿Qué hace el CLR en esta línea?';
+    feedback.innerHTML = '';
+    siguiente.hidden = true;
+    marcarLinea(p.linea, k);
+    opciones.innerHTML = '';
+    p.opciones.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ej-opcion';
+      b.innerHTML = o;
+      b.addEventListener('click', () => elegir(i, b));
+      opciones.append(b);
+    });
+  }
+
+  function elegir(i: number, b: HTMLButtonElement) {
+    const p = pasos[k];
+    if (i !== p.correcta) {
+      b.classList.add('fallo');
+      b.disabled = true;
+      feedback.innerHTML = '<span class="no">El CLR no hace eso aquí.</span> Prueba con otra opción.';
+      return;
+    }
+    b.classList.add('acierto');
+    opciones.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    const nuevo = { ...estado, ...p.estado };
+    pintarPaneles(nuevo, estado);
+    estado = nuevo;
+    feedback.innerHTML = `<span class="ok">¡Eso!</span> ${p.explicacion}`;
+    if (k < pasos.length - 1) { siguiente.hidden = false; siguiente.focus(); }
+    else {
+      marcarLinea(null, k);
+      avance.textContent = `${pasos.length} de ${pasos.length} pasos`;
+      reiniciar.hidden = false;
+      if (!ej.classList.contains('resuelto')) resolver(ej, id);
+      mostrar(ej, true, '¡Fuiste el CLR de principio a fin!');
+    }
+  }
+
+  function empezar() {
+    k = 0;
+    estado = { ...inicio };
+    pintarPaneles(estado, estado);
+    reiniciar.hidden = true;
+    mostrarPaso();
+  }
+
+  siguiente.addEventListener('click', () => { k++; mostrarPaso(); });
+  reiniciar.addEventListener('click', empezar);
+  empezar();
+  // Ya resuelto antes: se puede repetir, pero se ofrece desde el principio
+  if (ej.classList.contains('resuelto')) reiniciar.hidden = false;
+}
+
+/** Autoevaluación: una oportunidad por pregunta; al final, el puntaje y qué repasar */
+function autoevaluacion(ej: HTMLElement, id: string) {
+  const preguntas = [...ej.querySelectorAll<HTMLElement>('[data-pregunta]')];
+  const puntos = [...ej.querySelectorAll<HTMLElement>('[data-punto]')];
+  const siguiente = ej.querySelector<HTMLButtonElement>('[data-siguiente-pregunta]')!;
+  const final = ej.querySelector<HTMLElement>('[data-final]')!;
+  let k = 0;
+  let aciertos: boolean[] = [];
+
+  function ver(i: number) {
+    preguntas.forEach((p, j) => { p.hidden = j !== i; });
+    puntos.forEach((p, j) => p.classList.toggle('actual', j === i));
+    siguiente.hidden = true;
+  }
+
+  preguntas.forEach((p, i) => {
+    const correcta = Number(p.dataset.correcta);
+    const botones = [...p.querySelectorAll<HTMLButtonElement>('[data-opcion]')];
+    botones.forEach((b) => b.addEventListener('click', () => {
+      const bien = Number(b.dataset.opcion) === correcta;
+      aciertos[i] = bien;
+      botones.forEach((x) => { x.disabled = true; });
+      b.classList.add(bien ? 'acierto' : 'fallo');
+      if (!bien) botones[correcta].classList.add('acierto');
+      const r = p.querySelector<HTMLElement>('[data-respuesta]')!;
+      const v = r.querySelector<HTMLElement>('[data-veredicto]')!;
+      v.textContent = bien ? '¡Correcto!' : 'No era esa: la correcta está marcada en verde.';
+      v.className = `ej-veredicto ${bien ? 'bien' : 'mal'}`;
+      r.hidden = false;
+      const rep = r.querySelector<HTMLElement>('[data-repasar]');
+      if (rep) rep.hidden = bien;
+      puntos[i].classList.add(bien ? 'bien' : 'mal');
+      if (i < preguntas.length - 1) { siguiente.hidden = false; siguiente.focus(); }
+      else terminar();
+    }));
+  });
+
+  function terminar() {
+    const n = aciertos.filter(Boolean).length;
+    const total = preguntas.length;
+    const t = final.querySelector<HTMLElement>('[data-total]')!;
+    t.textContent = n === total ? `¡${n} de ${total}! Estás listo para el reto.`
+      : `Acertaste ${n} de ${total}.${n >= total / 2 ? ' Vas bien.' : ''}`;
+    t.className = `ej-veredicto ${n === total ? 'bien' : n >= total / 2 ? '' : 'mal'}`;
+    let hay = false;
+    final.querySelectorAll<HTMLElement>('[data-repaso]').forEach((li) => {
+      li.hidden = aciertos[Number(li.dataset.repaso)];
+      if (!li.hidden) hay = true;
+    });
+    final.querySelector<HTMLElement>('[data-a-repasar]')!.hidden = !hay;
+    final.hidden = false;
+    puntos.forEach((p) => p.classList.remove('actual'));
+    if (!ej.classList.contains('resuelto')) resolver(ej, id);
+  }
+
+  siguiente.addEventListener('click', () => { k++; ver(k); });
+  ej.querySelector('[data-repetir]')!.addEventListener('click', () => {
+    k = 0;
+    aciertos = [];
+    final.hidden = true;
+    puntos.forEach((p) => p.classList.remove('bien', 'mal'));
+    preguntas.forEach((p) => {
+      p.querySelectorAll<HTMLButtonElement>('[data-opcion]').forEach((b) => { b.disabled = false; b.classList.remove('acierto', 'fallo'); });
+      p.querySelector<HTMLElement>('[data-respuesta]')!.hidden = true;
+    });
+    ver(0);
+    preguntas[0].querySelector<HTMLButtonElement>('[data-opcion]')?.focus();
+  });
+  ver(0);
 }

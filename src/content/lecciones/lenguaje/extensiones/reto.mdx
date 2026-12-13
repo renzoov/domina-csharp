@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-extensiones"
+    preguntas={[
+      { pregunta: "¿Qué es un método de extensión?", opciones: ["Un método que cambia la clase original", "Un método estático que se llama como si fuera de la instancia", "Un método heredado"], correcta: 1, explicacion: "El tipo original no cambia: el compilador traduce la llamada.", repasar: "metodos-de-extension" },
+      { pregunta: "¿Puede un método de extensión usar los miembros <code>private</code> del tipo que extiende?", opciones: ["Sí", "No: solo ve lo que es accesible desde afuera", "Solo si está en el mismo archivo"], correcta: 1, explicacion: "Es un método estático común, en otra clase.", repasar: "metodos-de-extension" },
+      { pregunta: "Si el tipo ya tiene un método de instancia con la misma firma que una extensión, ¿cuál se llama?", opciones: ["La extensión", "El de instancia", "Ninguno: es ambiguo"], correcta: 1, explicacion: "Las extensiones solo se buscan si no hay un miembro de instancia que sirva.", repasar: "metodos-de-extension" },
+      { pregunta: "¿Qué agregan los bloques <code>extension(…) { }</code> de C# 14?", opciones: ["Nada nuevo", "Propiedades y miembros estáticos de extensión, no solo métodos", "Herencia múltiple"], correcta: 1, explicacion: "Ahora puede haber <code>texto.EstaVacio</code> como propiedad.", repasar: "bloques-extension" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida

@@ -12,6 +12,19 @@ import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
 import Opciones from '../../../../components/ejercicios/Opciones.astro';
 import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
 import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.astro';
+
+<Ejercicios titulo="Antes del reto: ¿cómo vas?" enLinea>
+  <Autoevaluacion
+    id="auto-delegados-lambdas-y-eventos"
+    preguntas={[
+      { pregunta: "¿Qué firma tiene un <code>Func&lt;int, int, bool&gt;</code>?", opciones: ["Recibe un <code>int</code> y devuelve dos", "Recibe dos <code>int</code> y devuelve <code>bool</code>", "Recibe tres valores y no devuelve nada"], correcta: 1, explicacion: "En <code>Func</code> el último tipo es el de retorno. <code>Action</code> no devuelve nada.", repasar: "func-action-y-predicate" },
+      { pregunta: "<code>for (int i = 0; i &lt; 3; i++) acciones.Add(() =&gt; Console.Write(i));</code> y después se ejecutan todas. ¿Qué escribe?", opciones: ["012", "333", "000"], correcta: 1, explicacion: "Las tres lambdas capturan la misma variable <code>i</code>, que al final vale 3. Con <code>foreach</code> cada vuelta tiene su variable.", repasar: "closures" },
+      { pregunta: "¿Qué impide <code>event</code> que un campo delegado público no impide?", opciones: ["Que desde afuera se invoque o se reemplace: solo se puede usar <code>+=</code> y <code>-=</code>", "Que se suscriban varios", "Nada"], correcta: 0, explicacion: "El evento protege la lista de suscriptores: solo su dueño lo dispara.", repasar: "eventos" },
+      { pregunta: "¿Qué es un <code>Expression&lt;Func&lt;int, bool&gt;&gt;</code>?", opciones: ["Un delegado más rápido", "Un árbol de datos que describe el código, que otro puede analizar o traducir (por ejemplo, a SQL)", "Un string con código"], correcta: 1, explicacion: "Es lo que usan los proveedores de LINQ como EF Core.", repasar: "expression-trees" },
+    ]}
+  />
+</Ejercicios>
 
 <Ejercicios titulo="Casos de la sección" enLinea>
   <PrediceSalida
