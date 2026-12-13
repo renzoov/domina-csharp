@@ -1,8 +1,11 @@
 // Cliente del worker de C#: lo crea, le manda código y aplica el tiempo máximo.
-import type { MensajeDelWorker, Resultado, ResultadoRayos } from './csharp-worker';
+import type { MensajeAlWorker, MensajeDelWorker, Resultado, ResultadoCompletar, ResultadoRayos } from './csharp-worker';
 import { detenerPrecarga } from './precarga';
 
-export type { Resultado, Diagnostico, ResultadoRayos, NodoSintaxis } from './csharp-worker';
+export type { Resultado, Diagnostico, ResultadoRayos, NodoSintaxis, ResultadoCompletar, Sugerencia } from './csharp-worker';
+
+// Omit que respeta cada variante de la unión.
+type SinId<T> = T extends unknown ? Omit<T, 'id'> : never;
 
 export interface Eventos {
   onProgreso?(cargados: number, total: number): void;
@@ -69,7 +72,12 @@ export class MotorCSharp {
     return this.pedir<ResultadoRayos>({ tipo: 'rayos', codigo });
   }
 
-  private async pedir<R = Resultado>(m: { tipo: 'ejecutar'; codigo: string; entrada: string } | { tipo: 'diagnosticar' | 'rayos'; codigo: string }): Promise<R> {
+  /** Sugerencias para la palabra que empieza en `posicion` (autocompletado del editor). */
+  completar(codigo: string, posicion: number, inicial: string): Promise<ResultadoCompletar> {
+    return this.pedir<ResultadoCompletar>({ tipo: 'completar', codigo, posicion, inicial });
+  }
+
+  private async pedir<R = Resultado>(m: SinId<MensajeAlWorker>): Promise<R> {
     await this.listo;
     const id = this.siguienteId++;
     return new Promise<R>((resolver, rechazar) => {

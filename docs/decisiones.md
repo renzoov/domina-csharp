@@ -26,7 +26,8 @@ Acordadas el 2026-12-12 en una sesión de preguntas y respuestas (grill-me, una 
 - Roslyn y el runtime de .NET 11 en WebAssembly, dentro de un Web Worker (prueba de concepto en `/prueba-compilador`). Se generan con `npm run compilador`.
 - **Las salidas de los ejemplos se precalculan al compilar el sitio**, y la compilación falla si un ejemplo no compila o si su salida no coincide con la de la lección.
 - El motor se descarga cuando el alumno edita un ejemplo o abre un Laboratorio. Se precarga en segundo plano solo con buena conexión y sin ahorro de datos. La meta es recortarlo a unos 5–6 MB con brotli.
-- **Editor:** CodeMirror 6 (modo `clike`, C#), con los diagnósticos de Roslyn en vivo: subrayado y mensaje en español. Sin autocompletado por ahora.
+- **Editor:** CodeMirror 6 (modo `clike`, C#), con los diagnósticos de Roslyn en vivo: subrayado y mensaje en español.
+- **Autocompletado (2026-12-13):** con el `SemanticModel` de Roslyn (`LookupSymbols`), en `motor/Compilador/Completar.cs`. No se usa el `CompletionService` de Roslyn porque vive en `Microsoft.CodeAnalysis.Features` (más Workspaces y MEF) y sumaría varios MB al motor. Sugiere miembros tras `expr.` / `expr?.` (con métodos de extensión como LINQ), miembros estáticos tras `Tipo.`, espacios de nombres tras `using`, tipos tras `new`, y lo visible más palabras clave en el resto; nada dentro de comentarios ni cadenas. Las sobrecargas se agrupan («+N sobrecargas»). Sin «expr.» delante, el motor filtra por la primera letra para no mandar miles de nombres. Reemplaza (`override`) la lista de palabras clave del modo `clike`. El worker hace una consulta de práctica cuando queda libre tras cargar: la primera sugerencia baja de ~4,5 s a ~0,4 s.
 
 ## Páginas
 

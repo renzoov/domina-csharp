@@ -2,6 +2,8 @@
 // Se descarga solo cuando hace falta (al pulsar «Editar y ejecutar» o abrir un Laboratorio).
 //
 // - Mientras escribes, Roslyn compila (sin ejecutar) y subraya los errores con su mensaje en español.
+// - Autocompletado con Roslyn: al escribir un nombre o un punto (o con Ctrl+Espacio) sugiere lo que
+//   existe en ese punto del código, con su firma.
 // - Ctrl+Enter (o el botón) compila y ejecuta; la salida aparece debajo.
 import { basicSetup, EditorView } from 'codemirror';
 import { keymap } from '@codemirror/view';
@@ -11,6 +13,7 @@ import { csharp } from '@codemirror/legacy-modes/mode/clike';
 import { forceLinting, linter, lintGutter, type Diagnostic as Marca } from '@codemirror/lint';
 import { tags as t } from '@lezer/highlight';
 import { indentWithTab } from '@codemirror/commands';
+import { autocompletion, type Completion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete';
 import { MotorCSharp, TiempoAgotado, type Resultado } from './csharp';
 
 // ---------- El motor: uno solo por página ----------
@@ -43,6 +46,54 @@ const resaltado = HighlightStyle.define([
   { tag: [t.meta], color: 'var(--l3)' },
 ]);
 
+// ---------- Autocompletado ----------
+
+// Letras de cualquier idioma: en los ejemplos hay nombres como «año» o «Canción».
+const letra = /[\p{L}\p{N}_]/u;
+const prioridad: Record<string, number> = { variable: 3, function: 2, property: 1, method: 1, constant: 1, keyword: -1 };
+
+async function completarCSharp(ctx: CompletionContext): Promise<CompletionResult | null> {
+  if (!listo) return null;
+  const palabra = ctx.matchBefore(/[\p{L}\p{N}_]*$/u)!;
+  const trasPunto = ctx.state.sliceDoc(palabra.from - 1, palabra.from) === '.';
+  if (/^\p{N}/u.test(palabra.text)) return null; // un número, no un nombre
+  if (!trasPunto && !ctx.explicit && palabra.text.length === 0) return null;
+  // Sin «expr.» delante, el motor filtra por la primera letra para no mandar miles de nombres.
+  const inicial = trasPunto ? '' : palabra.text.slice(0, 1);
+  const texto = ctx.state.doc.toString();
+
+  let r;
+  try { r = await obtenerMotor().completar(texto, palabra.from, inicial); } catch { return null; }
+  if (ctx.aborted || r.elementos.length === 0) return null;
+
+  const opciones = r.elementos.map((e): Completion => ({
+    label: e.n,
+    type: e.t,
+    detail: e.s ? `${e.d ?? ''}  (+${e.s} ${e.s === 1 ? 'sobrecarga' : 'sobrecargas'})` : e.d,
+    boost: prioridad[e.t] ?? 0,
+  }));
+  const minuscula = inicial.toLowerCase();
+  return {
+    from: palabra.from,
+    options: opciones,
+    // Mientras se siga escribiendo la misma palabra, CodeMirror filtra esta lista sin volver a preguntar.
+    validFor: (t) => [...t].every((c) => letra.test(c)) && (!inicial || t.slice(0, 1).toLowerCase() === minuscula),
+  };
+}
+
+// La lista de sugerencias con la paleta del sitio (sirve en claro y en oscuro).
+const temaSugerencias = EditorView.theme({
+  '.cm-tooltip.cm-tooltip-autocomplete': { borderRadius: 'var(--radio-chico)', overflow: 'hidden', boxShadow: '0 6px 20px rgb(0 0 0 / .18)' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--mono)', fontSize: '.85em', maxHeight: '14em' },
+  '.cm-tooltip-autocomplete ul li[aria-selected]': { background: 'var(--acento)', color: 'var(--sobre-acento)' },
+  '.cm-completionLabel': { color: 'var(--texto)' },
+  'li[aria-selected] .cm-completionLabel, li[aria-selected] .cm-completionDetail': { color: 'inherit' },
+  '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '700', color: 'var(--acento)' },
+  'li[aria-selected] .cm-completionMatchedText': { color: 'inherit' },
+  '.cm-completionDetail': { color: 'var(--texto-3)', fontStyle: 'normal', marginLeft: '.8em' },
+  '.cm-completionIcon': { opacity: '.75' },
+});
+
 // ---------- Crear un editor ----------
 
 export interface Editor { vista: EditorView; codigo(): string; poner(codigo: string): void }
@@ -72,6 +123,9 @@ export function crearEditor(caja: HTMLElement, codigo: string, ejecutar: () => v
       extensions: [
         basicSetup,
         StreamLanguage.define(csharp),
+        // «override»: solo Roslyn; el modo clike trae su propia lista de palabras clave, sin contexto.
+        autocompletion({ override: [completarCSharp] }),
+        temaSugerencias,
         syntaxHighlighting(resaltado),
         indentUnit.of('    '),
         EditorState.tabSize.of(4),

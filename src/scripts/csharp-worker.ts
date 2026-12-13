@@ -8,12 +8,13 @@
 export type MensajeAlWorker =
   | { tipo: 'ejecutar'; id: number; codigo: string; entrada?: string }
   | { tipo: 'diagnosticar'; id: number; codigo: string }
-  | { tipo: 'rayos'; id: number; codigo: string };
+  | { tipo: 'rayos'; id: number; codigo: string }
+  | { tipo: 'completar'; id: number; codigo: string; posicion: number; inicial: string };
 
 export type MensajeDelWorker =
   | { tipo: 'progreso'; cargados: number; total: number }
   | { tipo: 'listo'; msArranque: number; bytes: number; bytesSinComprimir: number }
-  | { tipo: 'resultado'; id: number; resultado: Resultado | ResultadoRayos }
+  | { tipo: 'resultado'; id: number; resultado: Resultado | ResultadoRayos | ResultadoCompletar }
   | { tipo: 'error'; mensaje: string };
 
 export interface Diagnostico {
@@ -54,12 +55,31 @@ export interface ResultadoRayos {
   il?: string;
 }
 
+/** Una sugerencia del autocompletado (claves cortas: pueden ser cientos). */
+export interface Sugerencia {
+  /** Nombre */
+  n: string;
+  /** Tipo, con los nombres de iconos de CodeMirror: class, method, property, keyword… */
+  t: string;
+  /** Detalle: la firma o el tipo */
+  d?: string;
+  /** Sobrecargas además de la que se muestra */
+  s?: number;
+}
+
+export interface ResultadoCompletar {
+  /** Son miembros de «expr.»: no vienen filtrados por la letra inicial. */
+  miembros?: boolean;
+  elementos: Sugerencia[];
+}
+
 type Exportaciones = {
   Compilador: {
     AgregarReferencia(imagen: Uint8Array): void;
     Ejecutar(codigo: string, entrada: string): Promise<string>;
     Diagnosticar(codigo: string): string;
     Rayos(codigo: string): string;
+    Completar(codigo: string, posicion: number, inicial: string): string;
   };
 };
 
@@ -101,12 +121,30 @@ const listo: Promise<Exportaciones> = (async () => {
 
 listo.catch((e) => enviar({ tipo: 'error', mensaje: String(e?.stack ?? e) }));
 
+// La primera sugerencia tarda unos segundos: el intérprete de WebAssembly pasa por primera vez por
+// el código de Roslyn que busca miembros y métodos de extensión. Se hace una de práctica en cuanto
+// el worker queda libre, para que la del alumno salga rápida.
+let ultimoPedido = 0;
+let calentado = false;
+listo.then((exp) => {
+  const intentar = () => {
+    if (calentado) return;
+    if (performance.now() - ultimoPedido < 1500) { setTimeout(intentar, 1000); return; }
+    calentado = true;
+    const codigo = 'var l = new List<int>();\nl.';
+    try { exp.Compilador.Completar(codigo, codigo.length, ''); } catch { /* solo era práctica */ }
+  };
+  setTimeout(intentar, 1500);
+}, () => {});
+
 self.addEventListener('message', async (ev: MessageEvent<MensajeAlWorker>) => {
   const m = ev.data;
+  ultimoPedido = performance.now();
   try {
     const exp = await listo;
     const json = m.tipo === 'diagnosticar' ? exp.Compilador.Diagnosticar(m.codigo)
       : m.tipo === 'rayos' ? exp.Compilador.Rayos(m.codigo)
+      : m.tipo === 'completar' ? exp.Compilador.Completar(m.codigo, m.posicion, m.inicial)
       : await exp.Compilador.Ejecutar(m.codigo, m.entrada ?? '');
     enviar({ tipo: 'resultado', id: m.id, resultado: JSON.parse(json) });
   } catch (e: any) {
