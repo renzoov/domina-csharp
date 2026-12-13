@@ -59,8 +59,8 @@ if (!pendientes.length) {
   process.exit(0);
 }
 
-const refs = join(raiz, 'public', 'compilador', 'refs');
-if (!existsSync(refs)) throw new Error('Falta el motor: ejecuta «npm run compilador» primero.');
+const refs = join(raiz, 'public', 'compilador');
+if (!existsSync(join(refs, 'refs.json'))) throw new Error('Falta el motor: ejecuta «npm run compilador» primero.');
 const proyecto = join(raiz, 'motor', 'Ejecutor');
 console.log(`› Ejecutando ${pendientes.length} ejemplos…`);
 execFileSync('dotnet', ['build', proyecto, '-c', 'Release', '-nologo', '-v', 'quiet'], { stdio: 'inherit' });

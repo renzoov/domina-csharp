@@ -81,7 +81,7 @@ async function completarCSharp(ctx: CompletionContext): Promise<CompletionResult
   };
 }
 
-// La lista de sugerencias con la paleta del sitio (sirve en claro y en oscuro).
+// La lista de sugerencias con la paleta del sitio.
 const temaSugerencias = EditorView.theme({
   '.cm-tooltip.cm-tooltip-autocomplete': { borderRadius: 'var(--radio-chico)', overflow: 'hidden', boxShadow: '0 6px 20px rgb(0 0 0 / .18)' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--mono)', fontSize: '.85em', maxHeight: '14em' },

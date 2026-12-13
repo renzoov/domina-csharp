@@ -16,10 +16,22 @@ var cultura = new CultureInfo("es-MX");
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = cultura;
 CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = cultura;
 
-var carpetaRefs = args[0];
-var referencias = JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(carpetaRefs, "..", "refs.json")))!
-    .Select(n => (MetadataReference)MetadataReference.CreateFromFile(Path.Combine(carpetaRefs, n + ".bin")))
-    .ToList();
+// Las referencias del alumno, del mismo paquete que baja el navegador (herramientas/compilador.mjs):
+// refs.json dice el nombre del paquete y el tamaño de cada ensamblado; el paquete es gzip.
+var carpetaMotor = args[0];
+using var indice = JsonDocument.Parse(File.ReadAllText(Path.Combine(carpetaMotor, "refs.json")));
+var paquete = new MemoryStream();
+using (var gz = new System.IO.Compression.GZipStream(File.OpenRead(Path.Combine(carpetaMotor, indice.RootElement.GetProperty("paquete").GetString()!)), System.IO.Compression.CompressionMode.Decompress))
+    gz.CopyTo(paquete);
+var bytes = paquete.ToArray();
+var referencias = new List<MetadataReference>();
+var pos = 0;
+foreach (var r in indice.RootElement.GetProperty("refs").EnumerateArray())
+{
+    var largo = r.GetProperty("bytes").GetInt32();
+    referencias.Add(MetadataReference.CreateFromImage(bytes.AsSpan(pos, largo).ToArray()));
+    pos += largo;
+}
 
 var opcionesJson = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 // UTF-8 en los dos sentidos: en Windows la consola usa otra página de códigos y «¡» llegaría roto.

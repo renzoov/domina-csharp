@@ -12,7 +12,7 @@ const todas = await getCollection('lecciones');
 const publicadas = new Set(todas.map((x) => ruta(x.data.linea, x.data.seccion, x.data.tema)));
 const total = totalLecciones(l);
 ---
-<div class="menu" style={`--color:${l.color}`}>
+<div class="menu" style={`--color:${l.colorMenu ?? l.color}`}>
   <button type="button" class="abrir" aria-expanded="false" aria-controls="menu-secciones" data-abrir-menu>
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" /></svg>
     Temario y buscador
@@ -56,7 +56,7 @@ const total = totalLecciones(l);
     <p class="titulo camino-titulo">Para el camino</p>
     <ul class="camino">
       {CAMINO.map((x) => (
-        <li>
+        <li style={`--c:${x.color}`}>
           {x.pronto
             ? <span class:list={['enlace', 'pronto', { destacado: x.destacado }]} title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={x.icono} /></svg>{x.titulo}<small>pronto</small></span>
             : <a class:list={['enlace', { destacado: x.destacado }]} href={x.href} aria-current={x.href === aqui ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={x.icono} /></svg>{x.titulo}</a>}
@@ -150,16 +150,18 @@ const total = totalLecciones(l);
   .leccion.reto a, .leccion.reto .proxima { font-style: italic; }
   .leccion.reto a { color: var(--color); }
   .leccion :global(code) { font-size: .9em; background: none; padding: 0; color: inherit; }
-  .camino-titulo { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--borde); color: var(--texto-3); }
+  .camino-titulo { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--borde); color: var(--l2); }
   .camino { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  /* Cada enlace con su color: el ícono en un cuadrito teñido, el borde izquierdo y un fondo suave al pasar el mouse. */
   .enlace {
-    display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 8px 10px; border-radius: var(--radio-chico);
-    border: 1px solid var(--borde); background: var(--superficie); font: 600 .87rem/1.2 var(--cuerpo); color: var(--texto);
+    display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 6px 10px 6px 6px; border-radius: var(--radio-chico);
+    border: 1px solid color-mix(in srgb, var(--c) 30%, var(--borde)); border-left: 3px solid var(--c);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c) 12%, var(--superficie)), var(--superficie) 70%);
+    font: 600 .87rem/1.2 var(--cuerpo); color: var(--texto); transition: background .2s, border-color .2s, transform .2s;
   }
-  .enlace svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--texto-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  a.enlace:hover, a.enlace[aria-current] { border-color: var(--acento); color: var(--texto); }
-  .destacado { border-color: color-mix(in srgb, var(--acento) 55%, transparent); }
-  .destacado svg { stroke: var(--acento); }
+  .enlace svg { width: 26px; height: 26px; padding: 4px; border-radius: 4px; flex: none; fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; background: color-mix(in srgb, var(--c) 18%, transparent); }
+  a.enlace:hover, a.enlace[aria-current] { border-color: var(--c); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, var(--superficie)), color-mix(in srgb, var(--c) 6%, var(--superficie))); transform: translateX(2px); }
+  a.enlace[aria-current] { box-shadow: 0 0 12px -4px var(--c); }
   .pronto { color: var(--texto-3); border-style: dashed; }
   .pronto small { margin-left: auto; font: 400 .66rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--texto-3); }
 

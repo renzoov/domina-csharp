@@ -1,6 +1,6 @@
 ---
 // Esqueleto de toda la web, como en las webs hermanas: barra lateral fija con el logo y el temario de la
-// línea (plegada en el teléfono), arriba a la derecha las líneas y el modo claro/oscuro, y el contenido.
+// línea (plegada en el teléfono), arriba a la derecha las líneas y el acceso a los proyectos, y el contenido.
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import FondoPistas from '../components/FondoPistas.astro';
@@ -30,22 +30,12 @@ const FUENTES = [fTitulo, fTexto, fTexto6, fMono];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <script is:inline>
-      // Antes de pintar: el modo guardado o, si no hay, el del sistema. Así no parpadea.
-      (function () {
-        var t = null;
-        try { t = localStorage.getItem('domina-csharp:tema'); } catch (e) {}
-        if (t !== 'claro' && t !== 'oscuro') t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
-        document.documentElement.dataset.tema = t;
-      })();
-    </script>
     {FUENTES.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonica} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#07101f" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#eef2fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1016" />
     <meta property="og:site_name" content="domina.csharp" />
     <meta property="og:locale" content="es_LA" />
     <meta property="og:title" content={titulo} />
@@ -68,7 +58,7 @@ const FUENTES = [fTitulo, fTexto, fTexto6, fMono];
       <div class="zona">
         <header class="cabecera">
           {!conLado && <Logo />}
-          <div class="derecha"><SelectorLineas linea={linea} /></div>
+          <div class="derecha"><SelectorLineas linea={linea} aqui={Astro.url.pathname.replace(/\/$/, '')} /></div>
         </header>
         <slot />
         <footer class="pie">

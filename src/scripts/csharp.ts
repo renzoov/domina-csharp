@@ -1,8 +1,8 @@
 // Cliente del worker de C#: lo crea, le manda código y aplica el tiempo máximo.
-import type { MensajeAlWorker, MensajeDelWorker, Resultado, ResultadoCompletar, ResultadoRayos } from './csharp-worker';
+import type { ArchivoFuente, MensajeAlWorker, MensajeDelWorker, Resultado, ResultadoCompletar, ResultadoPruebas, ResultadoRayos } from './csharp-worker';
 import { detenerPrecarga } from './precarga';
 
-export type { Resultado, Diagnostico, ResultadoRayos, NodoSintaxis, ResultadoCompletar, Sugerencia } from './csharp-worker';
+export type { Resultado, Diagnostico, ResultadoRayos, NodoSintaxis, ResultadoCompletar, Sugerencia, ArchivoFuente, ResultadoPruebas, ResultadoPrueba } from './csharp-worker';
 
 // Omit que respeta cada variante de la unión.
 type SinId<T> = T extends unknown ? Omit<T, 'id'> : never;
@@ -75,6 +75,25 @@ export class MotorCSharp {
   /** Sugerencias para la palabra que empieza en `posicion` (autocompletado del editor). */
   completar(codigo: string, posicion: number, inicial: string): Promise<ResultadoCompletar> {
     return this.pedir<ResultadoCompletar>({ tipo: 'completar', codigo, posicion, inicial });
+  }
+
+  // ---------- Proyectos de varios archivos ----------
+
+  ejecutarArchivos(archivos: ArchivoFuente[], entrada = ''): Promise<Resultado> {
+    return this.pedir({ tipo: 'ejecutarArchivos', archivos, entrada });
+  }
+
+  diagnosticarArchivos(archivos: ArchivoFuente[]): Promise<Resultado> {
+    return this.pedir({ tipo: 'diagnosticarArchivos', archivos });
+  }
+
+  completarArchivos(archivos: ArchivoFuente[], archivo: string, posicion: number, inicial: string): Promise<ResultadoCompletar> {
+    return this.pedir<ResultadoCompletar>({ tipo: 'completarArchivos', archivos, archivo, posicion, inicial });
+  }
+
+  /** Compila los archivos con las pruebas ocultas de los pasos y las corre. */
+  probar(archivos: ArchivoFuente[]): Promise<ResultadoPruebas> {
+    return this.pedir<ResultadoPruebas>({ tipo: 'probar', archivos });
   }
 
   private async pedir<R = Resultado>(m: SinId<MensajeAlWorker>): Promise<R> {

@@ -9,12 +9,20 @@ export type MensajeAlWorker =
   | { tipo: 'ejecutar'; id: number; codigo: string; entrada?: string }
   | { tipo: 'diagnosticar'; id: number; codigo: string }
   | { tipo: 'rayos'; id: number; codigo: string }
-  | { tipo: 'completar'; id: number; codigo: string; posicion: number; inicial: string };
+  | { tipo: 'completar'; id: number; codigo: string; posicion: number; inicial: string }
+  // Proyectos de varios archivos
+  | { tipo: 'ejecutarArchivos'; id: number; archivos: ArchivoFuente[]; entrada?: string }
+  | { tipo: 'diagnosticarArchivos'; id: number; archivos: ArchivoFuente[] }
+  | { tipo: 'completarArchivos'; id: number; archivos: ArchivoFuente[]; archivo: string; posicion: number; inicial: string }
+  | { tipo: 'probar'; id: number; archivos: ArchivoFuente[] };
+
+/** Un archivo de un proyecto: nombre (Program.cs, Juego.cs…) y código. */
+export interface ArchivoFuente { nombre: string; codigo: string }
 
 export type MensajeDelWorker =
   | { tipo: 'progreso'; cargados: number; total: number }
   | { tipo: 'listo'; msArranque: number; bytes: number; bytesSinComprimir: number }
-  | { tipo: 'resultado'; id: number; resultado: Resultado | ResultadoRayos | ResultadoCompletar }
+  | { tipo: 'resultado'; id: number; resultado: Resultado | ResultadoRayos | ResultadoCompletar | ResultadoPruebas }
   | { tipo: 'error'; mensaje: string };
 
 export interface Diagnostico {
@@ -25,6 +33,19 @@ export interface Diagnostico {
   columna: number;
   lineaFin: number;
   columnaFin: number;
+  /** En qué archivo (en los proyectos de varios archivos) */
+  archivo?: string;
+}
+
+/** Una prueba de un proyecto: de qué paso es, qué comprueba y, si falló, por qué. */
+export interface ResultadoPrueba { paso: string; nombre: string; ok: boolean; mensaje: string | null }
+
+export interface ResultadoPruebas {
+  compilo: boolean;
+  diagnosticos: Diagnostico[];
+  pruebas: ResultadoPrueba[];
+  /** Si las pruebas no llegaron a terminar */
+  excepcion: string | null;
 }
 
 export interface Resultado {
@@ -80,6 +101,10 @@ type Exportaciones = {
     Diagnosticar(codigo: string): string;
     Rayos(codigo: string): string;
     Completar(codigo: string, posicion: number, inicial: string): string;
+    EjecutarArchivos(archivos: string, entrada: string): Promise<string>;
+    DiagnosticarArchivos(archivos: string): string;
+    CompletarArchivos(archivos: string, archivo: string, posicion: number, inicial: string): string;
+    Probar(archivos: string): Promise<string>;
   };
 };
 
@@ -149,10 +174,15 @@ self.addEventListener('message', async (ev: MessageEvent<MensajeAlWorker>) => {
   ultimoPedido = performance.now();
   try {
     const exp = await listo;
-    const json = m.tipo === 'diagnosticar' ? exp.Compilador.Diagnosticar(m.codigo)
-      : m.tipo === 'rayos' ? exp.Compilador.Rayos(m.codigo)
-      : m.tipo === 'completar' ? exp.Compilador.Completar(m.codigo, m.posicion, m.inicial)
-      : await exp.Compilador.Ejecutar(m.codigo, m.entrada ?? '');
+    const C = exp.Compilador;
+    const json = m.tipo === 'diagnosticar' ? C.Diagnosticar(m.codigo)
+      : m.tipo === 'rayos' ? C.Rayos(m.codigo)
+      : m.tipo === 'completar' ? C.Completar(m.codigo, m.posicion, m.inicial)
+      : m.tipo === 'ejecutarArchivos' ? await C.EjecutarArchivos(JSON.stringify(m.archivos), m.entrada ?? '')
+      : m.tipo === 'diagnosticarArchivos' ? C.DiagnosticarArchivos(JSON.stringify(m.archivos))
+      : m.tipo === 'completarArchivos' ? C.CompletarArchivos(JSON.stringify(m.archivos), m.archivo, m.posicion, m.inicial)
+      : m.tipo === 'probar' ? await C.Probar(JSON.stringify(m.archivos))
+      : await C.Ejecutar(m.codigo, m.entrada ?? '');
     enviar({ tipo: 'resultado', id: m.id, resultado: JSON.parse(json) });
   } catch (e: any) {
     enviar({ tipo: 'error', mensaje: String(e?.stack ?? e) });

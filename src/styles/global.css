@@ -1,7 +1,7 @@
 /* domina-csharp · estilos globales.
-   Diseño «Placa de circuito», paleta A (azul marino y oro), tipografía Oxanium · Inter · Fira Code.
-   Modo oscuro por defecto; [data-tema="claro"] en <html> cambia la paleta (lo pone src/layouts/Base.astro
-   según la preferencia guardada o la del sistema). */
+   Diseño «Placa de circuito», paleta «Violeta + ámbar» (2026-12-13): violeta protagonista (botones, títulos,
+   la línea de C#, el código) sobre base grafito neutra, y ámbar en gráficos y circuitos. Tipografía Oxanium · Inter · Fira Code.
+   Solo modo oscuro. */
 
 @import '@fontsource/oxanium/600.css';
 @import '@fontsource/oxanium/700.css';
@@ -12,16 +12,17 @@
 @import '@fontsource/fira-code/600.css';
 
 :root {
-  --fondo: #07101f; --lateral-fondo: rgba(7, 16, 31, .84); --superficie: #0c1830; --superficie-2: #13223f; --hundido: rgba(0, 0, 0, .3);
-  --borde: rgba(122, 167, 255, .13); --borde-fuerte: rgba(122, 167, 255, .28);
-  --texto: #eef3fd; --texto-2: #c3cfe6; --texto-3: #94a4c6;
-  --l1: #f2c14e; --l2: #5fb8ff; --l3: #c3a6ff; --acento: #f2c14e; --sobre-acento: #1d1400;
-  --ok: #6fdc9a; --mal: #ff8a80; --c-analogia: #5fb8ff; --c-capo: #c3a6ff; --c-nuevo: #f2c14e; --c-nota: #6fdc9a;
-  --mapa-fondo: #091529; --mapa-enlace: rgba(242, 193, 78, .5); --mapa-nodo: #0a0f1a; --mapa-nodo-borde: #34507e;
-  --mapa-paquete: #ffe08a; --sobre-paquete: #1d1400;
-  --codigo-fondo: #050c18; --k: #f2c14e; --t: #5fb8ff; --s: #a8e08c; --n: #ff9f80; --c: #6c7ea3; --m: #c3a6ff;
-  --pista: rgba(242, 193, 78, .07); --pista-mapa: rgba(242, 193, 78, .15); --pin: #c9a75a; --led: #5fb8ff; --icono: #e8eefb;
-  --chip: #0a0f1a; --chip-borde: #34507e;
+  --fondo: #0e1016; --lateral-fondo: rgba(14, 16, 22, 0.84); --superficie: #1b1e25; --superficie-2: #262a32; --hundido: rgba(0, 0, 0, .3);
+  --borde: rgba(158, 166, 184, 0.2); --borde-fuerte: rgba(158, 166, 184, 0.42);
+  --texto: #f9fafb; --texto-2: #eaebef; --texto-3: #a8abb4;
+  --negrita: #5ccfff; --cursiva: #a6f0c6; --subtitulo: #d6c2ff; --titulo-leccion: #c7a2ff;
+  --l1: #b48cff; --l2: #ffb43d; --l3: #3ecbff; --acento: #a974ff; --sobre-acento: #0a0b0f; --lila: #cdb0ff;
+  --ok: #5ee69a; --mal: #ff6b6b; --c-analogia: #3ecbff; --c-capo: #c3a0ff; --c-nuevo: #ffb43d; --c-nota: #5ee69a;
+  --mapa-fondo: #12141b; --mapa-enlace: rgba(255, 180, 61, 0.75); --mapa-nodo: #0b0d12; --mapa-nodo-borde: #393d47;
+  --mapa-paquete: #ffd28b; --sobre-paquete: #0a0b0f;
+  --codigo-fondo: #0a0c10; --k: #b98cff; --t: #ffb43d; --s: #9be36b; --n: #ff9a6b; --c: #5d626f; --m: #3ecbff;
+  --pista: rgba(255, 180, 61, 0.12); --pista-mapa: rgba(255, 180, 61, 0.25); --pin: #cf9335; --led: #ffb43d; --icono: #f7f8f9;
+  --chip: #0b0d12; --chip-borde: #393d47;
 
   --titulo: 'Oxanium', 'Segoe UI', sans-serif;
   --cuerpo: 'Inter', 'Segoe UI', system-ui, sans-serif;
@@ -31,19 +32,6 @@
   --margen: clamp(18px, 3vw, 44px);
   --medida: 72ch;
   color-scheme: dark;
-}
-[data-tema="claro"] {
-  --fondo: #eef2fa; --lateral-fondo: rgba(238, 242, 250, .86); --superficie: #ffffff; --superficie-2: #dde5f3; --hundido: rgba(20, 40, 90, .05);
-  --borde: rgba(30, 58, 120, .13); --borde-fuerte: rgba(30, 58, 120, .28);
-  --texto: #0f1b33; --texto-2: #3a4a6b; --texto-3: #5f6e8f;
-  --l1: #a8740a; --l2: #1d5fc2; --l3: #6a46cf; --acento: #a8740a; --sobre-acento: #ffffff;
-  --ok: #1d7a45; --mal: #c0392b; --c-analogia: #1d5fc2; --c-capo: #6a46cf; --c-nuevo: #a8740a; --c-nota: #1d7a45;
-  --mapa-fondo: #e4eaf6; --mapa-enlace: rgba(168, 116, 10, .55); --mapa-nodo: #14213d; --mapa-nodo-borde: #14213d;
-  --mapa-paquete: #a8740a; --sobre-paquete: #ffffff;
-  --codigo-fondo: #f7f9fd; --k: #9a6300; --t: #1d5fc2; --s: #3d7a16; --n: #c2410c; --c: #6b7a99; --m: #6a46cf;
-  --pista: rgba(168, 116, 10, .09); --pista-mapa: rgba(168, 116, 10, .16); --pin: #a8740a; --led: #3d8bff; --icono: #eef2fa;
-  --chip: #14213d; --chip-borde: #14213d;
-  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -60,6 +48,9 @@ code, kbd, pre, samp { font-family: var(--mono); }
 code, kbd, pre, samp, textarea, input, svg text, .cm-editor, .etiqueta, [class*="mono"] { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 body { font-variant-ligatures: no-contextual; }
 h1, h2, h3, h4 { font-family: var(--titulo); line-height: 1.15; letter-spacing: -0.01em; color: var(--texto); }
+/* El título principal de cada página: violeta encendido, con un brillo suave (la portada tiene el suyo). */
+h1 { color: var(--titulo-leccion); text-shadow: 0 0 18px color-mix(in srgb, var(--acento) 55%, transparent), 0 0 2px color-mix(in srgb, var(--acento) 40%, transparent); }
+h1 code { color: var(--l2); text-shadow: 0 0 16px color-mix(in srgb, var(--l2) 45%, transparent); }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
 ::selection { background: color-mix(in srgb, var(--acento) 35%, transparent); }
 img, svg { max-width: 100%; }
@@ -88,7 +79,7 @@ pre.astro-code code, pre.codigo code { background: none; padding: 0; font-size: 
 .boton.primario { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
 .boton.primario:hover { filter: brightness(1.08); color: var(--sobre-acento); }
 
-.etiqueta { display: inline-block; font: 600 .76rem/1.3 var(--mono); color: var(--acento); letter-spacing: .12em; text-transform: uppercase; }
+.etiqueta { display: inline-block; font: 600 .76rem/1.3 var(--mono); color: var(--l3); letter-spacing: .12em; text-transform: uppercase; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -102,12 +93,12 @@ pre.astro-code code, pre.codigo code { background: none; padding: 0; font-size: 
 .recuadro.nota.cuidado { --c: var(--mal); }
 .recuadro.atajo { --c: var(--l2); border-style: dashed; border-left-style: solid; }
 .r-titulo { margin: 0 0 6px; font: 700 1rem/1.3 var(--titulo); color: var(--texto); }
-.r-tipo { display: inline-block; margin-right: 6px; font: 600 .68rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c); padding: 1px 7px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); vertical-align: 2px; }
+.r-tipo { display: inline-block; margin-right: 6px; font: 700 .68rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 75%, #fff); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 20%, transparent); box-shadow: 0 0 10px -2px color-mix(in srgb, var(--c) 65%, transparent); vertical-align: 2px; }
 .r-cuerpo { color: var(--texto-2); font-size: .95rem; }
 .r-cuerpo > :first-child { margin-top: 0; }
 .r-cuerpo > :last-child { margin-bottom: 0; }
 .r-cuerpo p { margin: 8px 0; }
-.r-cuerpo strong { color: var(--texto); }
+.r-cuerpo strong { color: var(--negrita); }
 .r-cuerpo .ejemplo { max-width: 100%; }
 .rompe { margin-top: 12px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--c) 40%, transparent); }
 .r-sub { margin: 0 0 4px; font: 600 .7rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mal); }

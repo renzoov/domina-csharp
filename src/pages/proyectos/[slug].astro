@@ -1,0 +1,41 @@
+---
+// Página de un proyecto publicado: cabecera, guía por pasos y espacio de trabajo (navegador) o descarga.
+import Base from '../../layouts/Base.astro';
+import MenuLinea from '../../components/MenuLinea.astro';
+import { LINEAS, lineaDe, ruta, SLUG_RETO } from '../../data/temario';
+import { NIVELES, PROYECTOS, TIPOS, type Proyecto } from '../../data/proyectos';
+
+export function getStaticPaths() {
+  return PROYECTOS.filter((p) => p.publicado).map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+interface Props { p: Proyecto }
+const { p } = Astro.props;
+const l = lineaDe(p.desde.linea)!;
+const s = l.secciones.find((x) => x.slug === p.desde.seccion)!;
+---
+<Base titulo={`${p.titulo} · Proyectos · domina.csharp`} descripcion={p.resumen}>
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/proyectos" />
+  <main id="contenido" class="proyecto" tabindex="-1" data-pagefind-body data-pagefind-filter="linea:Para el camino" data-pagefind-meta="seccion:Proyectos">
+    <p class="etiqueta"><a href="/proyectos">Proyectos</a> · {String(p.numero).padStart(2, '0')} · {NIVELES[p.nivel].nombre}</p>
+    <h1>{p.titulo}</h1>
+    <p class="entrada">{p.resumen}</p>
+    <ul class="datos">
+      <li>{TIPOS[p.tipo]}</li>
+      <li>~{p.horas}</li>
+      <li>Desde <a href={ruta(l.slug, s.slug, SLUG_RETO)}>la sección {s.n} · {s.titulo}</a></li>
+      <li>Practica: {p.temas.join(', ')}</li>
+    </ul>
+    <p class="obras">La guía y el espacio de trabajo de este proyecto están en construcción.</p>
+  </main>
+</Base>
+
+<style>
+  .proyecto { width: 100%; max-width: 1200px; padding: clamp(24px, 5vw, 56px) var(--margen) 72px; outline: none; }
+  .etiqueta a { color: inherit; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 10px 0 14px; }
+  .entrada { color: var(--texto-2); max-width: 66ch; font-size: 1.08rem; margin: 0 0 16px; }
+  .datos { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0 0 28px; padding: 0; font: 500 .85rem var(--mono); color: var(--texto-3); }
+  .datos a { color: var(--texto); }
+  .obras { color: var(--texto-3); font-style: italic; }
+</style>

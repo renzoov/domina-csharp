@@ -7,6 +7,8 @@ import Base from '../../../layouts/Base.astro';
 import MenuLinea from '../../../components/MenuLinea.astro';
 import { lineaDe, recorrido, ruta, SLUG_RETO, TITULO_RETO, tituloHtml, tituloPlano } from '../../../data/temario';
 import { reportarLeccion } from '../../../data/sitio';
+import { proyectosDesde } from '../../../data/proyectos';
+import TarjetaProyecto from '../../../components/proyectos/TarjetaProyecto.astro';
 
 export async function getStaticPaths() {
   const lecciones = await getCollection('lecciones');
@@ -36,6 +38,7 @@ const anterior = todo[pos - 1] && publicadas.has(todo[pos - 1].ruta) ? todo[pos 
 const proxima = todo[pos + 1] ?? null;
 const siguiente = proxima && publicadas.has(proxima.ruta) ? proxima : null;
 const titulo = d.reto ? `${TITULO_RETO}: ${s.titulo}` : d.titulo;
+const desbloquea = d.reto ? proyectosDesde(d.linea, d.seccion) : [];
 const urlReporte = reportarLeccion(aqui, tituloPlano(titulo));
 const paradas = [
   ...s.lecciones.map((x) => ({ ruta: ruta(l.slug, s.slug, x.slug), titulo: tituloPlano(x.titulo), reto: false })),
@@ -66,6 +69,13 @@ const paradas = [
       <p class="intro" set:html={d.intro} />
 
       <div class="prosa"><Content /></div>
+
+      {desbloquea.length > 0 && (
+        <section class="desbloquea" aria-label="Proyecto que desbloqueas" data-pagefind-ignore>
+          <p class="d-texto">Con lo que sabes hasta esta sección ya puedes hacer {desbloquea.length === 1 ? 'este proyecto' : 'estos proyectos'}. <a href="/proyectos">Ver todos los proyectos</a></p>
+          <div class="d-tarjetas">{desbloquea.map((p) => <TarjetaProyecto p={p} desbloqueado />)}</div>
+        </section>
+      )}
 
       <p class="reporte" data-pagefind-ignore>
         ¿Viste un error en esta {d.reto ? 'página' : 'lección'}? <a href={urlReporte} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="solo-lector"> (se abre en otra pestaña)</span></a> y lo corrijo.
@@ -161,7 +171,7 @@ const paradas = [
 
   /* Cartel: las paradas de la sección como pines de un chip; la actual brilla, las leídas se rellenan */
   .cartel { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font: 600 .78rem/1.2 var(--mono); color: var(--texto); }
-  .c-donde { color: var(--linea); }
+  .c-donde { color: var(--l3); }
   .c-via { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; }
   .c-via li { display: flex; align-items: center; }
   .c-via li + li::before { content: ''; width: clamp(6px, 2vw, 16px); height: 2px; background: var(--pista-mapa); }
@@ -171,35 +181,41 @@ const paradas = [
   .c-via .leida::before { background: var(--linea); }
   .c-via li.reto > *::before { border-style: dashed; }
   .c-via li.aqui > span::before { width: 13px; height: 13px; border-color: var(--acento); background: var(--acento); box-shadow: 0 0 10px var(--acento); }
-  .c-leccion { color: var(--texto); }
+  .c-leccion { color: var(--ok); }
   .c-min { font-weight: 400; color: var(--texto-3); }
   .c-version { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--l2); color: var(--l2); font-weight: 400; }
   h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 14px 0 12px; }
-  h1 :global(code) { color: var(--acento); }
   .intro { font-size: 1.08rem; color: var(--texto-2); max-width: var(--medida); margin: 0; }
-  .intro :global(b) { color: var(--texto); }
+  .intro :global(b) { color: var(--negrita); }
 
   .prosa { color: var(--texto-2); }
-  .prosa :global(h2) { font-size: clamp(1.4rem, 2.6vw, 1.8rem); margin: 44px 0 12px; color: var(--texto); }
+  .prosa :global(h2) { font-size: clamp(1.4rem, 2.6vw, 1.8rem); margin: 44px 0 12px; color: var(--l2); }
   .prosa :global(h2::before) { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 2px; background: var(--acento); vertical-align: 4px; }
-  .prosa :global(h3) { font-size: 1.2rem; margin: 30px 0 8px; color: var(--texto); }
+  .prosa :global(h3) { font-size: 1.2rem; margin: 30px 0 8px; color: #ffd08a; }
   .prosa :global(p), .prosa :global(li) { max-width: var(--medida); }
-  .prosa :global(strong) { color: var(--texto); font-weight: 600; }
+  .prosa :global(strong) { color: var(--negrita); font-weight: 600; }
   .prosa :global(strong.inicio) { color: var(--acento); }
-  .prosa :global(em) { color: var(--texto); }
+  .prosa :global(em) { color: var(--cursiva); }
   .prosa :global(a.glosa) { color: inherit; text-decoration: underline dotted var(--l2); text-underline-offset: 4px; }
   .prosa :global(a.glosa:hover) { color: var(--l2); }
   .prosa > :global(ul), .prosa :global(.r-cuerpo > ul) { padding-left: 22px; }
   .prosa > :global(ul > li::marker) { color: var(--acento); }
   .prosa > :global(ol) { list-style: none; counter-reset: punto; padding-left: 0; }
   .prosa > :global(ol > li) { counter-increment: punto; position: relative; padding-left: 42px; margin: 10px 0; }
-  .prosa > :global(ol > li::before) { content: counter(punto); position: absolute; left: 0; top: .1em; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radio-chico); border: 1px solid color-mix(in srgb, var(--acento) 60%, transparent); background: color-mix(in srgb, var(--acento) 12%, transparent); color: var(--acento); font: 600 .82rem/1 var(--mono); }
+  .prosa > :global(ol > li::before) { content: counter(punto); position: absolute; left: 0; top: .1em; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radio-chico); border: 1.5px solid var(--lila); background: color-mix(in srgb, var(--acento) 26%, transparent); color: #f1e8ff; font: 700 .82rem/1 var(--mono); box-shadow: 0 0 12px -2px color-mix(in srgb, var(--acento) 70%, transparent); transition: transform .25s, box-shadow .25s, background .25s; animation: encender linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  .prosa > :global(ol > li:hover::before) { transform: scale(1.12) rotate(-4deg); background: var(--acento); color: var(--sobre-acento); box-shadow: 0 0 18px 0 color-mix(in srgb, var(--acento) 80%, transparent); }
+  @keyframes encender { from { opacity: 0; transform: scale(.6); box-shadow: 0 0 0 0 transparent; } 70% { opacity: 1; transform: scale(1.12); box-shadow: 0 0 22px 2px color-mix(in srgb, var(--acento) 85%, transparent); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .prosa > :global(ol > li::before) { animation: none; transition: none; } }
   .prosa :global(pre.astro-code) { max-width: min(100%, 86ch); }
   .prosa :global(table) { display: block; max-width: min(100%, 86ch); overflow-x: auto; margin: 20px 0; border-collapse: collapse; font-size: .92rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); }
   .prosa :global(th), .prosa :global(td) { padding: 8px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
-  .prosa :global(th) { color: var(--texto); font-weight: 600; background: var(--superficie-2); }
+  .prosa :global(th) { color: var(--subtitulo); font-weight: 600; background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); border-bottom-color: color-mix(in srgb, var(--acento) 40%, transparent); }
+  .prosa :global(td:first-child) { color: var(--texto); }
   .prosa :global(tr:last-child td) { border-bottom: 0; }
 
+  .desbloquea { margin: 48px 0 0; max-width: var(--medida); }
+  .d-texto { color: var(--texto-2); margin: 0 0 12px; }
+  .d-tarjetas { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
   .reporte { margin: 48px 0 0; padding-top: 18px; border-top: 1px dashed var(--borde-fuerte); max-width: var(--medida); font: 400 .84rem/1.5 var(--mono); color: var(--texto-3); }
   .reporte a { color: var(--texto); font-weight: 600; }
   .marcar { position: relative; display: flex; align-items: center; gap: 16px; margin-top: 28px; padding: 16px 20px; border-radius: var(--radio); cursor: pointer; border: 1px dashed var(--borde-fuerte); background: var(--superficie); transition: border-color .2s, background-color .2s; }

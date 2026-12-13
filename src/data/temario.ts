@@ -12,6 +12,8 @@ export interface Linea {
   titulo: string;
   /** Color de la línea (variable CSS): el selector, el menú y su temario se tiñen de él */
   color: string;
+  /** Color del menú lateral, si no es el de la línea */
+  colorMenu?: string;
   /** Frase corta para la bienvenida */
   lema: string;
   /** Qué recorre la línea, para la cabecera de su temario */
@@ -53,7 +55,7 @@ function seccion(n: number, slug: string, titulo: string, lecciones: string, ins
 
 export const LINEAS: Linea[] = [
   {
-    slug: 'lenguaje', n: 1, titulo: 'El lenguaje', color: 'var(--l1)', lema: 'De cero a C# 15',
+    slug: 'lenguaje', n: 1, titulo: 'El lenguaje', color: 'var(--l1)', colorMenu: 'var(--l2)', lema: 'De cero a C# 15',
     texto: 'C# de principio a fin: variables, métodos, clases, genéricos, LINQ, asincronía y lo nuevo de C# 15, con ejemplos que puedes editar y ejecutar aquí mismo.',
     secciones: [
       seccion(0, 'antes-de-empezar', 'Antes de empezar', 'que-es-csharp-y-que-es-net|Qué es C# y qué es .NET · instalar-el-sdk|Instalar el SDK y elegir editor · tu-primer-programa|Tu primer programa con `dotnet run app.cs` · proyectos-y-la-cli|Proyectos, soluciones y la CLI `dotnet` · leer-un-error|Cómo leer un error del compilador'),

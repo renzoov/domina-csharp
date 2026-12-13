@@ -17,6 +17,8 @@ const pie = [
   'Roslyn, el .dll y su IL, el CLR, el JIT y el recolector de basura.',
   'De .NET Framework 1.0 a .NET 11, y de C# 1 a C# 15.',
 ];
+// Las 12 patas del chip de «Quién lo creó», de afuera hacia el chip: la corriente entra por ellas.
+const PATAS = [40, 60, 80].flatMap((x) => [`M${x} 6V24`, `M${x} 114V96`]).concat([40, 60, 80].flatMap((y) => [`M6 ${y}H24`, `M114 ${y}H96`]));
 ---
 <Base titulo="domina.csharp · Aprende C# viendo lo que pasa por dentro" descripcion="Curso gratis de C# en español: de tu primer programa a cómo la CPU ejecuta tu código. Ejemplos que se compilan en tu navegador, al día con C# 15 y .NET 11.">
   <MenuLinea slot="lado" l={LINEAS[0]} />
@@ -41,7 +43,13 @@ const pie = [
 
     <section class="bloque creador" aria-labelledby="creador-t">
       <div class="cr-chip" aria-hidden="true">
-        <svg viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="6" /><path d="M40 24V10M60 24V10M80 24V10M40 96v14M60 96v14M80 96v14M24 40H10M24 60H10M24 80H10M96 40h14M96 60h14M96 80h14" /><text x="60" y="70">C#</text></svg>
+        <svg viewBox="0 0 120 120">
+          {PATAS.map((d) => <path class="pata" d={d} />)}
+          {PATAS.map((d, i) => <path class="corriente" d={d} style={`--i:${i}`} />)}
+          <rect class="cuerpo" x="24" y="24" width="72" height="72" rx="6" />
+          <rect class="chispa" x="24" y="24" width="72" height="72" rx="6" pathLength="100" />
+          <text x="60" y="70">C#</text>
+        </svg>
       </div>
       <div>
         <span class="etiqueta">Quién lo creó</span>
@@ -91,7 +99,7 @@ const pie = [
   .inicio { outline: none; }
   .portada { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 3.5vw, 48px); align-items: start; padding: clamp(20px, 3vw, 40px) var(--margen) 30px; }
   .p-texto { padding-top: 20px; }
-  h1 { font-size: clamp(2.4rem, 4.4vw, 4.2rem); margin: 14px 0 20px; }
+  h1 { font-size: clamp(2.4rem, 4.4vw, 4.2rem); margin: 14px 0 20px; color: var(--texto); text-shadow: none; }
   h1 em { font-style: normal; color: var(--acento); }
   .bajada { font-size: 1.06rem; color: var(--texto-2); max-width: 52ch; margin: 0 0 24px; }
   .botones { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -114,20 +122,28 @@ const pie = [
   .extra p { margin: 0; color: var(--texto-2); font-size: .93rem; }
   .extra b { color: var(--texto); }
   /* Quién lo creó: su nombre en violeta y azul (no en el oro del sitio), con las letras que se encienden una a una */
-  .creador { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; align-items: center; margin: 10px var(--margen) 0; padding: 22px 24px; border-radius: var(--radio); border: 1px solid color-mix(in srgb, var(--l3) 40%, transparent); background: color-mix(in srgb, var(--l3) 6%, var(--superficie)); }
+  .creador { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; align-items: center; margin: 10px var(--margen) 0; padding: 22px 24px; border-radius: var(--radio); border: 1px solid color-mix(in srgb, var(--acento) 40%, transparent); background: color-mix(in srgb, var(--acento) 6%, var(--superficie)); }
   .creador .etiqueta { color: var(--l3); }
   .creador h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
   .creador p { margin: 10px 0 0; color: var(--texto-2); max-width: 70ch; }
   .creador b { color: var(--texto); }
   .cr-pie { font-size: .9rem; }
   .cr-chip svg { width: 120px; height: 120px; display: block; }
-  .cr-chip rect { fill: var(--mapa-nodo); stroke: var(--l3); stroke-width: 2.5; }
-  .cr-chip path { stroke: var(--l3); stroke-width: 4; stroke-linecap: round; opacity: .7; }
-  .cr-chip text { font: 700 26px var(--titulo); fill: var(--l3); text-anchor: middle; }
-  .anders { white-space: nowrap; background: linear-gradient(90deg, var(--l3), var(--l2), var(--l3)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: anders-brillo 4s linear infinite; }
+  /* Chip con corriente: pulsos que entran por las patas, una chispa que recorre el borde y el «C#» que late. */
+  .cr-chip svg { overflow: visible; }
+  .cr-chip .cuerpo { fill: var(--mapa-nodo); stroke: var(--acento); stroke-width: 2.5; }
+  .cr-chip .pata { stroke: var(--acento); stroke-width: 4; stroke-linecap: round; opacity: .35; }
+  .cr-chip .corriente { fill: none; stroke: #ffd27a; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 5 40; stroke-dashoffset: 5; filter: drop-shadow(0 0 4px var(--l2)); animation: cr-entra 1.6s linear infinite; animation-delay: calc(var(--i) * -.37s); }
+  .cr-chip .chispa { fill: none; stroke: #fff0c8; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 10 90; filter: drop-shadow(0 0 5px var(--l2)) drop-shadow(0 0 10px var(--l2)); animation: cr-borde 2.8s linear infinite; }
+  .cr-chip text { font: 700 26px var(--titulo); fill: var(--lila); text-anchor: middle; animation: cr-late 1.6s ease-in-out infinite; }
+  @keyframes cr-entra { from { stroke-dashoffset: 5; opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } to { stroke-dashoffset: -26; opacity: 0; } }
+  @keyframes cr-borde { to { stroke-dashoffset: -100; } }
+  @keyframes cr-late { 0%, 100% { fill: var(--lila); filter: drop-shadow(0 0 2px var(--acento)); } 50% { fill: #f6efff; filter: drop-shadow(0 0 8px var(--acento)) drop-shadow(0 0 16px var(--acento)); } }
+  @media (prefers-reduced-motion: reduce) { .cr-chip .corriente, .cr-chip .chispa { display: none; } .cr-chip text { animation: none; } }
+  .anders { white-space: nowrap; background: linear-gradient(90deg, var(--lila), var(--l2), var(--lila)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: anders-brillo 4s linear infinite; }
   .anders span { display: inline-block; animation: anders-letra 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms); background: inherit; -webkit-background-clip: text; background-clip: text; }
   @keyframes anders-brillo { to { background-position: -200% 0; } }
-  @keyframes anders-letra { 0%, 70%, 100% { transform: translateY(0); filter: none; } 80% { transform: translateY(-5px); filter: drop-shadow(0 0 6px var(--l3)); } }
+  @keyframes anders-letra { 0%, 70%, 100% { transform: translateY(0); filter: none; } 80% { transform: translateY(-5px); filter: drop-shadow(0 0 6px var(--acento)); } }
   @media (prefers-reduced-motion: reduce) { .anders, .anders span { animation: none; } }
   @media (max-width: 640px) { .creador { grid-template-columns: 1fr; } .cr-chip { display: none; } .anders { white-space: normal; } }
   @media (max-width: 1180px) { .portada { grid-template-columns: 1fr; } .p-texto { padding-top: 0; } }

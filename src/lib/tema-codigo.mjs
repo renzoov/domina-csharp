@@ -1,5 +1,5 @@
 // Tema de colores del código hecho con variables CSS (src/styles/global.css): el mismo HTML se
-// pinta bien en modo oscuro y en modo claro, y combina con la paleta del sitio.
+// combina con la paleta del sitio.
 /** @type {import("shiki").ThemeRegistration} */
 export const temaCodigo = {
   name: 'domina-csharp',

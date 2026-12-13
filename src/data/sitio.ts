@@ -20,13 +20,13 @@ export function reportarLeccion(ruta: string, titulo: string): string {
 }
 
 /** Páginas de apoyo del lateral («Para el camino»). Las que no existen todavía van como «pronto». */
-interface Enlace { href: string; titulo: string; icono: string; destacado?: boolean; /** Todavía no existe: se muestra «pronto» */ pronto?: boolean }
+interface Enlace { href: string; titulo: string; icono: string; /** Color del enlace (variable CSS) */ color: string; destacado?: boolean; /** Todavía no existe: se muestra «pronto» */ pronto?: boolean }
 
 export const CAMINO: Enlace[] = [
-  { href: '/rayos', titulo: 'Rayos C#', icono: 'M4 6h16v12H4z M8 10l3 2-3 2 M13 14h3', destacado: true },
-  { href: '/novedades', titulo: 'Novedades por versión', icono: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z' },
-  { href: '/errores', titulo: 'Errores del compilador', icono: 'M12 3l9 16H3z M12 10v4 M12 17v.5' },
-  { href: '/que-puedo-construir', titulo: '¿Qué puedo construir?', icono: 'M3 21h18 M5 21V9l7-5 7 5v12 M10 21v-6h4v6' },
-  { href: '/glosario', titulo: 'Glosario', icono: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11' },
-  { href: '/progreso', titulo: 'Mi progreso', icono: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2' },
+  { href: '/rayos', color: 'var(--acento)', titulo: 'Rayos C#', icono: 'M4 6h16v12H4z M8 10l3 2-3 2 M13 14h3', destacado: true },
+  { href: '/novedades', color: 'var(--l2)', titulo: 'Novedades por versión', icono: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z' },
+  { href: '/errores', color: 'var(--mal)', titulo: 'Errores del compilador', icono: 'M12 3l9 16H3z M12 10v4 M12 17v.5' },
+  { href: '/que-puedo-construir', color: 'var(--l3)', titulo: '¿Qué puedo construir?', icono: 'M3 21h18 M5 21V9l7-5 7 5v12 M10 21v-6h4v6' },
+  { href: '/glosario', color: 'var(--ok)', titulo: 'Glosario', icono: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11' },
+  { href: '/progreso', color: 'var(--lila)', titulo: 'Mi progreso', icono: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2' },
 ];

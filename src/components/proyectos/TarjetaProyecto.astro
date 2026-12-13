@@ -1,0 +1,57 @@
+---
+// Tarjeta de un proyecto: en la galería (/proyectos) y, con «desbloqueado», al final del reto de la
+// sección desde la que ya se puede hacer. Los no publicados se ven atenuados y sin enlace.
+// El check de «terminado» lo pone el script de la página con el progreso guardado (proyecto:<slug>).
+import { NIVELES, rutaProyecto, TIPOS, type Proyecto } from '../../data/proyectos';
+import { lineaDe } from '../../data/temario';
+
+interface Props { p: Proyecto; desbloqueado?: boolean }
+const { p, desbloqueado = false } = Astro.props;
+const s = lineaDe(p.desde.linea)?.secciones.find((x) => x.slug === p.desde.seccion);
+if (!s) throw new Error(`El proyecto ${p.slug} dice que va desde ${p.desde.linea}/${p.desde.seccion}, que no existe en el temario`);
+const Etiqueta = p.publicado ? 'a' : 'div';
+// Íconos: una ventana de navegador o una flecha de descarga.
+const icono = p.tipo === 'navegador' ? 'M3 5h18v14H3z M3 9h18 M6 7h.01 M9 7h.01' : 'M12 4v11 M7 10l5 5 5-5 M5 20h14';
+---
+<Etiqueta class:list={['tarjeta', `n-${p.nivel}`, { pronto: !p.publicado, desbloqueado }]} href={p.publicado ? rutaProyecto(p.slug) : undefined} data-proyecto={p.slug}>
+  {desbloqueado && <span class="aviso">{p.publicado ? '¡Proyecto desbloqueado!' : 'Proyecto desbloqueado · próximamente'}</span>}
+  <span class="cabeza">
+    <span class="num" aria-hidden="true">{String(p.numero).padStart(2, '0')}</span>
+    <span class="nivel">{NIVELES[p.nivel].nombre}</span>
+    {!p.publicado && <span class="estado">Próximamente</span>}
+    <span class="hecho" hidden>✓ Terminado</span>
+  </span>
+  <span class="titulo">{p.titulo}</span>
+  <span class="resumen">{p.resumen}</span>
+  <span class="temas">{p.temas.map((t) => <span>{t}</span>)}</span>
+  <span class="pie">
+    <span class="tipo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icono} /></svg>{TIPOS[p.tipo]}</span>
+    <span>~{p.horas}</span>
+    {!desbloqueado && <span>Desde la sección {s.n}</span>}
+  </span>
+</Etiqueta>
+
+<style>
+  .tarjeta { --c: var(--l1); display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 16px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); text-decoration: none; position: relative; overflow: hidden; transition: border-color .15s, transform .15s; }
+  .tarjeta::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--c); }
+  .n-intermedio { --c: var(--l2); }
+  .n-avanzado { --c: var(--l3); }
+  .n-final { --c: var(--ok); }
+  a.tarjeta:hover { border-color: var(--c); transform: translateY(-2px); }
+  a.tarjeta:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .pronto { opacity: .55; }
+  .cabeza { display: flex; align-items: center; gap: 10px; font: 600 .72rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--texto-3); }
+  .num { font: 700 1.5rem var(--titulo); color: var(--c); letter-spacing: 0; }
+  .nivel { color: var(--c); }
+  .estado { margin-left: auto; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--borde-fuerte); }
+  .hecho { margin-left: auto; color: var(--ok); }
+  .titulo { font: 700 1.15rem var(--titulo); }
+  .resumen { color: var(--texto-2); font-size: .92rem; line-height: 1.45; }
+  .temas { display: flex; flex-wrap: wrap; gap: 6px; }
+  .temas span { font: 500 .74rem var(--mono); padding: 2px 8px; border-radius: var(--radio-chico); background: var(--hundido); border: 1px solid var(--borde); color: var(--texto-2); }
+  .pie { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--borde); font: 500 .78rem var(--mono); color: var(--texto-3); }
+  .tipo { display: inline-flex; align-items: center; gap: 6px; }
+  .tipo svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .desbloqueado { border-color: var(--c); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 10%, var(--superficie)), var(--superficie) 60%); }
+  .aviso { font: 700 .78rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--c); }
+</style>

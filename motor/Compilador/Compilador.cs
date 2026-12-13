@@ -27,7 +27,9 @@ public static partial class Compilador
     public static void AgregarReferencia(byte[] imagen) =>
         referencias.Add(MetadataReference.CreateFromImage(imagen));
 
-    /// <summary>Compila el código del alumno, lo ejecuta y devuelve un JSON con el resultado.</summary>
+    static readonly CSharpParseOptions Parseo = new(LanguageVersion.Preview);
+
+    /// <summary>Los mismos «usings implícitos» que trae una aplicación de consola.</summary>
     static readonly SyntaxTree usingsGlobales = CSharpSyntaxTree.ParseText("""
         global using System;
         global using System.Collections.Generic;
@@ -36,108 +38,138 @@ public static partial class Compilador
         global using System.Net.Http;
         global using System.Threading;
         global using System.Threading.Tasks;
-        """, new CSharpParseOptions(LanguageVersion.Preview));
+        """, Parseo);
 
-    static CSharpCompilation Compilar(string codigo) =>
+    /// <summary>Un archivo del alumno (los proyectos tienen varios; los ejemplos, solo Program.cs).</summary>
+    public record Archivo(string Nombre, string Codigo);
+
+    static CSharpCompilation Compilar(string codigo) => CompilarArchivos([new Archivo("Program.cs", codigo)]);
+
+    /// <param name="principal">La clase con el Main, si no es la de las instrucciones de nivel superior.</param>
+    static CSharpCompilation CompilarArchivos(IEnumerable<Archivo> archivos, string? principal = null) =>
         CSharpCompilation.Create("Alumno",
-            new[] { CSharpSyntaxTree.ParseText(codigo, new CSharpParseOptions(LanguageVersion.Preview), path: "Program.cs"), usingsGlobales },
+            archivos.Select(a => CSharpSyntaxTree.ParseText(a.Codigo, Parseo, path: a.Nombre)).Append(usingsGlobales),
             referencias,
             new CSharpCompilationOptions(OutputKind.ConsoleApplication,
+                mainTypeName: principal,
                 nullableContextOptions: NullableContextOptions.Enable,
                 // Para las lecciones de punteros (en un proyecto: <AllowUnsafeBlocks>true</AllowUnsafeBlocks>).
                 allowUnsafe: true,
                 // WebAssembly tiene un solo hilo: compilar en paralelo bloquea y falla.
                 concurrentBuild: false));
 
+    static List<Archivo> LeerArchivos(string json) =>
+        JsonSerializer.Deserialize(json, ContextoJson.Default.ListArchivo) ?? [];
+
+    /// <summary>Errores y advertencias de los archivos del alumno (no los del propio motor, que empiezan con «(motor)»).</summary>
     static void Agregar(Resultado res, IEnumerable<Diagnostic> diagnosticos)
     {
-        foreach (var d in diagnosticos.Where(d => d.Severity >= DiagnosticSeverity.Warning && d.Location.IsInSource
-                                                  && d.Location.SourceTree?.FilePath == "Program.cs"))
+        foreach (var d in diagnosticos)
         {
+            if (d.Severity < DiagnosticSeverity.Warning || !d.Location.IsInSource) continue;
+            var archivo = d.Location.SourceTree?.FilePath;
+            if (string.IsNullOrEmpty(archivo) || archivo.StartsWith("(motor)")) continue;
             var span = d.Location.GetLineSpan();
             res.Diagnosticos.Add(new Diagnostico(d.Id, d.Severity.ToString(), d.GetMessage(Cultura),
                 span.StartLinePosition.Line + 1, span.StartLinePosition.Character + 1,
-                span.EndLinePosition.Line + 1, span.EndLinePosition.Character + 1));
+                span.EndLinePosition.Line + 1, span.EndLinePosition.Character + 1, archivo));
         }
     }
 
     /// <summary>Solo compila (sin emitir ni ejecutar): para subrayar errores mientras se escribe.</summary>
     [JSExport]
-    public static string Diagnosticar(string codigo)
+    public static string Diagnosticar(string codigo) => Json(Diagnosticos(Compilar(codigo)));
+
+    /// <summary>Como Diagnosticar, con todos los archivos de un proyecto.</summary>
+    [JSExport]
+    public static string DiagnosticarArchivos(string archivosJson) => Json(Diagnosticos(CompilarArchivos(LeerArchivos(archivosJson))));
+
+    static Resultado Diagnosticos(CSharpCompilation compilacion)
     {
         var res = new Resultado();
         var reloj = Stopwatch.StartNew();
-        var diags = Compilar(codigo).GetDiagnostics();
+        var diags = compilacion.GetDiagnostics();
         Agregar(res, diags);
         res.Compilo = !diags.Any(d => d.Severity == DiagnosticSeverity.Error);
         res.MsCompilacion = reloj.ElapsedMilliseconds;
-        return Json(res);
+        return res;
     }
 
     [JSExport]
-    public static async Task<string> Ejecutar(string codigo, string entrada)
+    public static async Task<string> Ejecutar(string codigo, string entrada) =>
+        Json(await CompilarYEjecutar(Compilar(codigo), entrada));
+
+    /// <summary>Ejecuta un proyecto de varios archivos (su Program.cs).</summary>
+    [JSExport]
+    public static async Task<string> EjecutarArchivos(string archivosJson, string entrada) =>
+        Json(await CompilarYEjecutar(CompilarArchivos(LeerArchivos(archivosJson)), entrada));
+
+    static async Task<Resultado> CompilarYEjecutar(CSharpCompilation compilacion, string entrada)
     {
         var res = new Resultado();
         var reloj = Stopwatch.StartNew();
-        var compilacion = Compilar(codigo);
-
         using var ms = new MemoryStream();
         var emitido = compilacion.Emit(ms);
         res.MsCompilacion = reloj.ElapsedMilliseconds;
         Agregar(res, emitido.Diagnostics);
-
-        if (!emitido.Success)
-        {
-            res.Compilo = false;
-            return Json(res);
-        }
+        if (!emitido.Success) return res;
         res.Compilo = true;
 
         // Ejecutar capturando la consola.
         var salida = new StringWriter();
+        reloj.Restart();
+        (_, res.Excepcion) = await EjecutarEnsamblado(ms.ToArray(), entrada, salida);
+        res.MsEjecucion = reloj.ElapsedMilliseconds;
+        res.Salida = salida.ToString();
+        return res;
+    }
+
+    /// <summary>Carga el ensamblado y corre su punto de entrada con la consola redirigida.</summary>
+    static async Task<(Assembly? ensamblado, string? excepcion)> EjecutarEnsamblado(byte[] imagen, string entrada, StringWriter salida)
+    {
         var anterior = Console.Out;
         Console.SetOut(salida);
         // En el navegador Console.In no existe: el texto de entrada se inyecta con SetIn.
         try { Console.SetIn(new EcoLector(entrada ?? "", salida)); } catch (PlatformNotSupportedException) { }
-        reloj.Restart();
+        Assembly? ensamblado = null;
         try
         {
-            var ensamblado = Assembly.Load(ms.ToArray());
+            ensamblado = Assembly.Load(imagen);
             var puntoEntrada = ensamblado.EntryPoint!;
             // Con await en las instrucciones de nivel superior, el compilador genera
             // <Main>$ que devuelve Task y un Main que lo bloquea. En WebAssembly
             // bloquear congela el único hilo, así que se espera la Task directamente.
-            var asincrono = puntoEntrada.DeclaringType!
-                .GetMethods(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
-                .FirstOrDefault(m => m != puntoEntrada && typeof(Task).IsAssignableFrom(m.ReturnType)
-                                     && m.GetParameters().Length == puntoEntrada.GetParameters().Length);
+            var asincrono = puntoEntrada.ReturnType == typeof(Task) || puntoEntrada.ReturnType == typeof(Task<int>)
+                ? puntoEntrada
+                : puntoEntrada.DeclaringType!
+                    .GetMethods(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
+                    .FirstOrDefault(m => m != puntoEntrada && typeof(Task).IsAssignableFrom(m.ReturnType)
+                                         && m.GetParameters().Length == puntoEntrada.GetParameters().Length);
             var args = puntoEntrada.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };
             if (asincrono is not null)
                 await (Task)asincrono.Invoke(null, args)!;
             else
                 puntoEntrada.Invoke(null, args);
+            return (ensamblado, null);
         }
         catch (TargetInvocationException ex) when (ex.InnerException is not null)
         {
-            res.Excepcion = ex.InnerException.ToString();
+            return (ensamblado, ex.InnerException.ToString());
         }
         catch (Exception ex)
         {
-            res.Excepcion = ex.ToString();
+            return (ensamblado, ex.ToString());
         }
         finally
         {
             Console.SetOut(anterior);
         }
-        res.MsEjecucion = reloj.ElapsedMilliseconds;
-        res.Salida = salida.ToString();
-        return Json(res);
     }
 
     static string Json(Resultado r) => JsonSerializer.Serialize(r, ContextoJson.Default.Resultado);
 }
 
-public record Diagnostico(string Id, string Severidad, string Mensaje, int Linea, int Columna, int LineaFin, int ColumnaFin);
+public record Diagnostico(string Id, string Severidad, string Mensaje, int Linea, int Columna, int LineaFin, int ColumnaFin, string? Archivo = null);
 
 public class Resultado
 {
@@ -151,4 +183,6 @@ public class Resultado
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(Resultado))]
+[JsonSerializable(typeof(List<Compilador.Archivo>))]
+[JsonSerializable(typeof(ResultadoPruebas))]
 partial class ContextoJson : JsonSerializerContext { }

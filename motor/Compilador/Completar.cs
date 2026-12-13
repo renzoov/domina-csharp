@@ -43,11 +43,19 @@ public static partial class Compilador
     /// filtra por ella para no mandar miles de nombres al navegador.
     /// </summary>
     [JSExport]
-    public static string Completar(string codigo, int posicion, string inicial)
+    public static string Completar(string codigo, int posicion, string inicial) =>
+        CompletarEn(Compilar(codigo), "Program.cs", posicion, inicial);
+
+    /// <summary>Como Completar, en uno de los archivos de un proyecto (ve las clases de los demás).</summary>
+    [JSExport]
+    public static string CompletarArchivos(string archivosJson, string archivo, int posicion, string inicial) =>
+        CompletarEn(CompilarArchivos(LeerArchivos(archivosJson)), archivo, posicion, inicial);
+
+    static string CompletarEn(CSharpCompilation compilacion, string archivo, int posicion, string inicial)
     {
         var res = new ResultadoCompletar();
-        var compilacion = Compilar(codigo);
-        var arbol = compilacion.SyntaxTrees.First(t => t.FilePath == "Program.cs");
+        var arbol = compilacion.SyntaxTrees.FirstOrDefault(t => t.FilePath == archivo);
+        if (arbol is null) return Json(res);
         var raiz = arbol.GetRoot();
         posicion = Math.Clamp(posicion, 0, raiz.FullSpan.End);
 
@@ -59,7 +67,7 @@ public static partial class Compilador
         IEnumerable<ISymbol> simbolos;
 
         // Tras «..» (rangos) o un punto que Roslyn no ve como acceso a miembro, nada.
-        if (posicion > 0 && codigo[posicion - 1] == '.' && !anterior.IsKind(SyntaxKind.DotToken))
+        if (posicion > 0 && arbol.GetText()[posicion - 1] == '.' && !anterior.IsKind(SyntaxKind.DotToken))
             return Json(res);
 
         if (anterior.IsKind(SyntaxKind.DotToken) && anterior.Span.End == posicion

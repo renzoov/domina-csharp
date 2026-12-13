@@ -1,0 +1,51 @@
+---
+// Galería de proyectos: los 20, agrupados por nivel. Cada reto de sección enlaza los que desbloquea.
+import Base from '../../layouts/Base.astro';
+import MenuLinea from '../../components/MenuLinea.astro';
+import Apoyo from '../../components/Apoyo.astro';
+import TarjetaProyecto from '../../components/proyectos/TarjetaProyecto.astro';
+import { LINEAS } from '../../data/temario';
+import { NIVELES, PROYECTOS, type Nivel } from '../../data/proyectos';
+
+const grupos = (Object.keys(NIVELES) as Nivel[]).map((n) => ({ nivel: n, proyectos: PROYECTOS.filter((p) => p.nivel === n) }));
+const publicados = PROYECTOS.filter((p) => p.publicado).length;
+---
+<Base titulo="Proyectos · domina.csharp" descripcion="Veinte proyectos para practicar C# de verdad: en el navegador con pruebas automáticas, o descargables para resolver con dotnet test.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/proyectos" />
+  <Apoyo titulo="Proyectos" texto="Programas completos para juntar lo que aprendiste. Los <b>del navegador</b> se resuelven aquí mismo, paso a paso, y cada paso se comprueba con pruebas automáticas. Los <b>descargables</b> son una solución de .NET para abrir en tu editor y resolver con <code>dotnet test</code>. Cada reto de sección te avisa cuando desbloqueas uno.">
+    <ul class="resumen" aria-label="Resumen">
+      <li><b>{PROYECTOS.length}</b> proyectos</li>
+      <li><b>{PROYECTOS.filter((p) => p.tipo === 'navegador').length}</b> en el navegador</li>
+      <li><b>{PROYECTOS.filter((p) => p.tipo === 'descargable').length}</b> descargables</li>
+      <li><b data-hechos>0</b> terminados</li>
+      {publicados < PROYECTOS.length && <li class="obras">{publicados} disponibles, el resto en obras</li>}
+    </ul>
+    {grupos.map((g) => (
+      <section aria-labelledby={`nivel-${g.nivel}`}>
+        <h2 id={`nivel-${g.nivel}`}>{NIVELES[g.nivel].plural}</h2>
+        <div class="galeria">
+          {g.proyectos.map((p) => <TarjetaProyecto p={p} />)}
+        </div>
+      </section>
+    ))}
+  </Apoyo>
+</Base>
+
+<script>
+  import { resueltos } from '../../scripts/progreso';
+  const hechos = resueltos();
+  let n = 0;
+  document.querySelectorAll<HTMLElement>('[data-proyecto]').forEach((t) => {
+    const ok = hechos.has(`proyecto:${t.dataset.proyecto}`);
+    t.querySelector<HTMLElement>('.hecho')!.hidden = !ok;
+    if (ok) n++;
+  });
+  document.querySelector('[data-hechos]')!.textContent = String(n);
+</script>
+
+<style>
+  .resumen { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 0 0 8px; padding: 0; font: 500 .85rem var(--mono); color: var(--texto-3); }
+  .resumen b { color: var(--acento); font-size: 1.05rem; }
+  .obras { font-style: italic; }
+  .galeria { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+</style>
