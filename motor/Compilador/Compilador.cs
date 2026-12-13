@@ -204,13 +204,26 @@ sealed class EntradaAgotada() : Exception("Se acabaron las líneas de la caja de
     public const string Marca = "(entrada agotada)";
 }
 
-/// <summary>Como EcoLector, pero en vez de devolver null al terminarse el texto, detiene el programa.</summary>
+/// <summary>
+/// Como EcoLector: al terminarse el texto devuelve null una vez, como una consola de verdad (así termina
+/// un <c>while (Console.ReadLine() is { } linea)</c>). Si el programa vuelve a pedir, lo detiene: es un
+/// bucle que no sabe terminar y, en un solo hilo, colgaría la página.
+/// </summary>
 sealed class LectorQueCorta(string texto, TextWriter eco) : TextReader
 {
     private readonly EcoLector lector = new(texto, eco);
-    public override string? ReadLine() => lector.ReadLine() ?? throw new EntradaAgotada();
-    public override int Read() { var c = lector.Read(); return c >= 0 ? c : throw new EntradaAgotada(); }
+    private bool avisado;
+
+    public override string? ReadLine() => lector.ReadLine() ?? Fin<string?>(null);
+    public override int Read() { var c = lector.Read(); return c >= 0 ? c : Fin(-1); }
     public override int Peek() => lector.Peek();
+
+    private T Fin<T>(T valor)
+    {
+        if (avisado) throw new EntradaAgotada();
+        avisado = true;
+        return valor;
+    }
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

@@ -1,0 +1,12 @@
+var inv = new Inventario();
+inv.Registrar(new Producto("CAF-01", "Café", 12.50m));
+inv.Registrar(new Producto("TE-04", "Té verde", 9.99m));
+inv.Rebajar("CAF-01", 10);
+inv.Rebajar("TE-04", 15);
+inv.Entrada("CAF-01", 10);
+inv.Salida("CAF-01", 3);
+Console.WriteLine(inv.Describir("CAF-01"));
+Console.WriteLine(inv.Describir("TE-04"));
+Console.WriteLine(inv.Describir("PAN-09"));
+Console.WriteLine($"Valor del inventario: {inv.ValorTotal():0.00}");
+Console.WriteLine($"Movimientos: {string.Join(", ", inv.Historial.Select(m => $"{m.Tipo} {m.Cantidad} {m.Codigo}"))}");

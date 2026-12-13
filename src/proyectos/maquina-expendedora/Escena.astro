@@ -1,0 +1,59 @@
+---
+// El dibujo del diseño «escena»: cada pieza con data-paso="N" se enciende al superar el paso N
+// (src/scripts/proyecto.ts le pone .hecho, .actual o .mal).
+const productos = [['A1', 'Agua', '1.50'], ['A2', 'Galletas', '2.00'], ['A3', 'Jugo', '1.80'], ['B1', 'Chocolate', '2.50'], ['B2', 'Maní', '1.20'], ['B3', 'Café', '3.00']];
+---
+<div class="maquina">
+  <div class="pieza vitrina" data-paso="3">
+    {productos.map(([c, n, p]) => (
+      <span class:list={{ elegido: c === 'A2' }}><b>{c}</b>{n}<small>{p}</small></span>
+    ))}
+  </div>
+  <div class="panel">
+    <p class="pieza pantalla" data-paso="2"><small>saldo</small>3.00</p>
+    <p class="pieza ranura" data-paso="1"><i></i>10 · 20 · 50 · 100 · 200</p>
+    <p class="pieza cancelar" data-paso="4"><i>✕</i>Cancelar</p>
+  </div>
+  <div class="pieza bandeja" data-paso="5">
+    <span>vuelto</span>
+    <i>1.00</i>
+    <em>Una moneda de 1.00</em>
+  </div>
+</div>
+
+<style>
+  .maquina {
+    display: grid; grid-template-columns: 1fr 190px; gap: 14px; max-width: 640px; margin-inline: auto;
+    padding: 16px; border-radius: 14px; border: 2px solid var(--borde-fuerte); background: linear-gradient(160deg, #1d2130, #12141b);
+    font-family: var(--mono);
+  }
+  .pieza { transition: opacity .4s ease, border-color .4s ease, box-shadow .4s ease; opacity: .35; border: 1.5px dashed var(--texto-3); border-radius: 8px; }
+  .pieza.actual { opacity: 1; border-color: var(--l2); box-shadow: 0 0 14px -4px var(--l2); animation: latido 1.6s ease-in-out infinite; }
+  .pieza.hecho { opacity: 1; border-style: solid; border-color: var(--acento); box-shadow: 0 0 14px -6px var(--acento); }
+  .pieza.mal { opacity: 1; border-color: var(--mal); box-shadow: 0 0 14px -4px var(--mal); animation: temblor .4s ease 1; }
+
+  .vitrina { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; background: rgb(0 0 0 / .25); }
+  .vitrina span { display: grid; gap: 2px; justify-items: center; padding: 8px 4px; border-radius: 6px; background: var(--superficie-2); color: var(--texto-2); font: 500 .8rem var(--cuerpo); }
+  .vitrina b { font: 700 .72rem var(--mono); color: var(--texto-3); }
+  .vitrina small { font: 600 .74rem var(--mono); color: var(--l2); }
+  .hecho .elegido { outline: 2px solid var(--acento); background: color-mix(in srgb, var(--acento) 25%, var(--superficie-2)); }
+
+  .panel { display: grid; gap: 10px; align-content: start; }
+  .panel p { margin: 0; padding: 8px 10px; font-size: .74rem; color: var(--texto-3); }
+  .pantalla { display: grid; justify-items: end; background: #0a1410; color: #5ee69a !important; font: 700 1.5rem var(--mono) !important; letter-spacing: .06em; }
+  .pantalla small { font: 600 .62rem var(--mono); color: #3a8f62; text-transform: uppercase; letter-spacing: .12em; }
+  .ranura { display: grid; gap: 6px; justify-items: center; }
+  .ranura i { width: 10px; height: 34px; border-radius: 5px; background: #000; border: 1px solid var(--borde-fuerte); }
+  .cancelar { display: flex; gap: 8px; align-items: center; justify-content: center; font-weight: 700; color: var(--texto-2) !important; }
+  .cancelar i { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--mal); color: #1a0606; }
+
+  .bandeja { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 8px 12px; background: rgb(0 0 0 / .3); font-size: .74rem; color: var(--texto-3); }
+  .bandeja span { text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+  .bandeja i { font-style: normal; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe3a3, #c9902c); color: #3a2604; font-weight: 700; font-size: .66rem; }
+  .bandeja em { font-style: normal; color: var(--texto-2); }
+
+  @keyframes latido { 50% { box-shadow: 0 0 22px -2px var(--l2); } }
+  @keyframes temblor { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  @media (max-width: 560px) { .maquina { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .pieza.actual, .pieza.mal { animation: none; } }
+</style>

@@ -98,6 +98,24 @@ export function montarProyecto(raiz: HTMLElement) {
   const medidor = raiz.querySelector<HTMLElement>('[data-medidor]');
   const chips = raiz.querySelector<HTMLElement>('.chips');
   const final = q('[data-final]');
+  // Diseño «misión»: otras palabras y una barra de experiencia del proyecto entero.
+  const mision = raiz.classList.contains('mision');
+  const xp = raiz.querySelector<HTMLElement>('[data-xp]');
+  const xpTexto = raiz.querySelector<HTMLElement>('[data-xp-texto]');
+  let parcial = 0; // misiones cumplidas más la fracción de objetivos de la actual
+  const pintarXp = (avance: number) => {
+    parcial = Math.max(estado.paso, avance);
+    if (xp) xp.style.width = `${(parcial / total) * 100}%`;
+    if (xpTexto) xpTexto.textContent = `Proyecto: ${estado.paso} de ${total} misiones cumplidas`;
+  };
+  // Diseño «escena»: las piezas del dibujo marcadas con data-paso="N" se encienden al superar el paso N.
+  const piezas = [...raiz.querySelectorAll<SVGElement | HTMLElement>('[data-escena] [data-paso]')];
+  const marcarEscena = (fallo: boolean) => piezas.forEach((e) => {
+    const i = Number(e.dataset.paso) - 1;
+    e.classList.toggle('hecho', i < estado.paso);
+    e.classList.toggle('actual', i === estado.paso);
+    e.classList.toggle('mal', fallo && i === estado.paso);
+  });
 
   function pintarPasos() {
     botonesPaso.forEach((b) => {
@@ -111,9 +129,11 @@ export function montarProyecto(raiz: HTMLElement) {
     });
     consignas.forEach((c) => { c.hidden = Number(c.dataset.consigna) !== viendo; });
     num.textContent = String(viendo + 1);
-    comprobar.textContent = estado.paso >= total ? 'Comprobar todo otra vez' : `Comprobar paso ${estado.paso + 1}`;
+    comprobar.textContent = estado.paso >= total ? 'Comprobar todo otra vez' : `Comprobar ${mision ? 'misión' : 'paso'} ${estado.paso + 1}`;
+    pintarXp(parcial);
     chips?.style.setProperty('--avance', `${(Math.min(estado.paso, total - 1) / Math.max(total - 1, 1)) * 100}%`);
     final.hidden = estado.paso < total;
+    marcarEscena(false);
   }
   botonesPaso.forEach((b) => b.addEventListener('click', () => { viendo = Number(b.dataset.ir); pintarPasos(); }));
 
@@ -165,6 +185,7 @@ export function montarProyecto(raiz: HTMLElement) {
     resumen.textContent = `${bien} de ${delPaso.length} pruebas pasan`;
     resumen.classList.toggle('ok', bien === delPaso.length && !anteriores.length);
     if (medidor) medidor.style.width = `${delPaso.length ? (bien / delPaso.length) * 100 : 0}%`;
+    if (!anteriores.length) pintarXp(paso + (delPaso.length ? bien / delPaso.length : 0));
   }
 
   function pruebasVacias() {
@@ -192,7 +213,9 @@ export function montarProyecto(raiz: HTMLElement) {
         guardar();
         if (estado.paso >= total) marcarEjercicio(`proyecto:${datos.slug}`);
         else viendo = estado.paso;
-        resumen.textContent = estado.paso >= total ? '¡Proyecto terminado!' : `¡Paso ${paso + 1} superado! Sigue con el ${paso + 2}.`;
+        resumen.textContent = estado.paso >= total ? '¡Proyecto terminado!'
+          : mision ? `¡Misión ${paso + 1} cumplida! Sigue con la ${paso + 2}.` : `¡Paso ${paso + 1} superado! Sigue con el ${paso + 2}.`;
+        if (mision) raiz.querySelector('.guia')?.classList.add('festejo');
         resumen.classList.add('ok');
         raiz.querySelector(estado.paso >= total ? '[data-final]' : `[data-ir="${paso}"]`)?.classList.add('festejo');
         setTimeout(() => raiz.querySelectorAll('.festejo').forEach((e) => e.classList.remove('festejo')), 1200);
@@ -204,6 +227,7 @@ export function montarProyecto(raiz: HTMLElement) {
     }
     comprobar.disabled = false;
     pintarPasos();
+    marcarEscena(!resumen.classList.contains('ok'));
     if (comprobar.textContent === 'Comprobando…') comprobar.textContent = texto;
   });
 

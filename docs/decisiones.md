@@ -129,3 +129,10 @@ Que cada proyecto tenga su diseño hace que no se sientan como la misma plantill
 - El progreso de cada proyecto (código y paso) se guarda en localStorage (`domina-csharp:proyecto:<slug>`); al terminar se marca `proyecto:<slug>` en el progreso general.
 - La sección Proyectos no tiene el menú lateral de las lecciones: va a todo el ancho, con un botón ámbar «Volver al curso» junto al título.
 - Las fuentes usan `font-display: optional` y se precargan las siete: no hay cambio de fuente (parpadeo) al abrir una página.
+
+## Diseños Escena viva, Ficha técnica y Misión (2026-12-13)
+
+- **Escena viva** (6, 8, 10, 11): cada proyecto trae su dibujo en `src/proyectos/<slug>/Escena.astro`. Las piezas con `data-paso="N"` reciben `.actual`, `.hecho` o `.mal` según el avance y el último «Comprobar».
+- **Ficha técnica** (7, 12): la guía es un plano cuadriculado y las pruebas del paso, una tabla de casos («cumple» / «no cumple»).
+- **Misión** (9): las pruebas son objetivos para tachar, hay una barra de experiencia del proyecto entero y los textos hablan de misiones.
+- Al ejecutar, cuando se acaba la caja de la consola, `ReadLine()` devuelve `null` una vez (así termina un `while (Console.ReadLine() is { } linea)`); si el programa vuelve a pedir, se corta con un aviso.

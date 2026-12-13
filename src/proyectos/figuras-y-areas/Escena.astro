@@ -1,0 +1,71 @@
+---
+// El dibujo del diseño «escena»: cada pieza con data-paso="N" se enciende al superar el paso N
+// (src/scripts/proyecto.ts le pone .hecho, .actual o .mal).
+---
+<svg class="figuras" viewBox="0 0 560 250" role="img" aria-label="La clase Figura y sus tres derivadas">
+  <g class="pieza" data-paso="1">
+    <rect x="170" y="8" width="220" height="50" rx="8" class="caja" />
+    <text x="280" y="29" class="t-chica">abstract</text>
+    <text x="280" y="48" class="t-nombre">Figura</text>
+    <path d="M280 58 V76 M95 76 H465 M95 76 V92 M280 76 V92 M465 76 V92" class="rama" />
+  </g>
+
+  <g class="pieza" data-paso="2">
+    <circle cx="95" cy="140" r="44" class="forma" />
+    <text x="95" y="145" class="t-dato">78.54</text>
+    <text x="95" y="204" class="t-chica">Círculo · r = 5</text>
+  </g>
+
+  <g class="pieza" data-paso="3">
+    <rect x="225" y="104" width="110" height="74" rx="3" class="forma" />
+    <text x="280" y="146" class="t-dato">12.00</text>
+    <text x="280" y="204" class="t-chica">Rectángulo · 4 × 3</text>
+  </g>
+  <g class="pieza" data-paso="3">
+    <polygon points="415,180 515,180 415,102" class="forma" />
+    <text x="446" y="164" class="t-dato">6.00</text>
+    <text x="465" y="204" class="t-chica">Triángulo · 3, 4, 5</text>
+  </g>
+
+  <g class="pieza" data-paso="4">
+    <text x="20" y="238" class="t-izq">Σ área total <tspan class="t-num">96.54</tspan></text>
+  </g>
+  <g class="pieza" data-paso="5">
+    <text x="540" y="238" class="t-der">Sort(): ▲ 6.00 · ■ 12.00 · ● 78.54</text>
+  </g>
+</svg>
+
+<style>
+  .figuras { display: block; max-width: 780px; margin-inline: auto; font-family: var(--mono); }
+  text { text-anchor: middle; fill: var(--texto-3); font-size: 12px; }
+  .t-nombre { font: 700 17px var(--titulo); fill: var(--texto); }
+  .t-dato { font-size: 15px; font-weight: 600; }
+  .t-izq { text-anchor: start; font-size: 13px; }
+  .t-der { text-anchor: end; font-size: 13px; }
+  .t-num { font-weight: 700; }
+
+  .pieza { transition: opacity .4s ease; opacity: .35; }
+  .caja, .forma { fill: transparent; stroke: var(--texto-3); stroke-width: 2; stroke-dasharray: 6 5; transition: fill .5s ease, stroke .5s ease; }
+  .rama { fill: none; stroke: var(--texto-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+
+  /* El paso en el que estás: ámbar, con el trazo en movimiento. */
+  .pieza.actual { opacity: 1; }
+  .actual .caja, .actual .forma { stroke: var(--l2); animation: trazo 1.2s linear infinite; }
+  .actual .rama { stroke: var(--l2); }
+
+  /* Superado: relleno violeta y trazo firme. */
+  .pieza.hecho { opacity: 1; }
+  .hecho .caja, .hecho .forma { stroke: var(--acento); stroke-dasharray: none; fill: color-mix(in srgb, var(--acento) 22%, transparent); }
+  .hecho .rama { stroke: var(--acento); stroke-dasharray: none; }
+  .hecho text, .actual text { fill: var(--texto); }
+  .hecho .t-num { fill: var(--acento); }
+
+  /* Las pruebas del paso fallaron: la pieza se marca en rojo y tiembla una vez. */
+  .pieza.mal { animation: temblor .4s ease 1; }
+  .mal .caja, .mal .forma { stroke: var(--mal); fill: color-mix(in srgb, var(--mal) 14%, transparent); animation: none; }
+  .mal text { fill: var(--mal); }
+
+  @keyframes trazo { to { stroke-dashoffset: -22; } }
+  @keyframes temblor { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { .actual .caja, .actual .forma, .pieza.mal { animation: none; } }
+</style>

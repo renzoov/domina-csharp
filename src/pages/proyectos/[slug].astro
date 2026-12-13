@@ -7,6 +7,7 @@ import EspacioProyecto from '../../components/proyectos/EspacioProyecto.astro';
 import { lineaDe, ruta, SLUG_RETO } from '../../data/temario';
 import { NIVELES, PROYECTOS, TIPOS, type Proyecto } from '../../data/proyectos';
 import type { GuiaProyecto } from '../../proyectos/tipos';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
 export function getStaticPaths() {
   return PROYECTOS.filter((p) => p.publicado).map((p) => ({ params: { slug: p.slug }, props: { p } }));
@@ -20,13 +21,16 @@ const s = l.secciones.find((x) => x.slug === p.desde.seccion)!;
 // Guía, archivos de inicio y pruebas del proyecto (los .cs llegan como texto).
 const guias = import.meta.glob<GuiaProyecto>('/src/proyectos/*/guia.ts', { eager: true, import: 'default' });
 const fuentes = import.meta.glob<string>('/src/proyectos/*/{inicio,pruebas}/*.cs', { eager: true, query: '?raw', import: 'default' });
+// El dibujo del diseño «escena», si el proyecto lo tiene.
+const escenas = import.meta.glob<AstroComponentFactory>('/src/proyectos/*/Escena.astro', { eager: true, import: 'default' });
 const guia = guias[`/src/proyectos/${p.slug}/guia.ts`];
+const Escena = escenas[`/src/proyectos/${p.slug}/Escena.astro`] as AstroComponentFactory | undefined;
 const fuente = (ruta: string) => {
   const f = fuentes[`/src/proyectos/${p.slug}/${ruta}`];
   if (f === undefined) throw new Error(`Proyecto ${p.slug}: falta ${ruta}`);
   return f;
 };
-const diseno = p.diseno === 'banco' ? 'banco' : 'taller';
+const diseno = p.diseno === 'banco' || p.diseno === 'ficha' || p.diseno === 'mision' ? p.diseno : p.diseno === 'escena' && Escena ? 'escena' : 'taller';
 const espacio = guia && p.tipo === 'navegador'
   ? { inicio: guia.archivos.map((a) => fuente(`inicio/${a.nombre}`)), pruebas: guia.pasos.map((_, i) => fuente(`pruebas/Paso${i + 1}.cs`)) }
   : null;
@@ -44,7 +48,7 @@ const espacio = guia && p.tipo === 'navegador'
       <li>Practica: {p.temas.join(', ')}</li>
     </ul>
     {guia && espacio
-      ? <EspacioProyecto slug={p.slug} diseno={diseno} guia={guia} inicio={espacio.inicio} pruebas={espacio.pruebas} />
+      ? <EspacioProyecto slug={p.slug} diseno={diseno} guia={guia} inicio={espacio.inicio} pruebas={espacio.pruebas}>{Escena && <Escena slot="escena" />}</EspacioProyecto>
       : <p class="obras">La guía y el espacio de trabajo de este proyecto están en construcción.</p>}
   </main>
 </Base>

@@ -4,12 +4,18 @@
 //   taller  la guía a la izquierda; el editor, las pruebas y la consola a la derecha
 //   banco   los pasos como chips unidos por una pista; en el centro la consigna y el editor; a la
 //           derecha un «banco de pruebas» con un LED por prueba
-// El comportamiento es el mismo en los dos (src/scripts/proyecto.ts): se engancha a los data-*.
+//   escena  arriba un dibujo de lo que hace el programa (src/proyectos/<slug>/Escena.astro), que se va
+//           encendiendo con los pasos superados, junto a la guía; abajo el editor y las pruebas al lado
+//   ficha   la guía es una ficha técnica sobre papel cuadriculado, con las pruebas del paso como una
+//           tabla de casos («cumple» / «no cumple»); el editor y la consola a la derecha
+//   mision  como un juego: cada paso es una misión, las pruebas son sus objetivos (una lista para
+//           tachar), con una barra de experiencia del proyecto entero y una celebración al cumplirla
+// El comportamiento es el mismo en todos (src/scripts/proyecto.ts): se engancha a los data-*.
 import type { GuiaProyecto } from '../../proyectos/tipos';
 
 interface Props {
   slug: string;
-  diseno: 'taller' | 'banco';
+  diseno: 'taller' | 'banco' | 'escena' | 'ficha' | 'mision';
   guia: GuiaProyecto;
   /** Código de inicio de cada archivo, en el orden de guia.archivos */
   inicio: string[];
@@ -29,6 +35,10 @@ const n = guia.pasos.length;
 <div class:list={['espacio', diseno]} data-espacio>
   <script type="application/json" data-datos set:html={JSON.stringify(datos).replace(/</g, '\\u003c')} />
 
+  {diseno === 'escena' && (
+    <div class="dibujo" data-escena aria-hidden="true"><slot name="escena" /></div>
+  )}
+
   {diseno === 'banco' && (
     <ol class="chips" aria-label="Pasos">
       {guia.pasos.map((p, i) => (
@@ -38,7 +48,7 @@ const n = guia.pasos.length;
   )}
 
   <section class="guia" aria-label="Guía">
-    <p class="g-et">Paso <span data-num>1</span> de {n}</p>
+    <p class="g-et">{diseno === 'mision' ? 'Misión' : 'Paso'} <span data-num>1</span> de {n}</p>
     {guia.pasos.map((p, i) => (
       <div class="consigna" data-consigna={i} hidden={i > 0}>
         <h3>{p.titulo}</h3>
@@ -49,7 +59,21 @@ const n = guia.pasos.length;
         </div>
       </div>
     ))}
-    {diseno === 'taller' && (
+    {diseno === 'mision' && (
+      <div class="objetivos">
+        <p class="o-cab">Objetivos</p>
+        <ul class="pruebas tachar" data-pruebas aria-label="Objetivos de la misión"></ul>
+        <div class="xp" aria-hidden="true"><span data-xp></span></div>
+        <small class="xp-t" data-xp-texto></small>
+      </div>
+    )}
+    {diseno === 'ficha' && (
+      <div class="casos">
+        <p class="c-cab"><span>Caso</span><span>Estado</span></p>
+        <ul class="pruebas tabla" data-pruebas aria-label="Pruebas del paso"></ul>
+      </div>
+    )}
+    {diseno !== 'banco' && (
       <ol class="g-lista" aria-label="Pasos">
         {guia.pasos.map((p, i) => (
           <li><button type="button" data-ir={i} disabled={i > 0}><i>{i + 1}</i><span>{p.titulo}</span></button></li>
@@ -74,12 +98,22 @@ const n = guia.pasos.length;
     </div>
     <div class="editor" data-editor></div>
     <div class="barra">
-      {diseno === 'taller' && <button type="button" class="b1" data-comprobar>Comprobar paso 1</button>}
+      {diseno !== 'banco' && <button type="button" class="b1" data-comprobar>Comprobar paso 1</button>}
       <button type="button" class="b2" data-ejecutar title="Ctrl+Enter">Ejecutar ▶</button>
       <button type="button" class="enlace" data-reiniciar>Empezar de nuevo</button>
-      {diseno === 'taller' && <span class="resumen" data-resumen aria-live="polite"></span>}
+      {diseno !== 'banco' && <span class="resumen" data-resumen aria-live="polite"></span>}
     </div>
     {diseno === 'taller' && <ul class="pruebas lista" data-pruebas aria-label="Pruebas del paso"></ul>}
+  </div>
+
+  {diseno === 'escena' && (
+    <aside class="lado-pruebas" aria-label="Pruebas del paso">
+      <p class="g-et">Pruebas del paso</p>
+      <ul class="pruebas lista" data-pruebas></ul>
+    </aside>
+  )}
+
+  <div class="consola-caja">
     <div class="consola">
       <label>
         <span>Lo que escribes en la consola <small>(una línea por cada ReadLine)</small></span>
@@ -116,12 +150,33 @@ const n = guia.pasos.length;
 
 <style>
   .espacio { display: grid; gap: 18px; margin-top: 8px; }
-  .taller { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); align-items: start; }
+  .taller { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
   .banco { grid-template-columns: 150px minmax(0, 1fr) 270px; align-items: start; }
   .banco .guia { grid-column: 2; grid-row: 1; }
   .banco .trabajo { grid-column: 2; grid-row: 2; }
-  .banco .chips { grid-column: 1; grid-row: 1 / 3; }
-  .banco .banco-pruebas { grid-column: 3; grid-row: 1 / 3; position: sticky; top: 16px; }
+  .banco .chips { grid-column: 1; grid-row: 1 / 4; }
+  .banco .banco-pruebas { grid-column: 3; grid-row: 1 / 4; position: sticky; top: 16px; }
+  .taller .consola-caja { grid-column: 2; }
+  .banco .consola-caja { grid-column: 2; grid-row: 3; }
+  .escena { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); align-items: start; }
+  .escena .dibujo { grid-column: 1; grid-row: 1; align-self: stretch; }
+  .escena .guia { grid-column: 2; grid-row: 1; align-self: stretch; }
+  .escena .trabajo { grid-column: 1; grid-row: 2; }
+  .escena .lado-pruebas { grid-column: 2; grid-row: 2 / 4; position: sticky; top: 16px; }
+  .escena .consola-caja { grid-column: 1; grid-row: 3; }
+  .dibujo {
+    display: grid; place-items: center; min-height: 240px; padding: 18px; border-radius: var(--radio);
+    background: radial-gradient(ellipse at 35% 50%, color-mix(in srgb, var(--acento) 14%, transparent), transparent 70%), var(--superficie);
+    border: 1px solid color-mix(in srgb, var(--acento) 32%, transparent);
+  }
+  .dibujo > :global(*) { width: 100%; }
+  .lado-pruebas { display: grid; gap: 10px; }
+  .ficha { grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; align-items: start; }
+  .ficha .guia { grid-column: 1; grid-row: 1 / 3; position: sticky; top: 16px; }
+  .ficha .trabajo, .ficha .consola-caja { grid-column: 2; }
+  .mision { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  .mision .guia { grid-column: 1; grid-row: 1 / 3; position: sticky; top: 16px; }
+  .mision .trabajo, .mision .consola-caja { grid-column: 2; }
   .final { grid-column: 1 / -1; }
 
   .g-et { margin: 0 0 4px; font: 600 .7rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--l3); }
@@ -136,7 +191,49 @@ const n = guia.pasos.length;
 
   /* ---------- Guía ---------- */
   .guia { padding: 16px; border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde); }
-  .taller .guia { position: sticky; top: 16px; }
+  .taller .guia { position: sticky; top: 16px; grid-row: 1 / 3; }
+  /* Misión: una tarjeta de juego con objetivos y experiencia. */
+  .mision .guia {
+    border: 1px solid color-mix(in srgb, var(--acento) 50%, transparent);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--acento) 20%, var(--superficie)), var(--superficie) 62%);
+    box-shadow: 0 10px 30px -18px var(--acento);
+  }
+  .mision .g-et { color: var(--l2); }
+  .mision .g-et::before { content: '★ '; }
+  .mision .guia.festejo { animation: cumplida 1.1s ease; }
+  .objetivos { margin-top: 14px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--acento) 45%, transparent); }
+  .o-cab { margin: 0 0 8px; font: 600 .68rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--lila); }
+  .tachar :global(li) { padding: 6px 8px; border-radius: 6px; background: rgb(0 0 0 / .18); }
+  .tachar :global(li i) { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 4px; border: 1.5px solid var(--borde-fuerte); font-size: .7rem; }
+  .tachar :global(li.ok) { color: var(--texto-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ok) 60%, transparent); }
+  .tachar :global(li.ok i) { background: var(--ok); border-color: var(--ok); color: #06210f; }
+  .tachar :global(li.mal i) { border-color: var(--mal); color: var(--mal); }
+  .tachar :global(li.vacio) { background: none; padding-inline: 0; color: var(--texto-3); }
+  .tachar :global(li.vacio i) { display: none; }
+  .xp { height: 9px; margin-top: 12px; border-radius: 5px; background: var(--hundido); overflow: hidden; }
+  .xp span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--acento), var(--l2)); transition: width .6s ease; }
+  .xp-t { display: block; margin-top: 5px; color: var(--texto-3); font: 500 .72rem var(--mono); }
+  @keyframes cumplida { 30% { transform: scale(1.02); box-shadow: 0 0 40px -6px var(--l2); } }
+  /* Ficha técnica: un plano azul cuadriculado. */
+  .ficha .guia {
+    --linea: rgb(62 111 168 / .16); --plano: #3e6fa8; --tinta: #7fb0e8;
+    border: 1.5px solid var(--plano);
+    background: linear-gradient(var(--linea) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, var(--linea) 1px, transparent 1px) 0 0 / 16px 16px, #0c1420;
+  }
+  .ficha .g-et { color: var(--tinta); border-bottom: 1px solid var(--plano); padding-bottom: 6px; margin-bottom: 10px; }
+  .ficha .g-et::before { content: 'Espec. · '; }
+  .ficha .consigna h3 { color: #bfe0ff; }
+  .ficha .consigna > p { color: #c4d6ea; }
+  .casos { margin-top: 14px; }
+  .c-cab { display: flex; justify-content: space-between; margin: 0; padding: 4px 2px; font: 600 .66rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tinta); border-bottom: 1px solid var(--plano); }
+  .tabla { gap: 0; }
+  .tabla :global(li) { padding: 8px 2px; border-bottom: 1px dashed rgb(62 111 168 / .55); color: #d8e6f5; }
+  .tabla :global(li > span) { flex: 1; }
+  .tabla :global(li i) { order: 2; font: 600 .7rem var(--mono); letter-spacing: .04em; padding-top: 3px; }
+  .tabla :global(li.ok i)::after { content: ' cumple'; }
+  .tabla :global(li.mal i)::after { content: ' no cumple'; }
+  .tabla :global(li.vacio) { color: #9fb6cf; border-bottom: 0; }
+  .ficha .g-lista { border-top-color: var(--plano); }
   .banco .guia { border-left: 3px solid var(--acento); background: color-mix(in srgb, var(--acento) 8%, var(--superficie)); }
   .consigna h3 { margin: 2px 0 8px; font: 700 1.25rem var(--titulo); color: var(--l2); }
   .consigna > p { margin: 0 0 10px; color: var(--texto-2); line-height: 1.6; }
@@ -219,7 +316,7 @@ const n = guia.pasos.length;
   .medidor span { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--l2); box-shadow: 0 0 8px var(--l2); transition: width .4s ease-out; }
 
   /* ---------- Consola ---------- */
-  .consola { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 12px; margin-top: 14px; }
+  .consola { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 12px; }
   .consola label { display: grid; gap: 4px; align-content: start; }
   .consola label > span, .c-et { font: 600 .68rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
   .consola small { text-transform: none; letter-spacing: 0; }
@@ -243,12 +340,16 @@ const n = guia.pasos.length;
     .banco .chips::before { display: none; }
     .banco .chip { grid-template-columns: 40px auto; min-width: 140px; }
     .banco .guia, .banco .trabajo { grid-column: 1; grid-row: auto; }
-    .banco .banco-pruebas { grid-column: 2; grid-row: 2 / 4; }
+    .banco .banco-pruebas { grid-column: 2; grid-row: 2 / 5; }
+    .banco .consola-caja { grid-column: 1; grid-row: auto; }
   }
   @media (max-width: 860px) {
-    .taller, .banco { grid-template-columns: minmax(0, 1fr); }
-    .taller .guia { position: static; }
+    .dibujo { min-height: 0; padding: 10px; }
+    .taller, .banco, .escena, .ficha, .mision { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .taller .guia, .ficha .guia, .mision .guia { position: static; }
     .banco .banco-pruebas { grid-column: 1; grid-row: auto; position: static; }
+    .espacio > * { grid-column: 1 !important; grid-row: auto !important; }
+    .escena .lado-pruebas { position: static; }
     .consola { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { .pistas li, .espacio :global(.festejo) { animation: none; } }
