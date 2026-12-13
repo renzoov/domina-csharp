@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 15 · Imprenta · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Libre+Franklin:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Imprenta: tipos móviles, tinta roja y negra. El compilador "compone" tu código como un cajista. */
+  :root {
+    --fondo: #f3ecdc; --lateral-fondo: #ede4cf; --superficie: #faf5ea; --superficie-2: #e6dbc1; --hundido: rgba(60, 30, 10, .05);
+    --borde: rgba(40, 20, 10, .16); --borde-fuerte: rgba(40, 20, 10, .4);
+    --texto: #1b1512; --texto-2: #4a3f37; --texto-3: #7d6f62;
+    --l1: #d0261c; --l2: #1d4e89; --l3: #6b4c9a; --acento: #d0261c; --sobre-acento: #fff8ee;
+    --ok: #2e6b34; --mal: #d0261c; --c-analogia: #1d4e89; --c-capo: #6b4c9a; --c-nuevo: #d0261c;
+    --fuente-titulo: 'Abril Fatface', serif; --fuente-texto: 'Libre Franklin', sans-serif; --fuente-mono: 'Courier Prime', monospace;
+    --radio: 2px; --radio-chico: 1px; --titulo-espaciado: 0;
+    --mapa-fondo: #f8f1e1; --mapa-enlace: rgba(27, 21, 18, .7); --mapa-nodo: #1b1512; --mapa-nodo-borde: #1b1512;
+    --mapa-paquete: #d0261c; --sobre-paquete: #fff8ee;
+    --codigo-fondo: #fbf7ee; --k: #d0261c; --t: #1d4e89; --s: #2e6b34; --n: #a0520c; --c: #9a8c7c; --m: #6b4c9a;
+    --grano: .18;
+  }
+  [data-tema="oscuro"] {
+    --fondo: #16110f; --lateral-fondo: #1a1411; --superficie: #211a16; --superficie-2: #2c231d; --hundido: rgba(0, 0, 0, .3);
+    --borde: rgba(243, 236, 220, .12); --borde-fuerte: rgba(243, 236, 220, .3);
+    --texto: #f3ecdc; --texto-2: #c9bca7; --texto-3: #8c7f6d;
+    --l1: #ff5a4b; --l2: #7fb2ef; --l3: #b89cf0; --acento: #ff5a4b; --sobre-acento: #1b0503;
+    --ok: #8fd18f; --mal: #ff5a4b; --c-analogia: #7fb2ef; --c-capo: #b89cf0; --c-nuevo: #ff5a4b;
+    --mapa-fondo: #1b1512; --mapa-enlace: rgba(243, 236, 220, .55); --mapa-nodo: #f3ecdc; --mapa-nodo-borde: #f3ecdc;
+    --mapa-paquete: #ff5a4b; --sobre-paquete: #1b0503;
+    --codigo-fondo: #120e0c; --k: #ff5a4b; --t: #7fb2ef; --s: #a6d49a; --n: #f0a35e; --c: #7a6d5e; --m: #b89cf0;
+    --grano: .1;
+  }
+  body { background-image: radial-gradient(rgba(0, 0, 0, var(--grano)) .6px, transparent .7px); background-size: 4px 4px; }
+  .portada h1 { font-weight: 400; line-height: 1.05; }
+  .portada h1 em { color: var(--acento); }
+  h2, h3, .demo-titulo, .practica-titulo, .viaje-titulo { font-weight: 400; }
+  .linea-tarjeta, .tarjeta-extra, .ejercicio, .viaje { box-shadow: 4px 4px 0 var(--borde-fuerte); }
+  .nodo-icono { fill: var(--fondo); font-size: 15px; }
+  .nodo.activo .nodo-icono { fill: var(--fondo); }
+  .nodo.activo .nodo-forma { fill: var(--acento); stroke: var(--acento); }
+  .nodo-nombre { font-family: var(--fuente-titulo); font-weight: 400; font-size: 17px; }
+  .enlace { stroke-width: 1.5; stroke-dasharray: none; }
+  .ruta { stroke: var(--acento); stroke-width: 4; }
+  .filete { stroke: var(--texto); stroke-width: 1; }
+  .linea-tarjeta .num { border-radius: 2px; }
+  .marcador { border-radius: 0; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'recta', trazo: 'recta', nodo: 'caja', radioNodo: 1, paquete: 'cuadro', lema: 'C# compuesto a mano',
+    titular: 'C#, compuesto <em>letra por letra</em>',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="2" fill="var(--texto)"/>
+      <text x="20" y="28" text-anchor="middle" font-family="Abril Fatface, serif" font-size="24" fill="var(--fondo)">C</text><rect x="27" y="9" width="5" height="5" fill="var(--acento)"/></svg>`,
+    despues({ el, capaFondo }) {
+      el('line', { class: 'filete', x1: 20, x2: 780, y1: 30, y2: 30 }, capaFondo);
+      el('line', { class: 'filete', x1: 20, x2: 780, y1: 34, y2: 34 }, capaFondo);
+      el('line', { class: 'filete', x1: 20, x2: 780, y1: 330, y2: 330 }, capaFondo);
+      el('line', { class: 'filete', x1: 20, x2: 780, y1: 334, y2: 334 }, capaFondo);
+    },
+    portada({ capa, gsap, reducido }) {
+      const letras = 'C#.NETIL{};=>'.split('');
+      const tipos = Array.from({ length: 36 }, (_, i) => {
+        const x = 760 + (i % 6) * 72, y = 70 + Math.floor(i / 6) * 76;
+        return `<g class="tipo" transform="translate(${x},${y})"><rect width="62" height="66" rx="2" fill="none" stroke="var(--borde-fuerte)"/><text x="31" y="47" text-anchor="middle" font-family="Abril Fatface, serif" font-size="38" fill="var(--${i % 7 === 0 ? 'acento' : 'borde-fuerte'})" transform="scale(-1,1) translate(-62,0)">${letras[i % letras.length]}</text></g>`;
+      }).join('');
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice">${tipos}</svg>`;
+      if (!reducido) gsap.from(capa.querySelectorAll('.tipo'), { y: -30, opacity: 0, duration: .5, stagger: { each: .04, from: 'random' }, ease: 'back.out(2)' });
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

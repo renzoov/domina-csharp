@@ -1,0 +1,90 @@
+---
+titulo: 'Parámetros: por valor, `ref`, `out` e `in`'
+linea: lenguaje
+seccion: metodos
+tema: parametros
+minutos: 12
+resumen: 'Cómo llegan los datos a un método: copias por valor, ref para modificar la variable original, out para devolver varios resultados (el patrón TryParse) e in para pasar sin copiar y sin permitir cambios.'
+intro: 'Cuando llamas a <code>Duplicar(puntos)</code>, ¿el método recibe la variable <code>puntos</code> o una copia de su valor? En C#, por defecto, una copia. Pero a veces quieres que el método cambie la variable original, o que te devuelva más de un resultado: para eso están <code>ref</code>, <code>out</code> e <code>in</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Por valor: el método recibe una copia
+
+<Ejemplo id="3/por-valor" />
+
+El parámetro `n` es una variable **nueva**, que empieza con una copia del valor de `puntos`. Duplicar `n` no toca `puntos`. Es el comportamiento por defecto, y es bueno: llamar a un método no cambia tus variables por sorpresa.
+
+## `ref`: trabajar sobre la variable original
+
+<Ejemplo id="3/ref" />
+
+Con `ref` (en la declaración **y** en la llamada), el parámetro no es una copia sino otro nombre para la misma variable. Lo que hace el método se ve afuera. El ejemplo clásico es intercambiar dos variables. La variable que pasas con `ref` tiene que tener un valor antes de la llamada.
+
+<Analogia titulo="Una fotocopia o el original">
+  Por valor, le das al método una fotocopia: puede rayarla todo lo que quiera, tu hoja sigue igual. Con `ref` le das la hoja original.
+  <Fragment slot="rompe">
+    Con objetos (sección 8) la fotocopia es de una **dirección**, no del objeto: el método recibe una copia de la dirección, pero llega a la misma casa. Por eso un método sí puede cambiar el contenido de una lista que le pasas, aunque sea «por valor».
+  </Fragment>
+</Analogia>
+
+## `out`: devolver más de un resultado
+
+<Ejemplo id="3/out" />
+
+Un parámetro `out` es una salida: el método **está obligado** a asignarle un valor antes de terminar, y quien llama no necesita inicializarlo. Se puede declarar en la misma llamada (`out int cociente`) o descartar con `out _`.
+
+Es el patrón de `int.TryParse`: el `bool` de retorno dice si funcionó y el `out` trae el resultado. Si el método olvida asignar el `out` en algún camino, no compila:
+
+<Ejemplo id="3/out-sin-asignar" />
+
+## `in`: sin copiar y sin cambiar
+
+<Ejemplo id="3/in" />
+
+`in` pasa la variable sin copiarla, como `ref`, pero de **solo lectura**: el método no puede modificarla. Para un `decimal` no cambia nada, pero para estructuras grandes (sección 8) evita copiar muchos bytes en cada llamada.
+
+| Modificador | ¿Copia? | ¿El método puede cambiarla? | ¿Hay que inicializarla antes? |
+|---|---|---|---|
+| (ninguno) | Sí | Solo su copia | Sí |
+| `ref` | No | Sí, y se ve afuera | Sí |
+| `out` | No | Debe asignarla | No |
+| `in` | No | No | Sí |
+
+<Nota titulo="Úsalos poco">
+  `ref` y `out` hacen que un método tenga efectos difíciles de ver desde la llamada. Para devolver varios valores, hoy suele ser más claro devolver una **tupla**, como verás en la última lección de esta sección.
+</Nota>
+
+<BajoElCapo titulo="ref es una dirección">
+  Por dentro, un parámetro `ref`, `out` o `in` es un **puntero administrado**: la dirección de memoria de la variable original. En el IL se ve como `int32&`. La diferencia entre los tres solo existe para el compilador: `out` y `ref` generan el mismo IL, y `in` agrega un atributo que marca la lectura obligatoria. El recolector de basura conoce estos punteros y los actualiza si mueve los objetos.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="par-predice"
+    ejemplo="3/por-valor"
+    explicacion="El método duplica su copia (20) y la escribe, pero <code>puntos</code> sigue valiendo 10."
+  />
+  <Opciones
+    id="par-ref"
+    pregunta="<code>int x = 5; Cambiar(ref x);</code> con <code>void Cambiar(ref int n) =&gt; n = 99;</code>. ¿Cuánto vale <code>x</code> después?"
+    opciones={['5', '99', '0', 'No compila']}
+    correcta={1}
+    explicacion="Con <code>ref</code>, <code>n</code> es otro nombre para <code>x</code>: asignar a <code>n</code> cambia <code>x</code>."
+  />
+  <Detective
+    id="par-detective"
+    ejemplo="3/out-sin-asignar"
+    pregunta="¿Por qué no compila?"
+    opciones={['Porque <code>out</code> no se puede usar con <code>int</code>', 'Porque en el camino del <code>return false</code> no se asigna <code>posicion</code>', 'Porque falta <code>ref</code>', 'Porque <code>Length</code> no existe']}
+    correcta={1}
+    explicacion="Un parámetro <code>out</code> tiene que recibir un valor en <b>todos</b> los caminos. Agrega <code>posicion = -1;</code> antes de <code>return false;</code>."
+  />
+</Ejercicios>

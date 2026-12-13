@@ -1,0 +1,35 @@
+---
+titulo: 'Reto de la sección: Metaprogramación'
+linea: lenguaje
+seccion: metaprogramacion
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 21: reflexión, atributos, dynamic, generadores de código y analizadores.'
+intro: 'Metaprogramar es escribir código que trabaja sobre código. Estos casos piden distinguir lo que pasa al compilar de lo que pasa al ejecutar.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto21-predice"
+    ejemplo="retos/r21-predice"
+    explicacion="Solo dos propiedades tienen el atributo <code>[Visible]</code>: la reflexión las encuentra y lee sus valores. <code>Clave</code> se omite."
+  />
+  <Opciones
+    id="reto21-cuando"
+    pregunta="¿Cuál de estas herramientas trabaja al COMPILAR?"
+    opciones={['Reflexión', '<code>dynamic</code>', 'Un generador de código', '<code>Activator.CreateInstance</code>']}
+    correcta={2}
+    explicacion="Los generadores y los analizadores corren dentro del compilador. La reflexión y <code>dynamic</code> trabajan al ejecutar."
+  />
+  <Opciones
+    id="reto21-aot"
+    pregunta="Publicas con Native AOT y tu serializador basado en reflexión deja de encontrar propiedades. ¿Por qué?"
+    opciones={['Un error de .NET', 'El trimming quitó miembros que nadie usaba directamente; la reflexión no los encuentra', 'AOT no admite propiedades', 'Falta un <code>using</code>']}
+    correcta={1}
+    explicacion="Por eso existen los generadores: el código que usa las propiedades queda escrito y el trimming lo conserva."
+  />
+</Ejercicios>

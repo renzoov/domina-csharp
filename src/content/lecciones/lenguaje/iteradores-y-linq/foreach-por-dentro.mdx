@@ -1,0 +1,64 @@
+---
+titulo: '`foreach` por dentro'
+linea: lenguaje
+seccion: iteradores-y-linq
+tema: foreach-por-dentro
+minutos: 8
+resumen: 'Qué hace realmente un foreach: GetEnumerator, MoveNext y Current, IEnumerable<T> e IEnumerator<T>, el patrón que el compilador busca sin interfaces, y por qué no se puede modificar una lista mientras se recorre.'
+intro: 'Usas <code>foreach</code> desde la sección 2 con arreglos, listas y diccionarios. No es magia: el compilador lo traduce a un bucle <code>while</code> con tres miembros. Entenderlos es la base de todo LINQ.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejemplo id="14/foreach-manual" />
+
+Un `foreach` pide a la colección un **enumerador** con `GetEnumerator()`, y después repite:
+
+1. `MoveNext()`: avanza al siguiente elemento. Devuelve `false` cuando no quedan.
+2. `Current`: el elemento actual.
+
+Al terminar, el `using` llama a `Dispose()` del enumerador.
+
+Dos interfaces formalizan esto:
+
+- **`IEnumerable<T>`**: «se puede recorrer». Tiene un solo método, `GetEnumerator()`.
+- **`IEnumerator<T>`**: «el cursor del recorrido», con `MoveNext()`, `Current` y `Dispose()`.
+
+Todas las colecciones de .NET implementan `IEnumerable<T>`. Y LINQ entero son métodos de extensión sobre `IEnumerable<T>`.
+
+## No hace falta la interfaz
+
+<Ejemplo id="14/foreach-propio" />
+
+`foreach` funciona con cualquier tipo que tenga un `GetEnumerator()` con `MoveNext()` y `Current`, aunque no implemente ninguna interfaz. `List<T>` lo aprovecha: su enumerador es un `struct`, así que recorrerla con `foreach` no asigna memoria.
+
+## No modifiques lo que recorres
+
+<Ejemplo id="14/foreach-modificar" />
+
+El enumerador de `List<T>` detecta que la lista cambió mientras la recorría y lanza `InvalidOperationException`. Para quitar elementos, usa `RemoveAll(n => n % 2 == 0)`, recorre una copia, o un `for` hacia atrás.
+
+<Nota titulo="Un arreglo es un caso especial">
+  Con un arreglo, el compilador no usa `GetEnumerator`: traduce el `foreach` a un `for` con índice, que es lo más rápido posible.
+</Nota>
+
+<Ejercicios>
+  <Detective
+    id="fe-detective"
+    ejemplo="14/foreach-modificar"
+    pregunta="¿Qué cambio arregla el programa?"
+    opciones={['Cambiar <code>foreach</code> por <code>foreach var</code>', 'Reemplazar el bucle por <code>numeros.RemoveAll(n =&gt; n % 2 == 0);</code>', 'Agregar un <code>try</code>', 'Usar <code>int?</code>']}
+    correcta={1}
+    explicacion="<code>RemoveAll</code> quita los elementos sin un enumerador de por medio. Modificar la lista dentro de un <code>foreach</code> invalida el enumerador."
+  />
+  <Opciones
+    id="fe-orden"
+    pregunta="¿En qué orden se usan los miembros de un enumerador en un <code>foreach</code>?"
+    opciones={['<code>Current</code> y después <code>MoveNext</code>', '<code>MoveNext</code> y, si devolvió <code>true</code>, <code>Current</code>', 'Solo <code>Current</code>', '<code>Reset</code>, <code>Current</code>, <code>MoveNext</code>']}
+    correcta={1}
+    explicacion="El enumerador empieza antes del primer elemento: hay que avanzar primero. <code>MoveNext</code> devuelve <code>false</code> cuando ya no hay más."
+  />
+</Ejercicios>

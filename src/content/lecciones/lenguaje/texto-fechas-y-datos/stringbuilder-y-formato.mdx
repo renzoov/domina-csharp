@@ -1,0 +1,60 @@
+---
+titulo: '`StringBuilder` y formato'
+linea: lenguaje
+seccion: texto-fechas-y-datos
+tema: stringbuilder-y-formato
+minutos: 9
+resumen: 'Construir texto largo con StringBuilder, y dar formato a números y fechas: F2, N2, P, E, D, X, B, alineación con {x,8}, formatos personalizados y el formato ISO de fechas.'
+intro: 'Dos herramientas para producir texto: <code>StringBuilder</code>, para armarlo pieza por pieza sin copias, y los <b>especificadores de formato</b>, para que un número o una fecha se vea exactamente como quieres.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## StringBuilder
+
+<Ejemplo id="15/stringbuilder" />
+
+`StringBuilder` guarda el texto en un búfer que crece cuando hace falta. `Append`, `AppendLine`, `Insert` y `Replace` lo modifican **en el lugar**, sin crear strings nuevos. Al final, `ToString()` crea un solo string con el resultado. Los métodos devuelven el mismo `StringBuilder`, así que se pueden encadenar.
+
+## Formato
+
+<Ejemplo id="15/formato" />
+
+Después de los dos puntos, en `{valor:formato}` (o en `ToString("formato")`), va el especificador:
+
+| Formato | Significa | 42 o 3.14159 |
+|---|---|---|
+| `F2` | Decimales fijos | `3.14` |
+| `N2` | Separador de miles y decimales | `1,234,567.89` |
+| `P1` | Porcentaje (multiplica por 100) | `31.4 %` |
+| `E3` | Notación científica | `3.142E-001` |
+| `D5` | Entero con ceros a la izquierda | `00042` |
+| `X` / `B8` | Hexadecimal / binario | `2A` / `00101010` |
+| `C` | Moneda de la cultura | `S/ 42.00` |
+| `0,0.0` | Formato personalizado | `1,234,567.9` |
+
+La **alineación** va antes de los dos puntos: `{n,8}` ocupa 8 caracteres alineado a la derecha, y `{n,-8}` a la izquierda. Sirve para armar tablas, como la boleta de arriba.
+
+Para fechas, `yyyy-MM-dd HH:mm` arma el formato a mano, y `"o"` da el formato ISO 8601, el que conviene para guardar o enviar fechas.
+
+<Nota titulo="El formato depende de la cultura">
+  El ejemplo usa `CultureInfo.InvariantCulture`. Sin ella, `N2` usa la cultura del equipo: en España, `1.234.567,89`. Es el tema de la próxima lección.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="fmt-predice"
+    ejemplo="15/formato"
+    explicacion="π/10 es 0.314…: con F2 da 0.31, en científica 3.142E-001 y como porcentaje 31.4 %. 42 es 2A en hexadecimal y 101010 en binario."
+  />
+  <Opciones
+    id="fmt-cual"
+    pregunta="¿Qué formato escribe el número 7 como «007»?"
+    opciones={['<code>F3</code>', '<code>D3</code>', '<code>N3</code>', '<code>X3</code>']}
+    correcta={1}
+    explicacion="<code>D3</code> rellena un entero con ceros hasta 3 dígitos. <code>F3</code> daría 7.000."
+  />
+</Ejercicios>

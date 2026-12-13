@@ -1,0 +1,60 @@
+---
+titulo: Lowering
+linea: por-dentro
+seccion: roslyn
+tema: lowering
+minutos: 9
+resumen: 'Cómo el compilador reescribe las construcciones de alto nivel (foreach, using, lambdas, iteradores, async, interpolación, records, pattern matching) en otras más simples antes de emitir IL, y las clases ocultas que genera.'
+intro: 'El IL no sabe qué es un <code>foreach</code>, una lambda o un <code>await</code>. Antes de emitir, el compilador <b>reescribe</b> tu código usando solo construcciones simples. A esa fase se la llama <i>lowering</i> («bajar» de nivel).'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Las clases que no escribiste
+
+<Ejemplo id="24/lowering" />
+
+El programa tiene una lambda que captura, un iterador y un método `async`. Con reflexión aparecen los tipos que el compilador agregó:
+
+- **`<>c__DisplayClass0_0`** con el campo `factor`: la closure. La variable capturada pasó a ser un campo (sección 12 del lenguaje).
+- **`<>c`**: guarda en caché las lambdas que **no** capturan nada (las de los `Select` y `Where` de este mismo programa).
+- **`…Pares…d`**: el iterador, con `<>1__state`, `<>2__current` y la variable del bucle `<i>5__1` convertida en campo. Implementa `IEnumerable<int>` e `IEnumerator<int>`.
+- **`…EsperarAsync…d`** y **`<<Main>$>d__0`**: las máquinas de estados de los métodos async (el programa principal también lo es, porque usa `await`). Fíjate en `<>t__builder` y `<>u__1` (el *awaiter* guardado).
+
+Los nombres con `<` y `>` son inválidos en C#: así el compilador se asegura de que nunca choquen con los tuyos.
+
+## Otras reescrituras
+
+| Escribes | Se convierte en |
+|---|---|
+| `foreach` sobre una lista | `GetEnumerator()` + `while (MoveNext())` + `try`/`finally` con `Dispose` |
+| `foreach` sobre un arreglo | Un `for` con índice |
+| `using` | `try`/`finally` con `Dispose()` |
+| `lock (x)` | `Monitor.Enter`/`Exit` en `try`/`finally` (o `Lock.EnterScope()` con el tipo `Lock`) |
+| `$"Hola {nombre}"` | `DefaultInterpolatedStringHandler` con `AppendLiteral` y `AppendFormatted` |
+| `a?.B` | `a != null ? a.B : null`, con una variable temporal |
+| `record` | Una clase con `Equals`, `GetHashCode`, `ToString`, `<Clone>$` y `Deconstruct` generados |
+| `switch` con patrones | Un árbol de decisiones con comparaciones y saltos |
+| Programa de nivel superior | Una clase `Program` con un método `<Main>$` |
+
+<Nota titulo="Debug y Release">
+  El verificador de este sitio compila en modo Debug, donde la máquina de estados de `async` es una **clase** (más fácil de depurar). En Release es un **struct**, que solo se copia al heap si el método realmente se suspende. Con Runtime Async (.NET 11), ni siquiera existe.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="low-predice"
+    ejemplo="24/lowering"
+    explicacion="Primero las salidas normales: 5 × 3, los pares hasta 6 y «listo». Después la lista de tipos generados, ordenados por nombre."
+  />
+  <Opciones
+    id="low-using"
+    pregunta="¿A qué se reduce un bloque <code>using (var r = …) { … }</code>?"
+    opciones={['A un <code>if</code>', 'A un <code>try</code>/<code>finally</code> que llama a <code>Dispose()</code>', 'A un <code>catch</code>', 'A nada: el IL tiene una instrucción using']}
+    correcta={1}
+    explicacion="El IL no tiene <code>using</code>; lo que garantiza la liberación es el <code>finally</code>."
+  />
+</Ejercicios>

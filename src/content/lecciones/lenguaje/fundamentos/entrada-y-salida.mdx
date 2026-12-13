@@ -1,0 +1,75 @@
+---
+titulo: Entrada y salida por consola
+linea: lenguaje
+seccion: fundamentos
+tema: entrada-y-salida
+minutos: 10
+resumen: 'Leer lo que escribe el usuario con Console.ReadLine, convertirlo con seguridad, y mostrar resultados ordenados en columnas con formato y alineación.'
+intro: 'Hasta ahora los programas solo escribían. Ahora vas a hacer que pregunten: que pidan un nombre, unos números, una opción, y respondan con eso. En el editor de este sitio, lo que «escribe» la persona va en un cuadro aparte, debajo del código.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Leer una línea
+
+<Ejemplo id="1/leer-nombre" />
+
+`Console.ReadLine()` detiene el programa hasta que la persona escribe algo y pulsa <kbd>Enter</kbd>, y devuelve ese texto. En la salida de arriba, «Ada» es lo que se escribió: en una terminal real aparece así, en la misma línea que la pregunta, porque la pregunta se escribió con `Write` (sin salto de línea).
+
+Pulsa **Editar y ejecutar**: debajo del código aparece un cuadro con lo que se va a «escribir» en la consola, una línea por cada `ReadLine`. Cámbialo y vuelve a ejecutar.
+
+¿Por qué `string?` con signo de pregunta? Porque `ReadLine` devuelve `null` si ya no hay nada más que leer (por ejemplo, si la entrada viene de un archivo que se terminó). El `?` avisa que la variable puede quedar en `null`. Lo verás a fondo en la sección 8.
+
+## Leer números
+
+`ReadLine` siempre devuelve texto. Para usarlo como número hay que convertirlo:
+
+<Ejemplo id="1/leer-numeros" />
+
+El `!` después de `ReadLine()` le dice al compilador «confía en mí, aquí no va a llegar `null`». Funciona, pero si la persona escribe «doce», `int.Parse` lanza una excepción. Con personas reales, es mejor `TryParse`:
+
+<Ejemplo id="1/leer-seguro" />
+
+## Mostrar resultados ordenados
+
+Con la alineación de la interpolación (`{valor,ancho}`) puedes armar tablas en la consola:
+
+<Ejemplo id="1/formato-salida" />
+
+`new string('-', 22)` crea un texto con 22 guiones; `precios.Sum()` suma todos los precios del arreglo (es LINQ, sección 14). El `for` recorre las filas: lo verás en la próxima sección.
+
+<Nota titulo="Más que ReadLine">
+  `Console.ReadKey()` lee una sola tecla sin esperar <kbd>Enter</kbd> (útil para menús), `Console.Clear()` limpia la pantalla y `Console.ForegroundColor` cambia el color del texto. En el navegador no hay una terminal real, así que esas funciones solo se pueden probar en tu computadora.
+</Nota>
+
+<BajoElCapo titulo="La entrada y la salida son flujos">
+  `Console.Out` y `Console.In` son **flujos de texto**: un `TextWriter` y un `TextReader`. Normalmente están conectados a la terminal, pero se pueden redirigir: `dotnet run < datos.txt` hace que `ReadLine` lea de un archivo, y `dotnet run > salida.txt` guarda todo lo que escribe el programa. El editor de este sitio hace lo mismo: conecta `Console.In` al cuadro de entrada y `Console.Out` al cuadro de salida.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="es-predice"
+    ejemplo="1/leer-numeros"
+    pregunta="Si la persona escribe <code>12</code> y después <code>30</code>, ¿qué queda en la consola? (Lo que escribe aparece en la misma línea que la pregunta.)"
+    explicacion="Cada pregunta se escribe con <code>Write</code>, así que la respuesta aparece a su lado; el <kbd>Enter</kbd> de la persona pasa a la línea siguiente. Al final, la suma: 42."
+  />
+  <Opciones
+    id="es-tipo"
+    pregunta="¿Qué tipo devuelve <code>Console.ReadLine()</code>?"
+    opciones={['<code>int</code>', '<code>string?</code> (un texto, o <code>null</code> si no hay más entrada)', '<code>char</code>', 'Depende de lo que escriba la persona']}
+    correcta={1}
+    explicacion="Siempre devuelve texto, aunque la persona escriba un número. Para usarlo como número hay que convertirlo con <code>Parse</code> o <code>TryParse</code>."
+  />
+  <Laboratorio
+    id="es-lab"
+    ejemplo="1/lab-rectangulo"
+    enunciado="Haz un programa que pida el ancho y el alto de un rectángulo (números enteros) y escriba su área, con el mismo formato que la salida pedida."
+    explicacion="Dos <code>Write</code> para preguntar, dos <code>int.Parse(Console.ReadLine()!)</code> para leer y un <code>WriteLine</code> con interpolación para el resultado."
+    pistas={['La entrada ya está cargada: primero 8 y después 5.', 'Usa <code>Console.Write(&quot;Ancho: &quot;)</code> para que la respuesta quede en la misma línea.', 'El área es <code>ancho * alto</code>.']}
+  />
+</Ejercicios>

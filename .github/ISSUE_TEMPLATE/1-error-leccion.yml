@@ -1,0 +1,51 @@
+name: Error en una lección o ejercicio
+description: Algo está mal explicado, un dato no es correcto, un ejemplo no hace lo que dice, una animación muestra algo raro o un ejercicio no se puede resolver.
+title: "[Lección] "
+labels: ["contenido"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por avisar! Cada reporte ayuda a que el curso sea mejor para todos.
+        Si llegaste desde el enlace al final de una lección, la página ya viene completada.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: La dirección de la lección donde viste el problema.
+      placeholder: https://domina-csharp.pages.dev/lenguaje/fundamentos/variables-y-tipos
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: ¿Dónde está el problema?
+      options:
+        - En el texto de la lección
+        - En un ejemplo de código o en su salida
+        - En el editor («Editar y ejecutar») o en el motor de C# del navegador
+        - En una animación (el viaje del código, el recolector de basura, la línea de tiempo)
+        - En un recuadro (Analogía, Bajo el capó, Nuevo en C#, Consejo)
+        - En un ejercicio o en el laboratorio
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué está mal?
+      description: Si es un ejemplo, di cuál y qué esperabas que imprimiera. Si es un ejercicio, di cuál (su enunciado) y qué respondiste o qué código escribiste.
+      placeholder: En el laboratorio «Preséntate», mi programa escribe las tres líneas iguales y aun así no me lo da por resuelto.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: ¿Qué esperabas?
+      description: Opcional. Si sabes cuál sería lo correcto (por ejemplo, lo que imprime el mismo código con `dotnet run` o lo que dice la documentación de Microsoft), cuéntalo, y si puedes, con la fuente.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de .NET
+      description: Opcional. Si probaste el código en tu computadora, la salida de `dotnet --version`.
+      placeholder: 11.0.100

@@ -1,0 +1,15 @@
+---
+// La analogía y dónde se rompe: la imagen que ayuda a entender y el punto donde deja de ser cierta.
+interface Props { titulo: string }
+const { titulo } = Astro.props;
+---
+<aside class="recuadro analogia">
+  <p class="r-titulo"><span class="r-tipo">Analogía</span> {titulo}</p>
+  <div class="r-cuerpo"><slot /></div>
+  {Astro.slots.has('rompe') && (
+    <div class="rompe">
+      <p class="r-sub">Dónde se rompe</p>
+      <div class="r-cuerpo"><slot name="rompe" /></div>
+    </div>
+  )}
+</aside>

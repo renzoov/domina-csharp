@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Herencia, interfaces y polimorfismo'
+linea: lenguaje
+seccion: herencia-e-interfaces
+tema: reto
+minutos: 12
+reto: true
+resumen: 'Reto de la sección 7: herencia, virtual y override, clases abstractas, object, interfaces y jerarquías cerradas.'
+intro: 'El polimorfismo es una de las ideas más poderosas de la programación orientada a objetos, y una de las más fáciles de usar mal. Estos casos piden seguir exactamente qué método se ejecuta.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto7-predice"
+    ejemplo="retos/r7-predice"
+    explicacion="El constructor de la base corre primero. <code>Hablar</code> es virtual, así que se ejecuta la versión de <code>B</code> aunque la variable sea <code>A</code>; esa versión llama a <code>base.Hablar()</code> y después agrega lo suyo. <code>Nombre</code> está oculto con <code>new</code>: por la variable <code>A</code> se ve el de <code>A</code>."
+    pistas={['Los constructores van de la base a la derivada.', '<code>override</code> sigue al objeto; <code>new</code> sigue a la variable.']}
+  />
+  <Opciones
+    id="reto7-diseno"
+    pregunta="Tu programa guarda datos en archivos, en una base de datos o en la nube, según la configuración. ¿Cómo lo diseñas?"
+    opciones={['Un <code>if</code> en cada lugar donde se guarda algo', 'Una interfaz <code>IAlmacen</code> con <code>Guardar</code>, tres clases que la implementan, y el resto del código usando solo <code>IAlmacen</code>', 'Una sola clase con tres métodos', 'Una clase <code>static</code>']}
+    correcta={1}
+    explicacion="El resto del programa depende del contrato, no de cada implementación. Agregar un cuarto almacén no cambia nada más."
+  />
+  <Laboratorio
+    id="reto7-lab"
+    ejemplo="retos/r7-nomina"
+    enunciado="Completa la jerarquía para calcular la nómina: un empleado por horas cobra horas × tarifa, y uno fijo, su sueldo mensual. Implementa también <code>ToString()</code> en la base."
+    explicacion="<code>Pago()</code> es abstracto en la base y cada derivada lo implementa. <code>ToString()</code> en la base usa <code>Pago()</code>, que se resuelve según el objeto real."
+    pistas={['<code>public abstract decimal Pago();</code> en la base.', '<code>public override string ToString() =&gt; $&quot;{Nombre}: {Pago():F2}&quot;;</code>']}
+  />
+</Ejercicios>

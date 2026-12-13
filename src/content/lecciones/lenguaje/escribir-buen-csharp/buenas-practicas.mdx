@@ -1,0 +1,66 @@
+---
+titulo: Buenas prácticas
+linea: lenguaje
+seccion: escribir-buen-csharp
+tema: buenas-practicas
+minutos: 9
+resumen: 'Un resumen práctico de todo el recorrido: diseño (métodos cortos, inmutabilidad, composición), errores, async, nulos, rendimiento con medida, y los antipatrones más comunes en C#.'
+intro: 'Llegaste al final de la línea «El lenguaje». Esta lección junta, en forma de lista, las prácticas que fueron apareciendo a lo largo del camino. No son leyes: son lo que la experiencia de muchos equipos encontró que funciona.'
+---
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Diseño
+
+- **Métodos cortos, con un solo propósito** y un nombre que lo diga. Si cuesta nombrarlo, hace demasiado.
+- **Inmutable por defecto**: records, `init`, colecciones inmutables o de solo lectura hacia afuera (sección 17).
+- **Composición antes que herencia**: herencia solo para relaciones «es un» reales; para reutilizar, objetos que colaboran (sección 7).
+- **Modela los casos con el sistema de tipos**: una unión o una jerarquía `closed` en lugar de un `string` de estado; `DateOnly` en lugar de `DateTime` para fechas (secciones 9, 10 y 15).
+- **Expón lo mínimo**: `private` por defecto, `internal` antes que `public`, `sealed` si no está pensada para heredarse.
+
+## Errores y nulos
+
+- `<Nullable>enable</Nullable>` siempre, y trata las advertencias de nulos como errores (sección 8).
+- Valida los argumentos en la frontera: `ArgumentNullException.ThrowIfNull`, `ArgumentOutOfRangeException.ThrowIfNegative`.
+- Excepciones para lo excepcional; `Resultado` o `TryX` para fallos esperados (secciones 5 y 17).
+- Nunca `catch (Exception) { }` vacío: si capturas, haz algo o vuelve a lanzar con `throw;`.
+
+## Async y recursos
+
+- **Async de punta a punta**: nada de `.Result` ni `.Wait()`; nunca `async void` salvo eventos (sección 18).
+- Pasa `CancellationToken` a todo lo que pueda tardar.
+- `using` para todo lo que sea `IDisposable` (sección 16).
+- Nada de estado mutable compartido entre hilos sin sincronizar; mejor, sin compartir (sección 19).
+
+## Rendimiento
+
+- **Primero claro, después rápido**, y solo donde un perfilador lo indique (sección 20).
+- Las ganancias grandes suelen venir del algoritmo y de la estructura de datos (un `HashSet` en lugar de buscar en una lista), no de micro-optimizaciones.
+- Cuidado con LINQ dentro de bucles calientes, con materializar de más y con recorrer dos veces una consulta diferida (sección 14).
+
+## Antipatrones frecuentes
+
+| Antipatrón | Mejor |
+|---|---|
+| `string` concatenado en un bucle | `StringBuilder` o `string.Join` |
+| `if (dict.ContainsKey(k)) x = dict[k];` | `dict.TryGetValue(k, out var x)` |
+| `lista.Count() > 0` | `lista.Count > 0` o `lista.Any()` |
+| `catch (Exception e) { throw e; }` | `throw;` (conserva la traza) |
+| `DateTime.Now` para registrar | `DateTimeOffset.UtcNow` o `TimeProvider` |
+| `public List<T> Items { get; set; }` | `IReadOnlyList<T>` hacia afuera |
+| Números mágicos | Constantes con nombre |
+
+<Nota titulo="¿Y ahora?">
+  Con el lenguaje dominado, la línea **Por dentro** explica qué pasa con tu código después de escribirlo: Roslyn, el IL, el CLR, el JIT y el recolector de basura. Y para construir aplicaciones web, APIs y bases de datos con ASP.NET y Entity Framework, viene **domina-net**.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="bp-throw"
+    pregunta="¿Por qué <code>throw;</code> es mejor que <code>throw e;</code> dentro de un <code>catch</code>?"
+    opciones={['Es más corto', '<code>throw;</code> conserva la traza original de la excepción; <code>throw e;</code> la reinicia en esa línea', 'Son iguales', '<code>throw e;</code> no compila']}
+    correcta={1}
+    explicacion="Con <code>throw e;</code> se pierde dónde ocurrió el error de verdad, que es lo que más necesitas para depurarlo."
+  />
+</Ejercicios>

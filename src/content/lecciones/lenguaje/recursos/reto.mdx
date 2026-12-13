@@ -1,0 +1,29 @@
+---
+titulo: 'Reto de la sección: Recursos'
+linea: lenguaje
+seccion: recursos
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 16: IDisposable, using, el patrón Dispose, SafeHandle e IAsyncDisposable.'
+intro: 'Liberar recursos a tiempo es lo que separa un programa que funciona en pruebas de uno que aguanta semanas en producción. Estos casos piden seguir cuándo se libera cada cosa.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto16-predice"
+    ejemplo="retos/r16-predice"
+    explicacion="Los <code>using</code> se liberan en orden inverso al que se crearon, como una pila. El <code>return</code> sale del método, pero los <code>finally</code> generados por <code>using</code> se ejecutan antes de que el resultado llegue a quien llamó."
+    pistas={['El último en abrirse es el primero en cerrarse.', '<code>return</code> no evita el <code>finally</code>.']}
+  />
+  <Opciones
+    id="reto16-campo"
+    pregunta="Tu clase <code>Exportador</code> guarda un <code>StreamWriter</code> en un campo durante toda su vida. ¿Qué deberías hacer?"
+    opciones={['Nada: el GC lo cierra', 'Implementar <code>IDisposable</code> en <code>Exportador</code> y liberar el <code>StreamWriter</code> en su <code>Dispose</code>', 'Escribir un finalizador', 'Llamar a <code>GC.Collect()</code>']}
+    correcta={1}
+    explicacion="Quien es dueño de un recurso desechable también debe ser desechable, para que su propio <code>using</code> lo libere."
+  />
+</Ejercicios>

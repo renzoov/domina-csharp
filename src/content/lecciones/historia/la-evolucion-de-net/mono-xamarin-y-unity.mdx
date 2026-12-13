@@ -1,0 +1,64 @@
+---
+titulo: Mono, Xamarin y Unity
+linea: historia
+seccion: la-evolucion-de-net
+tema: mono-xamarin-y-unity
+minutos: 9
+resumen: 'La rama de .NET que nació fuera de Microsoft: Miguel de Icaza y Mono en Linux, Xamarin y C# en iPhone y Android, Unity y los videojuegos, y cómo todo terminó dentro de .NET.'
+intro: 'Mientras Microsoft hacía .NET solo para Windows, un programador mexicano leyó los estándares de ECMA y se propuso implementarlos en Linux. Gracias a eso, C# llegó a los teléfonos y a miles de videojuegos años antes de que .NET fuera oficialmente multiplataforma.'
+---
+import Cronologia from '../../../../components/Cronologia.astro';
+import MapaEras from '../../../../components/MapaEras.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<MapaEras actual="mono" />
+
+## Un .NET libre
+
+Como C# y la CLI eran estándares públicos de ECMA, cualquiera podía implementarlos. **Miguel de Icaza**, cofundador del escritorio GNOME y de la empresa Ximian, vio en .NET una forma mejor de escribir aplicaciones para Linux y empezó **Mono** en 2001: un compilador de C#, un runtime y una reimplementación libre de las librerías.
+
+<Cronologia hitos={[
+  { anio: '2001', tipo: 'gente', titulo: 'Empieza Mono', texto: 'Miguel de Icaza anuncia en Ximian una implementación libre de .NET para Linux.' },
+  { anio: '2003', tipo: 'mundo', titulo: 'Novell compra Ximian', texto: 'Mono pasa a ser un proyecto de Novell, que lo usa en sus productos de Linux.' },
+  { anio: '2004', tipo: 'net', titulo: 'Mono 1.0', texto: 'La primera versión estable: C# y buena parte de .NET Framework 1.1 en Linux, macOS y otros sistemas.' },
+  { anio: '2005', tipo: 'mundo', titulo: 'Nace Unity', texto: 'Un motor de videojuegos que usa Mono para que los juegos se programen en C#. Con los años, C# se vuelve el lenguaje de millones de desarrolladores de juegos.' },
+  { anio: '2009', tipo: 'net', titulo: 'MonoTouch', texto: 'Mono compila C# por adelantado (AOT) para correr en el iPhone, donde Apple no permite un JIT. Al año siguiente llega Mono for Android.' },
+  { anio: '2011', tipo: 'gente', titulo: 'Nace Xamarin', texto: 'Tras la compra de Novell por Attachmate, el equipo de Mono es despedido. De Icaza y Nat Friedman fundan Xamarin para seguir el proyecto: C# para iOS y Android.' },
+  { anio: '2016', tipo: 'net', titulo: 'Microsoft compra Xamarin', texto: 'Y lo hace gratuito y de código abierto. Mono y Xamarin pasan a ser parte de la familia oficial de .NET.' },
+  { anio: '2022', tipo: 'net', titulo: '.NET MAUI', texto: 'El sucesor de Xamarin.Forms, ya dentro de .NET 6: una sola base de código para Android, iOS, macOS y Windows. El soporte de Xamarin termina en mayo de 2024.' },
+]} />
+
+## Lo que dejó
+
+- **C# fuera de Windows**, casi quince años antes de .NET Core.
+- **C# en los videojuegos**: Unity convirtió a C# en uno de los lenguajes más usados para hacer juegos, de los independientes a los grandes.
+- **Compilación por adelantado**: la experiencia de Mono con el iPhone, donde no se puede generar código al ejecutar, es un antecedente directo de Native AOT.
+- **Un runtime chico**: hoy, el runtime de Mono vive dentro del repositorio de .NET y es el que ejecuta .NET en WebAssembly (como en el editor de este sitio) y en los móviles.
+
+<Nota titulo="Dos runtimes, un .NET">
+  En .NET 11 conviven dos runtimes: **CoreCLR**, para escritorio y servidores, y **Mono**, para WebAssembly, Android e iOS. Comparten las mismas librerías, así que tu código no nota la diferencia. En 2024, Microsoft cedió el proyecto Mono original, el de la era Framework, a la comunidad de Wine.
+</Nota>
+
+<BajoElCapo titulo="Por qué Unity usaba un C# viejo">
+  Durante años, Unity quedó atado a una versión antigua de Mono, equivalente a .NET Framework 3.5 y C# 4. Actualizarlo era muy difícil, porque el motor depende de detalles internos del runtime. Para escapar de esa limitación, Unity creó **IL2CPP**, que traduce el IL de tu juego a C++ y lo compila para cada consola o teléfono.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="mono-quien"
+    pregunta="¿Quién empezó el proyecto Mono?"
+    opciones={['Anders Hejlsberg', 'Miguel de Icaza', 'Bill Gates', 'Linus Torvalds']}
+    correcta={1}
+    explicacion="Miguel de Icaza, programador mexicano y cofundador de GNOME, empezó Mono en 2001 y después fundó Xamarin."
+  />
+  <Opciones
+    id="mono-hoy"
+    pregunta="¿Dónde se usa hoy el runtime de Mono?"
+    opciones={['En ninguna parte: se abandonó', 'En .NET para WebAssembly, Android e iOS', 'Solo en Linux', 'Solo en Unity']}
+    correcta={1}
+    explicacion="El runtime de Mono es parte del repositorio de .NET y es el que ejecuta tu código en el navegador y en los móviles."
+  />
+</Ejercicios>

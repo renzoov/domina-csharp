@@ -1,0 +1,1 @@
+(1,17): error CS9035: El miembro requerido 'Libro.Autor' debe establecerse en el inicializador de objeto o constructor de atributos.

@@ -1,0 +1,3 @@
+// Cuenta cuántas vocales (a, e, i, o, u, con o sin tilde, mayúsculas o minúsculas)
+// tiene la frase, y cuántos espacios.
+string frase = "Árbol de Sintaxis Abstracta e IL";

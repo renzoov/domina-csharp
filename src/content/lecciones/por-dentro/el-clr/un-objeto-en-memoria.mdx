@@ -1,0 +1,79 @@
+---
+titulo: Un objeto en memoria
+linea: por-dentro
+seccion: el-clr
+tema: un-objeto-en-memoria
+minutos: 9
+resumen: 'La forma de un objeto en el heap: el encabezado (sync block), el puntero a la MethodTable y los campos; qué guarda la MethodTable, por qué un objeto vacío ocupa 24 bytes, y cómo un struct no tiene nada de eso.'
+intro: 'Cuando escribes <code>new Punto()</code>, el runtime reserva memoria en el heap. Pero no solo para <code>X</code> e <code>Y</code>: cada objeto lleva consigo información que el runtime necesita para saber qué es, para el GC y para <code>lock</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## La forma de un objeto (64 bits)
+
+```text
+           ┌──────────────────────────┐
+  -8 bytes │ Encabezado (sync block)  │  bits para lock, hash, GC
+           ├──────────────────────────┤
+referencia→│ Puntero a la MethodTable │  «qué tipo soy»
+           ├──────────────────────────┤
+  +8 bytes │ X (4 bytes)              │
+ +12 bytes │ Y (4 bytes)              │
+           └──────────────────────────┘
+```
+
+Una referencia (`p`) apunta **al puntero de la MethodTable**, no al principio del bloque: el encabezado queda 8 bytes antes.
+
+<Ejemplo id="26/objeto-memoria" fijo />
+
+Con punteros se puede comprobar:
+
+- Los primeros 8 bytes del objeto son la **MethodTable**, la misma que `typeof(Punto).TypeHandle`.
+- Después vienen los campos: `11111111` y `22222222`, uno tras otro.
+- El **encabezado** está en cero hasta que se usa `lock`: entonces guarda quién tiene el candado.
+
+(Este ejemplo lee memoria del runtime CoreCLR. En tu navegador, Mono organiza los objetos de otra forma.)
+
+## La MethodTable
+
+Es la ficha de un tipo, una por tipo (no por objeto):
+
+- El tamaño de las instancias y cuáles de sus campos son referencias (lo que el GC necesita para marcar).
+- La tabla de métodos virtuales: a qué código saltar en cada `override`.
+- Las interfaces que implementa, el tipo base, información para `is` y los casteos.
+- Un puntero a la **EEClass**, con los datos menos usados (nombres, metadatos).
+
+Por eso `obj.GetType()`, `is` y una llamada virtual son rápidos: leen la MethodTable del objeto.
+
+## ¿Por qué 24 bytes?
+
+Un objeto sin campos ocupa 24 bytes en 64 bits: 8 del encabezado, 8 de la MethodTable, y 8 de mínimo para los campos (para que el GC pueda reutilizar el espacio). Por eso, en la sección «Memoria y GC», cada objeto pequeño asignaba 24 bytes.
+
+<BajoElCapo titulo="Un struct no tiene nada de esto">
+  Un struct en una variable local o en un campo son **solo sus campos**: sin encabezado ni MethodTable. Para llamar a sus métodos, el compilador ya sabe el tipo exacto. Recién cuando se hace boxing aparece un objeto con encabezado y MethodTable alrededor de los datos.
+</BajoElCapo>
+
+<Nota titulo="No lo hagas en producción" tipo="cuidado">
+  Leer el encabezado o la MethodTable con punteros es solo para entender. El formato es un detalle interno que puede cambiar entre versiones, y escribir ahí corrompe el proceso.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="obj-mt"
+    pregunta="¿Dónde guarda un objeto la información de qué tipo es?"
+    opciones={['En un campo oculto con el nombre del tipo', 'En el puntero a la MethodTable, al inicio del objeto', 'En el encabezado', 'No la guarda']}
+    correcta={1}
+    explicacion="Todos los objetos del mismo tipo apuntan a la misma MethodTable."
+  />
+  <Opciones
+    id="obj-struct"
+    pregunta="¿Cuánta memoria extra (encabezado y MethodTable) ocupa un struct guardado en una variable local?"
+    opciones={['16 bytes', '24 bytes', 'Nada: solo sus campos', '8 bytes']}
+    correcta={2}
+    explicacion="Los structs no son objetos del heap: no llevan encabezado ni MethodTable, salvo cuando se empaquetan."
+  />
+</Ejercicios>

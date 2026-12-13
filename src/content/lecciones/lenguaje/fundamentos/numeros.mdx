@@ -1,0 +1,97 @@
+---
+titulo: Números enteros, de coma flotante y `decimal`
+linea: lenguaje
+seccion: fundamentos
+tema: numeros
+minutos: 12
+resumen: 'Los tipos numéricos de C#: enteros de distintos tamaños, double y float para cálculos científicos, decimal para dinero; la división entera, el resto y por qué 0.1 + 0.2 no da 0.3.'
+intro: 'C# no tiene un solo tipo de número, tiene una familia. Cada uno ocupa un tamaño distinto en memoria, guarda un rango distinto y redondea de una forma distinta. Elegir bien evita dos de los errores más clásicos: dividir y perder los decimales, y sumar dinero y que no cuadre.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Enteros
+
+<Ejemplo id="1/enteros" />
+
+| Tipo | Bytes | Rango aproximado | Uso típico |
+|---|---|---|---|
+| `byte` | 1 | 0 a 255 | Datos binarios, colores |
+| `short` | 2 | ±32 mil | Poco usado |
+| `int` | 4 | ±2 100 millones | **El de siempre** |
+| `long` | 8 | ±9 trillones | Cantidades muy grandes, marcas de tiempo |
+
+También existen versiones sin signo (`uint`, `ulong`, `ushort`) y `sbyte`, pero en el día a día se usa `int`, y `long` cuando no alcanza.
+
+Al escribir números puedes separar los dígitos con `_` para leerlos mejor (`1_000_000`), y escribirlos en hexadecimal (`0xFF`) o en binario (`0b1010`). Es el mismo número; solo cambia cómo lo escribes.
+
+## La división entera
+
+<Ejemplo id="1/division" />
+
+Cuando los **dos** operandos son enteros, la división es entera: `7 / 2` da `3` y los decimales se descartan (no se redondea: `-7 / 2` da `-3`, se corta hacia cero). El operador `%` da el **resto**: `7 % 2` es `1`. Si al menos uno de los operandos tiene decimales, la división es la de siempre.
+
+<Nota titulo="El error más común con números" tipo="cuidado">
+  `int aprobados = 7; int total = 9; double porcentaje = aprobados / total * 100;` da **0**, no 77.7. La división `7 / 9` se hace entre enteros (da 0) antes de guardar nada en el `double`. Solución: convertir uno a `double` antes de dividir, `(double)aprobados / total * 100`.
+</Nota>
+
+## Números con decimales: `double`, `float` y `decimal`
+
+<Ejemplo id="1/double-vs-decimal" />
+
+¿Cómo que `0.1 + 0.2` no es `0.3`? `double` guarda los números **en binario**, y 0.1 en binario tiene infinitos dígitos, igual que 1/3 en decimal (0.3333…). Se guarda una aproximación muy buena, pero no exacta, y al sumar se nota en el último dígito.
+
+| Tipo | Bytes | Precisión | Sufijo | Para qué |
+|---|---|---|---|---|
+| `float` | 4 | ~7 dígitos | `f` | Gráficos, juegos, cuando sobra memoria poco |
+| `double` | 8 | ~15–17 dígitos | (ninguno) | Ciencia, ingeniería, medidas: **el de siempre** |
+| `decimal` | 16 | 28–29 dígitos, en base 10 | `m` | **Dinero** y todo lo que tenga que cuadrar al centavo |
+
+`decimal` guarda los números en base 10, así que 0.1 es exactamente 0.1. Es más lento que `double`, pero para dinero es lo correcto:
+
+<Ejemplo id="1/dinero" />
+
+El formato `C` muestra el número como moneda según la cultura del sistema; aquí, la de México.
+
+<Analogia titulo="Una regla y una balanza">
+  `double` es como una regla de mano: muy precisa, pero si mides mil veces y sumas, el error se acumula. `decimal` es como contar monedas: más lento, pero siempre da el número exacto de centavos.
+  <Fragment slot="rompe">
+    `decimal` tampoco es infinitamente exacto: 1/3 no tiene representación exacta en base 10, así que `1m / 3m` también se redondea. Es exacto para lo que se escribe en decimal, que es justo lo que pasa con el dinero.
+  </Fragment>
+</Analogia>
+
+## Nunca compares `double` con `==`
+
+Por lo mismo, comparar dos `double` con `==` es arriesgado: `0.1 + 0.2 == 0.3` es `false`. Para comparar resultados de cálculos se mira si la diferencia es muy pequeña: `Math.Abs(a - b) < 1e-9`.
+
+<BajoElCapo titulo="Cómo se ve un double por dentro">
+  Un `double` sigue el estándar **IEEE 754**: 1 bit de signo, 11 bits de exponente y 52 de mantisa. Es la notación científica en binario: `mantisa × 2^exponente`. Por eso puede guardar números enormes (hasta ~1.8 × 10³⁰⁸) y diminutos, pero con 52 bits de dígitos significativos. El procesador tiene instrucciones especiales para operar con estos números, y por eso `double` es mucho más rápido que `decimal`, que .NET calcula por software.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="num-division"
+    ejemplo="1/division"
+    explicacion="Entre enteros, <code>/</code> descarta los decimales (y corta hacia cero, por eso <code>-7 / 2</code> da <code>-3</code>) y <code>%</code> da el resto. Con un <code>double</code> en la cuenta, la división da <code>3.5</code>."
+    pistas={['Fíjate si los dos números de cada división son enteros.']}
+  />
+  <Opciones
+    id="num-dinero"
+    pregunta="Estás programando el carrito de una tienda en línea. ¿Qué tipo usas para los precios?"
+    opciones={['<code>int</code>', '<code>double</code>', '<code>float</code>', '<code>decimal</code>']}
+    correcta={3}
+    explicacion="<code>decimal</code> guarda en base 10, así que los centavos cuadran siempre. Con <code>double</code> se acumulan pequeños errores al sumar muchos precios."
+  />
+  <Opciones
+    id="num-porcentaje"
+    pregunta="<code>int correctas = 3, total = 4;</code> ¿Cuánto vale <code>correctas / total * 100</code>?"
+    opciones={['75', '75.0', '0', '100']}
+    correcta={2}
+    explicacion="<code>3 / 4</code> entre enteros da <code>0</code>, y <code>0 * 100</code> es <code>0</code>. Para obtener 75 hay que multiplicar primero (<code>correctas * 100 / total</code>) o usar <code>double</code>."
+  />
+</Ejercicios>

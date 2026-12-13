@@ -1,0 +1,3 @@
+string[] textos = ["a", "b"];
+object[] objetos = textos;        // los arreglos son covariantes desde C# 1…
+objetos[0] = 42;                  // …y por eso esto compila, pero falla al ejecutar

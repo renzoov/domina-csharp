@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: JIT y AOT'
+linea: por-dentro
+seccion: jit-y-aot
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 27: el JIT, la compilación por niveles, PGO, las optimizaciones, ReadyToRun, Native AOT y Mono.'
+intro: 'Estos casos piden elegir cómo compilar según lo que más importa: arrancar rápido, correr rápido o funcionar en cualquier lugar.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Opciones
+    id="reto27-func"
+    pregunta="Una función en la nube se ejecuta en un contenedor nuevo en cada pedido y el arranque domina el tiempo. ¿Qué publicación conviene?"
+    opciones={['Normal, con JIT', 'Native AOT', 'Debug', 'Con <code>TieredCompilation=false</code>']}
+    correcta={1}
+    explicacion="Sin JIT ni carga de IL, el arranque es mínimo. Si no se puede usar AOT por la reflexión, ReadyToRun es la alternativa."
+  />
+  <Opciones
+    id="reto27-medir"
+    pregunta="Mides un método con un Stopwatch en la primera llamada y da un tiempo alto. ¿Qué mediste, sobre todo?"
+    opciones={['El rendimiento real del método', 'El tiempo de compilarlo con el JIT y su versión Tier0, sin optimizar', 'El GC', 'El tiempo del sistema operativo']}
+    correcta={1}
+    explicacion="Por eso hay que calentar antes de medir, como hace BenchmarkDotNet."
+  />
+  <Opciones
+    id="reto27-tier"
+    pregunta="En un servidor que corre semanas, ¿por qué el JIT puede terminar siendo más rápido que Native AOT?"
+    opciones={['No puede', 'Porque con PGO dinámico optimiza según el uso real y el procesador exacto, algo que AOT no puede hacer al compilar', 'Porque usa menos memoria', 'Porque AOT no tiene GC']}
+    correcta={1}
+    explicacion="AOT optimiza sin datos de ejecución y para un procesador genérico; Tier1 con PGO aprende del programa en marcha."
+  />
+</Ejercicios>

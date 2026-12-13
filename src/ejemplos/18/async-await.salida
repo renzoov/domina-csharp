@@ -1,0 +1,5 @@
+1. pido la descarga
+2. empieza la descarga de datos.json
+3. mientras tanto, hago otra cosa
+4. la descarga terminó
+5. recibí: { "ok": true }

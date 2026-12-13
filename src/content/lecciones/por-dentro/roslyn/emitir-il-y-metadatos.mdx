@@ -1,0 +1,51 @@
+---
+titulo: Emitir IL y metadatos
+linea: por-dentro
+seccion: roslyn
+tema: emitir-il-y-metadatos
+minutos: 8
+resumen: 'La última fase: convertir el árbol simplificado en instrucciones de IL para una máquina de pila, escribir las tablas de metadatos y empaquetarlo todo en un archivo PE, con el PDB para depurar.'
+intro: 'Después del lowering, el árbol solo tiene construcciones simples: asignaciones, llamadas, saltos. La fase de <b>emisión</b> recorre ese árbol y escribe, por cada nodo, instrucciones de IL. El resultado se guarda en un <code>.dll</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+## Del árbol al IL
+
+<Ejemplo id="25/il-sumar" />
+
+Este programa lee los bytes de IL de dos métodos ya compilados y los traduce a nombres. Para `a + b`, el emisor recorre el `AddExpression`: emite el hijo izquierdo (`ldarg.0`: apilar `a`), el derecho (`ldarg.1`: apilar `b`) y la operación (`add`: sacar dos, apilar la suma). Después, `ret`. **Cuatro bytes**: `02 03 58 2A`.
+
+El operador ternario de `Mayor` se convierte en saltos: `bgt.s` («saltar si es mayor») a la rama que devuelve `a`, y `br.s` («saltar siempre») para que la otra rama no caiga en ella.
+
+## Además del IL
+
+El emisor también escribe:
+
+- **Metadatos**: tablas con cada tipo, método, campo, parámetro y referencia. Los tokens que usan instrucciones como `call` son índices en esas tablas.
+- **El encabezado PE**: el formato de ejecutable de Windows, que .NET usa en todas las plataformas.
+- **El PDB**: un archivo aparte que asocia cada instrucción de IL con una línea de tu código, para que el depurador y las trazas de excepciones muestren `Program.cs:line 12`.
+
+La próxima sección, «El ensamblado», abre ese `.dll` y mira todo lo que tiene dentro.
+
+<BajoElCapo titulo="Optimizaciones del compilador">
+  Roslyn optimiza poco: elimina código inalcanzable, calcula constantes (`2 * 3` se emite como `6`), y en Release quita los `nop` y algunas variables temporales. La optimización de verdad la hace el JIT al convertir el IL en código máquina (sección 27). Es una decisión de diseño: el IL queda simple y fiel al código, y cada procesador recibe las optimizaciones que le sirven.
+</BajoElCapo>
+
+<Ejercicios>
+  <Ordena
+    id="emit-orden"
+    pregunta="Ordena las instrucciones que emite el compilador para <code>return a * b;</code>"
+    elementos={['<code>ldarg.0</code>', '<code>ldarg.1</code>', '<code>mul</code>', '<code>ret</code>']}
+  />
+  <Opciones
+    id="emit-pdb"
+    pregunta="¿Para qué sirve el archivo <code>.pdb</code>?"
+    opciones={['Contiene el código máquina', 'Asocia el IL con las líneas del código fuente para depurar y para las trazas', 'Guarda la configuración', 'Es una copia del <code>.dll</code>']}
+    correcta={1}
+    explicacion="Sin el PDB, el programa funciona igual, pero el depurador y las trazas no saben en qué línea estás."
+  />
+</Ejercicios>

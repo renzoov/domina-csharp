@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# motor de C# generado (node herramientas/compilador.mjs)
+public/compilador/
+motor/**/bin/
+motor/**/obj/

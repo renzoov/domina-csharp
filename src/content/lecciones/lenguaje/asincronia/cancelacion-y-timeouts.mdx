@@ -1,0 +1,51 @@
+---
+titulo: Cancelación y timeouts
+linea: lenguaje
+seccion: asincronia
+tema: cancelacion-y-timeouts
+minutos: 9
+resumen: 'Detener trabajo asíncrono que ya no hace falta: CancellationTokenSource y CancellationToken, OperationCanceledException, cancelar por tiempo con CancelAfter, y WaitAsync para poner un límite a cualquier tarea.'
+intro: 'El usuario cierra la pantalla, o una consulta tarda demasiado. No tiene sentido seguir trabajando para nadie. .NET tiene un mecanismo estándar para pedir que un trabajo asíncrono se detenga: la <b>cancelación cooperativa</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="18/cancelacion" />
+
+Dos piezas:
+
+- **`CancellationTokenSource`**: quien **pide** la cancelación. Tiene `Cancel()`.
+- **`CancellationToken`** (`cts.Token`): lo que se **pasa** a los métodos. Solo permite preguntar si se pidió cancelar.
+
+Es **cooperativa**: nadie interrumpe el código a la fuerza. Cada método revisa el token (con `token.ThrowIfCancellationRequested()`, o pasándolo a métodos de .NET como `Task.Delay`, que lo revisan solos) y, si se pidió, lanza `OperationCanceledException`.
+
+## Timeouts
+
+<Ejemplo id="18/timeout" />
+
+- **`tarea.WaitAsync(tiempo)`** espera como máximo ese tiempo y lanza `TimeoutException`. Ojo: la tarea original sigue corriendo, solo dejas de esperarla.
+- **`new CancellationTokenSource(tiempo)`** (o `CancelAfter`) cancela solo después de ese tiempo. Pasando el token, el trabajo sí se detiene.
+
+<Nota titulo="Convenciones">
+  - Si un método asíncrono puede tardar, recibe un `CancellationToken token = default` como **último** parámetro, y lo pasa a todo lo que llama.
+  - `CancellationTokenSource` es `IDisposable`: usa `using`.
+  - `TaskCanceledException` hereda de `OperationCanceledException`: captura esta última.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="can-predice"
+    ejemplo="18/cancelacion"
+    explicacion="Los pasos 1 a 3 terminan normalmente. Al llegar al 4 se cancela, y <code>Task.Delay</code>, que recibe el token, lanza la excepción antes de escribir «paso 4»."
+  />
+  <Opciones
+    id="can-coop"
+    pregunta="Un método recibe un <code>CancellationToken</code> pero nunca lo revisa ni lo pasa a otros métodos. ¿Qué pasa al cancelar?"
+    opciones={['Se detiene igual', 'Nada: la cancelación es cooperativa, y el método sigue hasta terminar', 'Se lanza una excepción en el método', 'El programa termina']}
+    correcta={1}
+    explicacion="Cancelar solo marca el token. El código tiene que mirarlo."
+  />
+</Ejercicios>

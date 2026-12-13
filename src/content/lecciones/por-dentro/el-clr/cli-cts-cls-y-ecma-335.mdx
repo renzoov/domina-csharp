@@ -1,0 +1,47 @@
+---
+titulo: CLI, CTS, CLS y ECMA-335
+linea: por-dentro
+seccion: el-clr
+tema: cli-cts-cls-y-ecma-335
+minutos: 8
+resumen: 'Las siglas detrás de .NET: la CLI como estándar, el CTS (sistema de tipos común), la CLS (reglas para que los lenguajes se entiendan), ECMA-335, y las implementaciones: CoreCLR, Mono y NativeAOT.'
+intro: '.NET no es solo un producto de Microsoft: es la implementación de un <b>estándar internacional</b>, ECMA-335, que cualquiera puede implementar. Ese estándar define cuatro piezas con siglas que vale la pena conocer.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+| Sigla | Nombre | Qué define |
+|---|---|---|
+| **CLI** | Common Language Infrastructure | El estándar completo: todo lo de abajo, más el formato de los ensamblados |
+| **CTS** | Common Type System | Qué es un tipo: clases, structs, interfaces, enums, delegados, herencia, visibilidad |
+| **CLS** | Common Language Specification | Un subconjunto de reglas para que una librería se pueda usar desde cualquier lenguaje |
+| **CIL** | Common Intermediate Language | El IL: las instrucciones de la máquina de pila |
+| **VES** | Virtual Execution System | La máquina que ejecuta el IL: carga, JIT, GC, excepciones, seguridad de tipos |
+
+El **CLR** (*Common Language Runtime*) es la implementación de Microsoft del VES. Hoy se llama **CoreCLR**.
+
+## Un solo sistema de tipos
+
+<Ejemplo id="26/cts" />
+
+`int` es solo un alias de C# para `System.Int32`, un tipo del CTS. F# lo llama `int`, Visual Basic `Integer`, y los tres son **el mismo tipo**. Por eso una librería escrita en F# se usa desde C# sin traducir nada. Y todo deriva de `System.Object`, también los tipos por valor (a través de `ValueType`).
+
+## La CLS
+
+Algunas cosas de C# no existen en otros lenguajes: `uint`, nombres que solo difieren en mayúsculas, sobrecargas de operadores. La CLS dice qué evitar en la **parte pública** de una librería para que la pueda usar cualquier lenguaje de .NET. Con `[assembly: CLSCompliant(true)]`, el compilador avisa si algo no cumple.
+
+<BajoElCapo titulo="Varias implementaciones">
+  ECMA-335 se publicó en 2001 (hoy va por la 6.ª edición). Implementaciones del estándar: **CoreCLR** (el runtime de .NET en servidores y escritorio), **Mono** (que hoy usa .NET para WebAssembly, como en este sitio, y para Android e iOS), **NativeAOT** (sin JIT) y, en el pasado, el .NET Framework y proyectos como DotGNU. El mismo `.dll` corre en todas.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="cts-alias"
+    pregunta="¿Qué relación hay entre <code>int</code> y <code>System.Int32</code>?"
+    opciones={['Son tipos distintos con conversión automática', 'Son el mismo tipo: <code>int</code> es un alias de C#', '<code>int</code> es más rápido', '<code>Int32</code> es un objeto y <code>int</code> no']}
+    correcta={1}
+    explicacion="<code>typeof(int) == typeof(Int32)</code> es <code>true</code>. Las palabras clave de C# son alias de tipos del CTS."
+  />
+</Ejercicios>

@@ -1,0 +1,47 @@
+---
+titulo: Currificación y memoización
+linea: lenguaje
+seccion: estilo-funcional
+tema: currificacion-y-memoizacion
+minutos: 9
+resumen: 'Dos técnicas con funciones que devuelven funciones: la currificación (fijar argumentos de a uno para crear funciones especializadas) y la memoización (recordar resultados para no recalcular).'
+intro: 'Dos técnicas clásicas de la programación funcional, que en C# se escriben con lambdas y closures: fijar argumentos de a uno para crear funciones nuevas, y recordar resultados ya calculados.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Currificación
+
+<Ejemplo id="17/currificacion" />
+
+`aplicarTasa` no recibe dos argumentos: recibe la tasa y **devuelve una función** que recibe el monto. Así, `aplicarTasa(0.18m)` crea `conIgv`, una función especializada que recuerda su tasa en un closure. El nombre viene del matemático Haskell Curry.
+
+En C# se usa menos que en F# o Haskell, donde es automática, pero la idea aparece seguido: configurar algo una vez y obtener una función lista para usar.
+
+## Memoización
+
+<Ejemplo id="17/memoizacion" fijo />
+
+Fibonacci recursivo recalcula los mismos valores una y otra vez: casi 250 000 llamadas para `fib(25)`. `Memoizar` envuelve la función con un diccionario: si ya calculó ese argumento, devuelve el resultado guardado. Con eso, 26 llamadas, y `fib(90)` es instantáneo.
+
+<Nota titulo="Solo para funciones puras" tipo="cuidado">
+  Memoizar solo es correcto si la función es **pura**: mismo argumento, mismo resultado, sin efectos secundarios. Memoizar algo que lee la hora o una base de datos devolvería datos viejos. Y el diccionario crece sin límite: en un programa real, conviene una caché con tamaño máximo o expiración.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="cm-predice"
+    ejemplo="17/currificacion"
+    explicacion="Cada llamada a <code>aplicarTasa</code> crea una función con su tasa fija. 100 con 18 % es 118, con 10 % es 110, y 200 con 5 % es 210."
+  />
+  <Opciones
+    id="cm-pura"
+    pregunta="¿Cuál de estas funciones se puede memoizar sin problemas?"
+    opciones={['Una que devuelve <code>DateTime.Now.Hour</code>', 'Una que calcula el factorial de un número', 'Una que lee un archivo', 'Una que genera un número aleatorio']}
+    correcta={1}
+    explicacion="El factorial depende solo de su argumento. Las otras dan resultados distintos con el mismo argumento."
+  />
+</Ejercicios>

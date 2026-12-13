@@ -1,0 +1,26 @@
+---
+// Laboratorio: escribir o arreglar código en el editor real (Roslyn en el navegador). Se resuelve
+// cuando el programa compila y escribe exactamente la salida de la solución (src/ejemplos/<ejemplo>.cs,
+// verificada). El código de partida está en src/ejemplos/<ejemplo>.inicio.
+import { Code } from 'astro:components';
+import { temaCodigo } from '../../lib/tema-codigo.mjs';
+import { ejemplo } from '../../lib/ejemplos';
+import Pie from './Pie.astro';
+interface Props { id: string; ejemplo: string; enunciado: string; explicacion: string; pistas?: string[] }
+const { id, ejemplo: idEjemplo, enunciado, explicacion, pistas } = Astro.props;
+const e = ejemplo(idEjemplo);
+if (!e.compila) throw new Error(`Laboratorio «${id}»: la solución ${idEjemplo} no compila`);
+if (e.inicio === undefined) throw new Error(`Laboratorio «${id}»: falta src/ejemplos/${idEjemplo}.inicio`);
+const datos = JSON.stringify({ inicio: e.inicio, salida: e.salida, entrada: e.entrada ?? '' }).replace(/</g, '\\u003c');
+---
+<section class="ejercicio" id={`ej-${id}`} data-ejercicio={id} data-tipo="laboratorio">
+  <p class="ej-tipo">Laboratorio</p>
+  <p class="ej-pregunta" set:html={enunciado} />
+  <div class="ej-lab-objetivo">Tiene que escribir exactamente:<pre class="codigo">{e.salida}</pre></div>
+  <div data-lab-editor>
+    <div class="ej-figura" data-lab-vista><Code code={e.inicio} lang="csharp" theme={temaCodigo} /></div>
+  </div>
+  <button type="button" class="ej-comprobar" data-abrir-lab>Abrir en el editor</button>
+  <script type="application/json" data-lab set:html={datos} />
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>

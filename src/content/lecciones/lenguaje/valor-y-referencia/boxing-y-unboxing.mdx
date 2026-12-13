@@ -1,0 +1,59 @@
+---
+titulo: Boxing y unboxing
+linea: lenguaje
+seccion: valor-y-referencia
+tema: boxing-y-unboxing
+minutos: 7
+resumen: 'Qué pasa cuando un tipo por valor se guarda como object o como interfaz: la caja en el heap, el unboxing al tipo exacto, cuánto cuesta y cómo los genéricos lo evitan.'
+intro: 'Un <code>int</code> vive en la pila o dentro de otro objeto. Pero una variable <code>object</code> solo puede guardar una referencia a algo en el heap. ¿Cómo entra un <code>int</code> ahí? El runtime lo mete en una caja.'
+---
+import Boxing from '../../../../components/anim/Boxing.astro';
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="8/boxing" fijo />
+
+<Boxing />
+
+- **Boxing**: `object caja = n;` crea un objeto en el heap y **copia** el valor adentro. Desde ahí, la caja y la variable son independientes: cambiar `n` no cambia la caja.
+- **Unboxing**: `(int)caja` copia el valor de vuelta. Solo funciona con el **tipo exacto** que se guardó: una caja con un `int` no se puede abrir como `long`, aunque un `int` quepa en un `long`.
+- Cada boxing es una asignación de 24 bytes para guardar 4: trabajo para el GC.
+
+## Dónde aparece sin que lo veas
+
+- Al guardar un valor en una variable `object` o en una colección vieja, como `ArrayList`.
+- Al usar un struct a través de una **interfaz** (`IComparable c = 5;`).
+- Al llamar a métodos de `object` que el struct no redefine, como `GetType()`.
+- En `string.Format` y en interpolaciones antiguas (el compilador moderno lo evita en la mayoría de los casos).
+
+## Los genéricos lo evitan
+
+Una `List<int>` guarda los `int` directamente en su arreglo interno: sin cajas. Una `ArrayList` (la colección de C# 1) guardaba `object`, y cada número era una caja. Evitar el boxing fue una de las razones principales para crear los genéricos en C# 2.
+
+<Nota titulo="¿Hay que preocuparse?">
+  En código normal, no: un boxing de vez en cuando es insignificante. Importa en bucles que se ejecutan millones de veces. Si mides y aparece, la solución suele ser usar genéricos o implementar `IEquatable<T>` en tus structs.
+</Nota>
+
+<BajoElCapo titulo="La caja es un objeto completo">
+  Una caja tiene encabezado y puntero al MethodTable de `Int32`, como cualquier objeto: por eso `caja.GetType()` dice `System.Int32` y se puede llamar a sus métodos. El JIT moderno elimina muchos boxings que el código pide pero no necesita, por ejemplo cuando un genérico pregunta `if (valor is IAlgo)` con un struct.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="box-unbox"
+    pregunta="<code>object o = 5; long l = (long)o;</code> ¿Qué pasa?"
+    opciones={['<code>l</code> vale 5', 'Lanza <code>InvalidCastException</code>: la caja tiene un <code>int</code> y solo se puede sacar como <code>int</code>', 'No compila', '<code>l</code> vale 0']}
+    correcta={1}
+    explicacion="El unboxing exige el tipo exacto. Lo correcto es <code>(long)(int)o</code>: primero se saca el <code>int</code> y después se convierte."
+  />
+  <Opciones
+    id="box-gen"
+    pregunta="¿Por qué <code>List&lt;int&gt;</code> no hace boxing y <code>ArrayList</code> sí?"
+    opciones={['Porque <code>List</code> es más nueva', 'Porque <code>List&lt;int&gt;</code> guarda <code>int</code> directamente, y <code>ArrayList</code> guarda <code>object</code>', 'Porque <code>ArrayList</code> está en otro ensamblado', 'No hay diferencia']}
+    correcta={1}
+    explicacion="Con genéricos, el runtime crea una versión de la lista especializada para <code>int</code>, con un <code>int[]</code> por dentro."
+  />
+</Ejercicios>

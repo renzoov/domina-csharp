@@ -1,0 +1,9 @@
+---
+// Novedad de una versión: qué estrena y desde cuándo se puede usar.
+interface Props { version: string; titulo: string }
+const { version, titulo } = Astro.props;
+---
+<aside class="recuadro nuevo">
+  <p class="r-titulo"><span class="r-tipo">Nuevo en {version}</span> {titulo}</p>
+  <div class="r-cuerpo"><slot /></div>
+</aside>

@@ -1,0 +1,64 @@
+---
+titulo: Directivas del preprocesador
+linea: lenguaje
+seccion: control-de-flujo
+tema: preprocesador
+minutos: 8
+resumen: 'Las líneas que empiezan con #: compilar código solo en ciertas condiciones con #if y #define, los símbolos DEBUG y RELEASE, #region, #warning y #error, y desactivar advertencias con #pragma.'
+intro: 'Hay líneas que no son instrucciones para el programa, sino para el compilador: empiezan con <code>#</code>. Con ellas puedes incluir o dejar fuera partes del código según cómo compiles, o marcar advertencias propias.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Compilación condicional
+
+<Ejemplo id="2/preprocesador" />
+
+- `#define PRUEBA` define un **símbolo**. Tiene que ir al principio del archivo, antes de cualquier código.
+- `#if PRUEBA … #else … #endif` incluye un pedazo de código u otro según si el símbolo existe. El código que queda fuera **no se compila**: es como si no estuviera.
+- `#region` y `#endregion` no hacen nada al compilar; solo permiten plegar esa parte en el editor.
+- `#pragma warning disable` y `restore` desactivan una advertencia en un tramo del código. Úsalo con mucho cuidado y con un comentario que explique por qué.
+
+Prueba a borrar `#define PRUEBA` en el editor y ejecutar.
+
+## `DEBUG` y `RELEASE`
+
+En un proyecto no hace falta `#define`: la configuración de compilación ya define símbolos. `dotnet build` compila en **Debug** (define `DEBUG`), y `dotnet build -c Release`, en **Release** (define `RELEASE`). También hay símbolos para la versión de .NET, como `NET11_0_OR_GREATER`.
+
+```cs
+#if DEBUG
+Console.WriteLine($"[diagnóstico] total = {total}");
+#endif
+```
+
+Este mensaje aparece mientras desarrollas y desaparece por completo en la versión que entregas.
+
+## `#warning` y `#error`
+
+Puedes generar tus propias advertencias y errores de compilación:
+
+<Ejemplo id="2/preprocesador-error" />
+
+`#error` detiene la compilación con tu mensaje; `#warning` solo avisa. Se usan, por ejemplo, para impedir que se compile una combinación de símbolos que no tiene sentido.
+
+<Nota titulo="No es el preprocesador de C">
+  En C, el preprocesador puede reemplazar texto y crear macros. En C# las directivas son mucho más limitadas a propósito: solo deciden qué se compila y qué no. No hay macros, así que el código que lees es el código que se compila.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="pre-predice"
+    ejemplo="2/preprocesador"
+    explicacion="El símbolo <code>PRUEBA</code> está definido, así que se compila la rama del <code>#if</code> y no la del <code>#else</code>. Después se escribe 4; la región y el <code>#pragma</code> no escriben nada."
+  />
+  <Opciones
+    id="pre-debug"
+    pregunta="Un <code>Console.WriteLine</code> dentro de <code>#if DEBUG … #endif</code>, ¿se ejecuta en un programa compilado con <code>dotnet publish -c Release</code>?"
+    opciones={['Sí, siempre', 'No: en Release no existe el símbolo DEBUG, así que esa línea ni siquiera se compila', 'Solo si hay un error', 'Solo la primera vez']}
+    correcta={1}
+    explicacion="La configuración Release no define <code>DEBUG</code>. El código del <code>#if</code> queda fuera del programa compilado."
+  />
+</Ejercicios>

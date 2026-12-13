@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Asincronía'
+linea: lenguaje
+seccion: asincronia
+tema: reto
+minutos: 12
+reto: true
+resumen: 'Reto de la sección 18: Task, async y await, la máquina de estados, cancelación, WhenAll y WhenAny, ValueTask e IAsyncEnumerable.'
+intro: 'Seguir el orden de ejecución con <code>await</code> es la habilidad clave de esta sección. Estos casos la ponen a prueba.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto18-predice"
+    ejemplo="retos/r18-predice"
+    explicacion="Cada método async corre hasta su primer <code>await</code> pendiente: A escribe «A1» y se suspende, después B escribe «B1». Al esperar, B termina antes (50 ms) que A (150 ms)."
+    pistas={['Llamar a un método async ejecuta su código hasta el primer <code>await</code>.', '¿Cuál de los dos <code>Delay</code> es más corto?']}
+  />
+  <Opciones
+    id="reto18-void"
+    pregunta="¿Qué problema tiene <code>async void GuardarAsync()</code>?"
+    opciones={['Ninguno', 'Nadie puede esperarlo ni capturar sus excepciones, que pueden cerrar el programa', 'Es más lento', 'No compila']}
+    correcta={1}
+    explicacion="Debería ser <code>async Task</code>. <code>async void</code> solo para manejadores de eventos de interfaz."
+  />
+  <Laboratorio
+    id="reto18-lab"
+    ejemplo="retos/r18-espejo"
+    enunciado="Consulta los dos servidores a la vez y usa la respuesta del que conteste primero."
+    explicacion="<code>Task.WhenAny</code> devuelve la primera tarea en terminar; un segundo <code>await</code> da su resultado."
+    pistas={['<code>Task&lt;string&gt; primera = await Task.WhenAny(a, b);</code>', 'Después: <code>string r = await primera;</code>']}
+  />
+</Ejercicios>

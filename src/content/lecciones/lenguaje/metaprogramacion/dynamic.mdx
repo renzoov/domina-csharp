@@ -1,0 +1,39 @@
+---
+titulo: '`dynamic`'
+linea: lenguaje
+seccion: metaprogramacion
+tema: dynamic
+minutos: 7
+resumen: 'Apagar el chequeo de tipos del compilador: dynamic resuelve las operaciones al ejecutar, ExpandoObject para objetos con propiedades al vuelo, el DLR, RuntimeBinderException, y por qué casi nunca conviene.'
+intro: 'C# es de tipado estático: el compilador sabe el tipo de cada expresión. Con <code>dynamic</code> le dices «no revises nada: decide al ejecutar». Llegó en C# 4 (2010) para hablar con COM, Python y JavaScript.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="21/dynamic" />
+
+- Una variable `dynamic` puede tener cualquier valor, y **cualquier operación compila**: `x.ToUpper()`, `x.Count`, `x.Volar()`.
+- Al ejecutar, el **DLR** (*Dynamic Language Runtime*) mira el tipo real del valor y busca el miembro. Si no existe, lanza `RuntimeBinderException`.
+- **`ExpandoObject`** es un objeto al que le puedes agregar propiedades y métodos mientras corre.
+
+<Nota titulo="Casi nunca" tipo="cuidado">
+  Con `dynamic` pierdes todo lo que da el compilador: errores al escribir, autocompletado, refactorizaciones, y además es más lento. Para JSON de forma variable, usa `JsonNode` (sección 15); para elegir entre tipos, pattern matching o uniones. `dynamic` queda para interoperar con COM (Office), con lenguajes dinámicos o con código que ya lo usa.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="dyn-predice"
+    ejemplo="21/dynamic"
+    explicacion="Cada operación se resuelve con el tipo real del momento: un <code>int</code>, después un <code>string</code>, después una lista. El <code>ExpandoObject</code> acepta propiedades nuevas. <code>Volar()</code> no existe en <code>int</code>: falla al ejecutar."
+  />
+  <Opciones
+    id="dyn-cuando"
+    pregunta="¿Cuándo detecta el error <code>dynamic n = 42; n.Volar();</code>?"
+    opciones={['Al compilar', 'Al ejecutar, con <code>RuntimeBinderException</code>', 'Nunca', 'Al guardar el archivo']}
+    correcta={1}
+    explicacion="Con <code>dynamic</code>, el compilador acepta cualquier miembro y la búsqueda ocurre al ejecutar."
+  />
+</Ejercicios>

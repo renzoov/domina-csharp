@@ -1,0 +1,1 @@
+Excepción no controlada: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'System.Int32'.

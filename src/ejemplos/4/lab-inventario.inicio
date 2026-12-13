@@ -1,0 +1,4 @@
+// Procesa los movimientos: "+producto" suma una unidad y "-producto" resta una.
+// Al final escribe cada producto con su cantidad, en orden alfabético.
+string[] movimientos = ["+lápiz", "+goma", "+lápiz", "-goma", "+regla", "+lápiz", "-lápiz"];
+var stock = new Dictionary<string, int>();

@@ -1,0 +1,46 @@
+---
+// Compilación por niveles: Tier0 rápido de generar, el conteo de llamadas, la recompilación en segundo
+// plano con PGO y el cambio a Tier1. Con los tamaños reales medidos para Sumar (18 y 4 bytes).
+import AnimPasos from '../AnimPasos.astro';
+
+const ANCHO = 300;
+const pasos = [
+  { t: 'Compilar rápido o compilar bien', x: 'Optimizar lleva tiempo, y la mayoría de los métodos se llaman pocas veces. Por eso el JIT compila en <b>niveles</b>: primero rápido, después bien, y solo lo que lo merece.', e: {} },
+  { t: '1 · Primera llamada: Tier0', x: 'El JIT compila <code>Sumar</code> sin optimizar: casi una traducción literal del IL, lista en microsegundos. Ocupa 18 bytes y guarda los argumentos en memoria para volver a leerlos, pero el programa arrancó.', e: { t0: { o: 1, s: 'on' }, f0: { o: 1, s: 'on' }, slot: { s: 'on' }, cnt: { txt: 'llamadas: 1' }, barra: { a: { width: 10 } } } },
+  { t: '2 · Contar', x: 'Cada llamada se cuenta, y la versión <b>instrumentada</b> de Tier0 anota además qué ramas se toman y de qué tipos son los objetos: son los datos del <b>PGO dinámico</b>.', e: { slot: { s: '' }, f0: { s: '' }, cnt: { txt: 'llamadas: 30', s: 'on' }, barra: { a: { width: ANCHO }, s: 'on' }, t0: { s: 'on' } } },
+  { t: '3 · Umbral: recompilar en segundo plano', x: 'Pasó las 30 llamadas: el método está «caliente». Un hilo del runtime lo recompila <b>optimizado</b>, usando lo que midió el PGO. Mientras tanto, las llamadas siguen usando Tier0: nadie espera.', e: { cnt: { txt: 'llamadas: 31, 32, 33…', s: '' }, barra: { s: '' }, t0: { s: '' }, bg: { o: 1, s: 'azul' }, fb: { o: 1, s: 'on' } } },
+  { t: '4 · Tier1 entra en servicio', x: 'La versión optimizada queda lista: <b>4 bytes</b>, <code>lea eax, [rcx+rdx]</code> y <code>ret</code>. La entrada del método pasa a apuntar a ella, y desde la próxima llamada se usa Tier1.', e: { fb: { s: '' }, bg: { s: '' }, t1: { o: 1, s: 'ok' }, fbt: { o: 1, s: 'on' }, f0: { s: 'mal', o: 0.3 }, f1: { o: 1, s: 'on', d: 0.3 }, slot: { s: 'on', d: 0.3 } } },
+  { t: '5 · ¿Y un bucle muy largo?', x: 'Si un método se llama una sola vez pero tiene un bucle de millones de vueltas, esperar 30 llamadas no sirve. Para eso está <b>OSR</b> (<i>On-Stack Replacement</i>): un contador dentro del bucle de Tier0 hace que, cuando se calienta, salte a una versión optimizada <b>en medio de la ejecución</b>.', e: { fbt: { s: '' }, f1: { s: '' }, osr: { o: 1, s: 'on' } } },
+];
+---
+<AnimPasos titulo="Compilación por niveles" pasos={pasos} viewBox="0 0 800 300" etiqueta="El contador de llamadas arriba; la entrada del método a la izquierda; las versiones Tier0 y Tier1 en el centro; el hilo que recompila a la derecha" ancho={660}>
+  <text class="cod" x="20" y="40" data-k="cnt">llamadas: 0</text>
+  <rect class="caja" x="20" y="54" width={ANCHO} height="14" rx="3" />
+  <rect class="caja" data-k="barra" x="20" y="54" width="0" height="14" rx="3" style="fill:var(--acento);stroke:none" />
+  <text class="et" x={20 + ANCHO + 10} y="66">UMBRAL: 30</text>
+
+  <g data-k="slot">
+    <rect class="caja" x="20" y="132" width="150" height="44" rx="4" />
+    <text class="t" x="34" y="159">Sumar(a, b)</text>
+  </g>
+  <g data-k="t0" data-o="0">
+    <rect class="caja" x="300" y="96" width="230" height="64" rx="4" />
+    <text class="t" x="314" y="122">Tier0 · 18 bytes</text>
+    <text class="t chico tenue" x="314" y="142">rápido de compilar, sin optimizar</text>
+  </g>
+  <g data-k="t1" data-o="0">
+    <rect class="caja" x="300" y="206" width="230" height="64" rx="4" />
+    <text class="t" x="314" y="232">Tier1 · 4 bytes</text>
+    <text class="t chico tenue" x="314" y="252">optimizado con datos de PGO</text>
+  </g>
+  <g data-k="bg" data-o="0">
+    <rect class="caja" x="590" y="150" width="194" height="64" rx="4" />
+    <text class="t" x="604" y="176">hilo de fondo</text>
+    <text class="t chico tenue" x="604" y="196">el JIT optimiza</text>
+  </g>
+  <path class="flecha" data-k="f0" data-o="0" d="M170,150 C230,150 240,128 296,128" />
+  <path class="flecha" data-k="f1" data-o="0" d="M170,158 C230,158 240,238 296,238" />
+  <path class="flecha" data-k="fb" data-o="0" d="M530,128 C570,128 600,128 640,146" />
+  <path class="flecha" data-k="fbt" data-o="0" d="M640,214 C620,238 580,238 534,238" />
+  <text class="cod" x="300" y="290" data-k="osr" data-o="0" style="font-size:13px">bucle caliente en Tier0 → salta a Tier1-OSR sin terminar</text>
+</AnimPasos>

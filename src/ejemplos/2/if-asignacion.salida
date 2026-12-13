@@ -1,0 +1,1 @@
+(2,5): error CS0029: No se puede convertir implícitamente el tipo 'int' en 'bool'

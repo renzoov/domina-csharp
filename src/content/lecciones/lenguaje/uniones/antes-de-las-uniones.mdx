@@ -1,0 +1,43 @@
+---
+titulo: 'Antes de las uniones: jerarquías, `OneOf` y los errores de siempre'
+linea: lenguaje
+seccion: uniones
+tema: antes-de-las-uniones
+minutos: 8
+resumen: 'El problema que resuelven las uniones: representar «esto o aquello» en C#. Las soluciones de antes (jerarquías abiertas, librerías como OneOf, tuplas con nulos) y por qué todas dejaban pasar errores.'
+intro: 'Buscar un usuario puede dar tres resultados: lo encontré, no existe o está bloqueado. Cada uno trae datos distintos. Durante veinte años, C# no tuvo una forma directa de decir «el resultado es <b>exactamente uno</b> de estos tres», y cada equipo lo resolvía a su manera.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Una jerarquía abierta
+
+<Ejemplo id="10/jerarquia" />
+
+Una clase base abstracta y una derivada por cada caso. Funciona, pero:
+
+- El `switch` necesita un `_`, porque cualquiera, en cualquier proyecto, podría crear otra derivada de `Resultado`.
+- Si mañana agregas `Suspendido`, el compilador no te avisa de los `switch` que no lo manejan: el `_` se lo traga en silencio.
+- Los casos tienen que heredar de una base común. No puedes decir «es un `string` o un `int`».
+
+## Otras soluciones
+
+- **Tuplas con nulos**: `(Usuario? usuario, string? error)`. Nada impide que vengan los dos llenos, o los dos vacíos.
+- **Excepciones** para los casos «malos»: caro y escondido, como viste en la sección 5.
+- **Librerías** como `OneOf`: `OneOf<Usuario, NoExiste, Bloqueado>` y un método `Match` con una función por caso. Funcionan bien, pero son genéricos con muchos parámetros, mensajes de error difíciles y sin integración con los patrones del lenguaje.
+
+<Nota titulo="Uniones discriminadas">
+  En otros lenguajes esto se llama **unión discriminada** o tipo suma: F# las tiene desde 2005, y Rust, Swift, Kotlin y TypeScript tienen versiones propias. Fue una de las propuestas más pedidas en el repositorio de diseño de C# durante años. En la sección 7 viste el primer paso, `closed`; la próxima lección es el segundo.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="ant-problema"
+    pregunta="¿Cuál es el principal problema de representar «uno de varios casos» con una clase base abstracta común?"
+    opciones={['Que es lento', 'Que el compilador no sabe cuáles son todos los casos: el <code>switch</code> necesita <code>_</code> y no avisa si falta uno nuevo', 'Que no se pueden usar records', 'Que no compila']}
+    correcta={1}
+    explicacion="Una jerarquía abierta se puede extender desde cualquier parte, así que el compilador no puede comprobar que manejaste todos los casos."
+  />
+</Ejercicios>

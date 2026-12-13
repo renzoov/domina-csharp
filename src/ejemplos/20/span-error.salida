@@ -1,0 +1,1 @@
+(3,13): error CS8345: Un campo o una propiedad implementada automáticamente no pueden ser de tipo "Span<int>", a menos que sea un miembro de instancia de una estructura ref.

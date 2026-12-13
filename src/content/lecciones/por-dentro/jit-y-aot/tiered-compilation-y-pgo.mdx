@@ -1,0 +1,69 @@
+---
+titulo: Tiered compilation y PGO
+linea: por-dentro
+seccion: jit-y-aot
+tema: tiered-compilation-y-pgo
+minutos: 10
+resumen: 'Compilar dos veces: Tier0 rápido de generar, Tier1 optimizado para los métodos calientes, el reemplazo en caliente de bucles largos (OSR), y el PGO dinámico que optimiza con datos reales de ejecución. Con salidas reales de DOTNET_JitDisasmSummary.'
+intro: 'Optimizar bien lleva tiempo, y la mayoría de los métodos se llaman pocas veces. ¿Para qué optimizar al máximo un método que corre una sola vez al arrancar? La <b>compilación por niveles</b> (<i>tiered compilation</i>) compila primero rápido, y después bien, solo lo que lo merece.'
+---
+import Niveles from '../../../../components/anim/Niveles.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+## Los niveles
+
+1. **Tier0**: la primera vez, el JIT compila **sin optimizar**. Es muy rápido de generar, aunque el código sea lento.
+2. El runtime **cuenta las llamadas**. Cuando un método pasa de 30 llamadas, se agenda para recompilar.
+3. **Tier1**: un hilo en segundo plano lo recompila **optimizado**, y las llamadas siguientes usan la nueva versión.
+
+<Niveles />
+
+## Lo que pasó en un programa real
+
+Un programa que llama 1000 veces a `Sumar` y a `SumarArreglo` (un bucle sobre un arreglo de 1000 elementos), ejecutado con `DOTNET_JitDisasmSummary=1` en .NET 11:
+
+```text
+JIT compiled Matematica:Sumar(int,int)        [Tier0, IL size=4, code size=18]
+JIT compiled Matematica:SumarArreglo(int[])   [Instrumented Tier0, IL size=26, code size=169]
+JIT compiled Matematica:SumarArreglo(int[])   [Tier1-OSR @0x12 with Synthesized PGO, IL size=26, code size=71]
+JIT compiled Matematica:Sumar(int,int)        [Tier1, IL size=4, code size=4]
+JIT compiled Matematica:SumarArreglo(int[])   [Tier1 with Dynamic PGO, IL size=26, code size=28]
+```
+
+- `Sumar`: 18 bytes en Tier0, **4 bytes** en Tier1.
+- `SumarArreglo`: 169 bytes en Tier0 (instrumentado para medir), 71 en una versión intermedia, **28** en Tier1.
+
+## OSR: cambiar de versión en medio de un bucle
+
+`SumarArreglo` tiene un bucle de 1000 vueltas. Si espera a la llamada número 30 para optimizarse, las primeras 30 llamadas recorren el bucle con código lento. **OSR** (*On-Stack Replacement*) lo resuelve: el código Tier0 lleva un contador en el bucle (`CORINFO_HELP_PATCHPOINT`), y cuando se calienta **salta a una versión optimizada en medio de la ejecución**, sin esperar a que el método termine. Es la línea `Tier1-OSR @0x12`: una versión que entra en el desplazamiento 0x12 del IL, el inicio del bucle.
+
+## PGO dinámico
+
+*Profile-Guided Optimization* es optimizar con datos de la ejecución real. El Tier0 **instrumentado** cuenta qué ramas se toman, cuántas vueltas dan los bucles y de qué tipo son los objetos en las llamadas virtuales. Tier1 usa esos datos («with Dynamic PGO»): pone el camino frecuente primero, desvirtualiza las llamadas con el tipo más común y decide mejor qué hacer *inline*. Está activado por defecto desde .NET 8.
+
+<BajoElCapo titulo="Ajustes">
+  `<TieredCompilation>false</TieredCompilation>` compila todo optimizado desde el principio (arranque más lento). `<TieredPGO>false</TieredPGO>` desactiva el PGO. `DOTNET_TieredCompilation=0` hace lo mismo con una variable de entorno. Casi nunca conviene tocarlos.
+</BajoElCapo>
+
+<Nota titulo="Por eso hay que calentar">
+  Una medición que no deja «calentar» al código mide Tier0. BenchmarkDotNet ejecuta cada método muchas veces antes de medir, para medir el Tier1.
+</Nota>
+
+<Ejercicios>
+  <Ordena
+    id="tier-orden"
+    pregunta="Ordena lo que le pasa a un método muy usado."
+    elementos={['Se compila en Tier0, rápido y sin optimizar', 'Se cuentan sus llamadas y se recogen datos de PGO', 'Pasa el umbral y se agenda para recompilar', 'Se recompila en Tier1, optimizado, en segundo plano']}
+  />
+  <Opciones
+    id="tier-osr"
+    pregunta="¿Qué problema resuelve OSR?"
+    opciones={['Que los métodos cortos ocupen mucho', 'Que un método con un bucle muy largo quede atrapado en código Tier0 mientras el bucle corre', 'Que el GC sea lento', 'Que el JIT use mucha memoria']}
+    correcta={1}
+    explicacion="Sin OSR, un método llamado una sola vez con un bucle de mil millones de vueltas correría todo en Tier0."
+  />
+</Ejercicios>

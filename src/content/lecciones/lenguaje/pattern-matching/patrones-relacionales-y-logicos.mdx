@@ -1,0 +1,47 @@
+---
+titulo: Patrones relacionales y lógicos
+linea: lenguaje
+seccion: pattern-matching
+tema: patrones-relacionales-y-logicos
+minutos: 8
+resumen: 'Comparar en un patrón con <, <=, > y >=, y combinar patrones con and, or y not: rangos, listas de valores y negaciones legibles.'
+intro: 'Clasificar una nota en «excelente», «bien» o «desaprobado» con <code>if</code> encadenados funciona, pero un <code>switch</code> con rangos se lee como la tabla que tienes en la cabeza.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="9/relacionales" />
+
+- **Relacionales**: `< 0`, `>= 18`. Comparan el valor con una constante.
+- **`and`**: los dos patrones a la vez. `>= 'a' and <= 'z'` es un rango.
+- **`or`**: cualquiera de los dos. `< 0 or > 20` está fuera del rango.
+- **`not`**: lo contrario.
+- Se pueden agrupar con paréntesis. Sin ellos, `and` tiene prioridad sobre `or`, como `&&` sobre `||`.
+
+Como los brazos se prueban en orden, `>= 14` no necesita decir `and < 18`: los mayores o iguales a 18 ya los atrapó el brazo anterior.
+
+<Ejemplo id="9/not" />
+
+`dia is 6 or 7` es una forma muy legible de preguntar por varios valores. Y `is not { Length: > 0 }` cubre de una vez «es `null`» y «está vacío».
+
+<Nota titulo="and y or no son && y ||">
+  `and`, `or` y `not` combinan **patrones**, dentro de un `is` o de un `switch`. `&&` y `||` combinan **expresiones booleanas**. `x is > 0 and < 10` compara un solo valor con dos patrones; `x > 0 && x < 10` evalúa dos expresiones.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="rel-predice"
+    ejemplo="9/relacionales"
+    explicacion="Cada nota cae en el primer brazo que la acepta: −1 y 21 en «inválida», 20 en «excelente», 15 en «bien», 11 en «aprobado» y 7 en el descarte. Los caracteres se clasifican por rangos."
+  />
+  <Opciones
+    id="rel-escribir"
+    pregunta="¿Cómo preguntas si <code>c</code> es una vocal minúscula?"
+    opciones={['<code>c == &apos;a&apos; or &apos;e&apos; or &apos;i&apos;…</code>', '<code>c is &apos;a&apos; or &apos;e&apos; or &apos;i&apos; or &apos;o&apos; or &apos;u&apos;</code>', '<code>c in &quot;aeiou&quot;</code>', '<code>c is &apos;a&apos; and &apos;e&apos;…</code>']}
+    correcta={1}
+    explicacion="Con <code>is</code> y <code>or</code>, la lista de valores se lee de corrido. Con <code>and</code> ningún carácter podría ser dos letras a la vez."
+  />
+</Ejercicios>

@@ -1,0 +1,45 @@
+---
+titulo: '`unsafe` y punteros'
+linea: lenguaje
+seccion: alto-rendimiento
+tema: unsafe-y-punteros
+minutos: 8
+resumen: 'Punteros como en C dentro de C#: el bloque unsafe, &, *, aritmética de punteros, sizeof, fixed para que el GC no mueva un objeto, y por qué casi nunca hacen falta gracias a Span<T>.'
+intro: 'C# tiene punteros de verdad, como C. Con ellos puedes leer y escribir cualquier dirección de memoria, sin las comprobaciones del runtime. Por eso hay que pedirlos explícitamente, con <code>unsafe</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="20/unsafe" />
+
+- `unsafe { … }` habilita punteros. En un proyecto, además, hay que activar `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>` (en este sitio ya está activado).
+- `int* p` es un puntero a `int`. `&x` da la dirección de `x`; `*p` lee o escribe lo que hay en esa dirección.
+- `p++` avanza **un elemento**, no un byte: `sizeof(int)` = 4 bytes. Cuatro avances son 16 bytes.
+- **`fixed`** fija un objeto del heap mientras dura el bloque: el GC compacta la memoria (sección 28) y podría moverlo, dejando el puntero apuntando a cualquier cosa.
+
+<Nota titulo="Por qué se llama unsafe" tipo="cuidado">
+  Con un puntero, nada impide leer o escribir fuera del arreglo: no hay `IndexOutOfRangeException`, solo memoria corrupta, datos de otros objetos o un cierre del proceso. Es exactamente la clase de error que el código administrado evita. Hoy, `Span<T>` da casi el mismo rendimiento con comprobaciones, y el JIT suele eliminarlas cuando puede probar que no hacen falta.
+</Nota>
+
+<BajoElCapo titulo="Cuándo sí">
+  Los punteros aparecen al hablar con código nativo (P/Invoke, en la última lección), en estructuras que copian memoria de un dispositivo, y en el código más optimizado de la propia biblioteca de .NET. En una aplicación normal, si escribes `unsafe`, probablemente haya una forma con `Span<T>`.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="uns-predice"
+    ejemplo="20/unsafe"
+    explicacion="El puntero recorre los 4 enteros y multiplica cada uno por 10; avanzó 4 × 4 = 16 bytes. <code>*px</code> lee el 42 a través de su dirección, y un <code>long</code> ocupa 8 bytes."
+  />
+  <Opciones
+    id="uns-fixed"
+    pregunta="¿Para qué sirve <code>fixed</code>?"
+    opciones={['Para que la variable sea constante', 'Para que el GC no mueva el objeto mientras un puntero apunta a él', 'Para liberar memoria', 'Para que el código sea más rápido']}
+    correcta={1}
+    explicacion="El GC compacta el heap y mueve objetos. Un puntero a un objeto movido apuntaría a basura."
+  />
+</Ejercicios>

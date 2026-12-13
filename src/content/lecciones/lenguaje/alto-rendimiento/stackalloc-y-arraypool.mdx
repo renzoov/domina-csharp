@@ -1,0 +1,50 @@
+---
+titulo: '`stackalloc` y `ArrayPool`'
+linea: lenguaje
+seccion: alto-rendimiento
+tema: stackalloc-y-arraypool
+minutos: 7
+resumen: 'Dos formas de evitar asignaciones de arreglos temporales: stackalloc para búferes pequeños en la pila, y ArrayPool<T>.Shared para alquilar y devolver arreglos grandes.'
+intro: 'Muchas veces necesitas un arreglo solo por un momento: para formatear un número, leer un trozo de archivo, ordenar algo. Crear uno nuevo cada vez llena el heap de basura. Hay dos alternativas, según el tamaño.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## `stackalloc`: pequeño y en la pila
+
+```csharp
+Span<char> buffer = stackalloc char[64];
+if (numero.TryFormat(buffer, out int escritos))
+    Console.Out.Write(buffer[..escritos]);
+```
+
+`stackalloc` reserva memoria en la **pila** del método: no la ve el GC y se libera sola al salir. Es lo más rápido que hay, pero la pila es chica (alrededor de 1 MB): úsalo solo para tamaños pequeños y conocidos. Un patrón común:
+
+```csharp
+Span<byte> buffer = largo <= 256 ? stackalloc byte[256] : new byte[largo];
+```
+
+## `ArrayPool`: grande y reutilizable
+
+<Ejemplo id="20/arraypool" fijo />
+
+`ArrayPool<T>.Shared` guarda arreglos ya usados. `Rent(n)` te presta uno de al menos `n` elementos (puede ser más grande) y `Return` lo devuelve para la próxima vez. Mil préstamos reutilizan el mismo arreglo: 4 KB en lugar de 4 MB.
+
+<Nota titulo="Reglas del préstamo" tipo="cuidado">
+  - Devuélvelo siempre, en un `finally`.
+  - No lo uses después de devolverlo: otro código puede estar usándolo.
+  - Puede venir con datos viejos: no supongas que está en ceros.
+  - Usa solo los primeros `n` elementos: el arreglo puede ser más largo.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="sa-cual"
+    pregunta="Necesitas un búfer temporal de 1 MB para procesar un archivo. ¿Qué usas?"
+    opciones={['<code>stackalloc byte[1_048_576]</code>', '<code>ArrayPool&lt;byte&gt;.Shared.Rent(1_048_576)</code>', 'Una variable <code>static</code>', 'Un <code>string</code>']}
+    correcta={1}
+    explicacion="1 MB en la pila la desbordaría. El pool presta un arreglo grande sin crear uno nuevo cada vez."
+  />
+</Ejercicios>

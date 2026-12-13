@@ -1,0 +1,67 @@
+---
+titulo: ReadyToRun
+linea: por-dentro
+seccion: jit-y-aot
+tema: readytorun
+minutos: 7
+resumen: 'Código máquina precompilado dentro del .dll para acelerar el arranque: cómo funciona, cuánto pesa, por qué convive con el JIT (y Tier1 lo reemplaza), y por qué todo .NET viene compilado así.'
+intro: 'El JIT hace que cada método se compile al usarlo por primera vez. ¿Y si ya viniera compilado? <b>ReadyToRun</b> (R2R) guarda código máquina dentro del <code>.dll</code>, junto al IL, para saltarse el JIT al arrancar.'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Cómo se activa
+
+```bash
+dotnet publish -c Release -r win-x64 -p:PublishReadyToRun=true
+```
+
+El compilador **crossgen** (que usa el mismo RyuJIT) compila cada método por adelantado para la plataforma indicada y guarda el código en el `.dll`. El IL sigue ahí.
+
+En un «Hola, mundo»:
+
+| Publicación | `Saludo.dll` |
+|---|---|
+| Normal | 4 KB |
+| ReadyToRun | 16 KB |
+
+Cuatro veces más grande: el código máquina ocupa más que el IL.
+
+## Cómo se usa
+
+Al cargar un método, el runtime mira si tiene código R2R válido y lo usa directo, sin JIT. Pero:
+
+- El código R2R es **conservador**: no puede suponer el procesador exacto ni hacer ciertas optimizaciones entre ensamblados (un ensamblado puede actualizarse por separado).
+- Por eso cuenta como un nivel más: si el método se calienta, la compilación por niveles lo **recompila en Tier1** con todas las optimizaciones y PGO.
+- Si el código R2R no sirve (otra plataforma, una dependencia cambió), se usa el IL con el JIT como siempre.
+
+## ¿Ayuda?
+
+Medido en un equipo con Windows 10 y 4 núcleos, el «Hola, mundo» arrancó en unos 73 ms normal y 72 ms con R2R: **sin diferencia**. Tiene sentido: el programa tiene un solo método, y lo que tarda es el runtime, que **ya viene en ReadyToRun**. Todos los ensamblados de .NET (CoreLib, LINQ, ASP.NET Core) se distribuyen compilados así. R2R ayuda en aplicaciones grandes, con miles de métodos propios que se ejecutan al arrancar.
+
+<BajoElCapo titulo="Composite">
+  Con `PublishReadyToRunComposite`, la app y el framework se compilan juntos en una sola imagen, con optimizaciones entre ensamblados. Requiere publicar autocontenido, y se usa sobre todo en contenedores.
+</BajoElCapo>
+
+<Nota titulo="Los números de esta lección">
+  Los tamaños y tiempos son de una prueba real con el SDK 11.0.101, promediando 10 arranques; en otro equipo serán otros, pero la relación se mantiene.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="r2r-tier"
+    pregunta="Un método precompilado con ReadyToRun se llama un millón de veces. ¿Qué pasa?"
+    opciones={['Se usa siempre el código R2R', 'Se usa el código R2R al principio, y la compilación por niveles lo recompila en Tier1 optimizado', 'Se interpreta', 'Se vuelve a compilar en cada llamada']}
+    correcta={1}
+    explicacion="R2R reemplaza al Tier0, no al Tier1: sigue habiendo JIT para lo caliente."
+  />
+  <Opciones
+    id="r2r-hola"
+    pregunta="¿Por qué ReadyToRun casi no acelera un «Hola, mundo»?"
+    opciones={['Porque no funciona en consola', 'Porque el programa tiene un solo método y el runtime que carga ya viene precompilado', 'Porque el disco es lento', 'Porque desactiva el GC']}
+    correcta={1}
+    explicacion="El beneficio crece con la cantidad de código propio que corre al arrancar."
+  />
+</Ejercicios>

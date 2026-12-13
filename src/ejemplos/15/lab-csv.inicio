@@ -1,0 +1,13 @@
+using System.Globalization;
+
+string csv = """
+fecha,monto
+2026-11-03,120.50
+2026-11-15,80.00
+2026-12-01,45.25
+2026-12-20,210.00
+""";
+
+// Lee el CSV (saltando el encabezado) y muestra el total por mes, con formato «2026-11: 200.50».
+// Usa la cultura invariante para leer los montos.
+

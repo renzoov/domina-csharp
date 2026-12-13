@@ -1,0 +1,59 @@
+---
+titulo: Interfaces
+linea: lenguaje
+seccion: herencia-e-interfaces
+tema: interfaces
+minutos: 11
+resumen: 'Contratos que una clase promete cumplir: declarar e implementar interfaces, usar objetos distintos a través de la misma interfaz, implementar varias a la vez, e interfaces de .NET como IComparable.'
+intro: 'Una factura y un cliente no tienen nada en común, salvo que los dos se pueden exportar a CSV. No tiene sentido que hereden de una misma clase base. Una <b>interfaz</b> describe una capacidad («se puede exportar») que tipos sin relación pueden cumplir.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="7/interfaces" />
+
+- `interface IExportable` declara **qué** se puede hacer, sin decir cómo. Por convención, los nombres de interfaz empiezan con `I`.
+- `class Factura : IExportable` promete cumplir el contrato: está obligada a tener un `ExportarCsv()` público.
+- Una variable o una lista de tipo `IExportable` puede guardar cualquier objeto que la implemente. El bucle no sabe ni le importa si es una factura o un cliente.
+- Una clase puede implementar **muchas** interfaces (`Cliente` implementa dos), aunque herede de una sola clase.
+
+## Interfaces de .NET
+
+.NET está lleno de interfaces que, si las implementas, hacen que tus tipos funcionen con el resto de la plataforma:
+
+<Ejemplo id="7/icomparable" />
+
+`List.Sort()` no sabe ordenar versiones. Pero si `Version` implementa `IComparable<Version>`, `Sort` usa su `CompareTo` (negativo: va antes; cero: iguales; positivo: va después).
+
+| Interfaz | Para qué |
+|---|---|
+| `IComparable<T>` | Que tus objetos se puedan ordenar |
+| `IEquatable<T>` | Igualdad con tipo, sin boxing |
+| `IEnumerable<T>` | Que se puedan recorrer con `foreach` y LINQ (sección 14) |
+| `IDisposable` | Que tengan recursos que liberar con `using` (sección 16) |
+
+<Nota titulo="¿Clase abstracta o interfaz?">
+  Una **clase abstracta** es para una familia de tipos que comparten código y la relación «es un» (todo `PagoTarjeta` es un `Pago`). Una **interfaz** es para una capacidad que tipos distintos pueden tener («se puede exportar», «se puede comparar»). En la duda, empieza con una interfaz: no consume la única herencia de la clase.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="int-predice"
+    ejemplo="7/icomparable"
+    explicacion="<code>CompareTo</code> compara primero la versión mayor y, si empatan, la menor. Por eso 8.0 va antes que 8.1, y 11.0 al final aunque «11» sea menor que «6» como texto."
+  />
+  <Opciones
+    id="int-varias"
+    pregunta="¿Cuántas interfaces puede implementar una clase?"
+    opciones={['Ninguna, si ya hereda de una clase', 'Solo una', 'Todas las que quiera', 'Dos como máximo']}
+    correcta={2}
+    explicacion="Una clase hereda de una sola clase, pero puede implementar cualquier cantidad de interfaces: <code>class A : Base, IUno, IDos, ITres</code>."
+  />
+</Ejercicios>

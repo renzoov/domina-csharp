@@ -1,0 +1,56 @@
+---
+titulo: Collection expressions
+linea: lenguaje
+seccion: colecciones
+tema: collection-expressions
+minutos: 8
+resumen: 'Una sola sintaxis entre corchetes para crear cualquier colección: arreglos, listas, conjuntos y spans; el operador de propagación ..; y los argumentos con with() de C# 15.'
+intro: 'Durante años, cada colección se creaba distinto: <code>new int[] { 1, 2 }</code>, <code>new List&lt;int&gt; { 1, 2 }</code>, <code>Array.Empty&lt;int&gt;()</code>… Desde C# 12, todas se crean igual: con corchetes.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Corchetes para todo
+
+<Ejemplo id="4/colecciones-expresion" />
+
+`[1, 2, 3]` no tiene un tipo por sí solo: toma el tipo de **destino**, el de la variable o parámetro donde lo pones. Por eso no se puede usar con `var` (`var x = [1, 2];` no compila: ¿arreglo, lista o conjunto?).
+
+- `[]` es una colección vacía, de cualquier tipo.
+- `.. otra` **propaga** los elementos de otra colección dentro de la nueva. Puedes mezclar varias propagaciones con elementos sueltos.
+- Con `HashSet` se respetan sus reglas: el 6 repetido queda una vez.
+
+<Nuevo version="C# 12" titulo="Collection expressions">
+  Llegaron en C# 12 (.NET 8) y reemplazan a los inicializadores anteriores. Las formas viejas (`new[] { … }`, `new List<int> { … }`) siguen funcionando, y las vas a ver en código existente.
+</Nuevo>
+
+## Argumentos con `with`
+
+<Ejemplo id="4/colecciones-con" />
+
+<Nuevo version="C# 15" titulo="Argumentos en collection expressions">
+  Hasta C# 14, una collection expression no podía pasarle argumentos al constructor de la colección, como la capacidad inicial o un comparador. Desde C# 15, el primer elemento puede ser `with(…)`, con los argumentos del constructor. En el ejemplo, el conjunto compara sin distinguir mayúsculas, así que «Ada» y «ADA» son el mismo nombre.
+</Nuevo>
+
+<BajoElCapo titulo="El compilador elige cómo construirla">
+  Como la sintaxis no dice cómo crear la colección, el compilador elige la forma más eficiente para cada tipo. Para un arreglo de constantes, puede copiar los datos directamente desde el ensamblado. Para un `List<T>` con propagaciones, calcula el tamaño final y reserva el espacio una sola vez. Para `[]` en un `IEnumerable<T>`, usa una instancia vacía compartida, sin asignar memoria.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="ce-predice"
+    ejemplo="4/colecciones-expresion"
+    explicacion="La propagación inserta todos los elementos en orden: 0, el arreglo (1 2 3), la lista (4 5), el conjunto (6 7, sin el repetido) y 10. El arreglo vacío tiene largo 0, el conjunto 2 elementos y el span 2."
+  />
+  <Opciones
+    id="ce-var"
+    pregunta="¿Por qué <code>var numeros = [1, 2, 3];</code> no compila?"
+    opciones={['Porque los corchetes solo sirven para arreglos', 'Porque una collection expression necesita un tipo de destino, y <code>var</code> no lo da', 'Porque falta <code>new</code>', 'Porque los números necesitan comillas']}
+    correcta={1}
+    explicacion="La misma expresión puede ser un <code>int[]</code>, una <code>List&lt;int&gt;</code> o un <code>HashSet&lt;int&gt;</code>. Hay que escribir el tipo: <code>int[] numeros = [1, 2, 3];</code>."
+  />
+</Ejercicios>

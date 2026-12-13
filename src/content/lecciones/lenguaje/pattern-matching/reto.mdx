@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Pattern matching'
+linea: lenguaje
+seccion: pattern-matching
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto de la sección 9: patrones de tipo, propiedad, posicionales, relacionales, lógicos y de lista, y switch exhaustivo.'
+intro: 'Los patrones convierten cadenas de <code>if</code> en tablas que se leen de un vistazo. Estos casos piden leerlas, y escribir una.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto9-predice"
+    ejemplo="retos/r9-predice"
+    explicacion="Cada valor prueba los brazos en orden: los patrones de lista miran la forma del arreglo, el posicional mira la tupla, y el relacional el número."
+    pistas={['El primer brazo que coincide gana.', '<code>[_, .., 0]</code> es «al menos dos elementos y el último es 0».']}
+  />
+  <Opciones
+    id="reto9-orden"
+    pregunta="En un <code>switch</code>, ¿qué pasa si pones <code>_ =&gt; …</code> como primer brazo?"
+    opciones={['Nada especial', 'El compilador da error: los brazos de abajo nunca se alcanzarían', 'Se prueba al final de todos modos', 'Solo funciona con enums']}
+    correcta={1}
+    explicacion="El descarte coincide con todo. Cualquier brazo después de él es inalcanzable, y el compilador lo marca como error (CS8510)."
+  />
+  <Laboratorio
+    id="reto9-lab"
+    ejemplo="retos/r9-triangulo"
+    enunciado="Clasifica cada triángulo con un <code>switch</code> sobre la tupla de sus lados: «no es un triángulo» si algún lado es 0 o negativo, «equilátero», «isósceles» o «escaleno»."
+    explicacion="Primero los inválidos (con patrones relacionales en cada posición), después los tres lados iguales, después dos iguales, y el resto es escaleno."
+    pistas={['<code>(&lt;= 0, _, _) or (_, &lt;= 0, _) or (_, _, &lt;= 0)</code> atrapa los inválidos.', 'Para comparar lados entre sí, usa <code>var (a, b, c) when a == b &amp;&amp; b == c</code>.']}
+  />
+</Ejercicios>

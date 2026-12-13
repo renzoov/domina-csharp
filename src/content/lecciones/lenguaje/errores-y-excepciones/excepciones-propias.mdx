@@ -1,0 +1,50 @@
+---
+titulo: Excepciones propias
+linea: lenguaje
+seccion: errores-y-excepciones
+tema: excepciones-propias
+minutos: 8
+resumen: 'Crear un tipo de excepción para un error de tu dominio: heredar de Exception, agregar datos útiles, el nombre terminado en Exception y cuándo vale la pena.'
+intro: 'Cuando una regla de tu programa se rompe, como intentar retirar más dinero del que hay, puede que ninguna excepción de .NET la describa bien. Puedes crear la tuya, con su nombre y con los datos que necesita quien la atrape.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="5/excepcion-propia" />
+
+Una excepción propia es una clase que **hereda** de `Exception` (la herencia la verás en la sección 7; aquí basta con el `: Exception(…)`):
+
+- El nombre termina en `Exception`, por convención: `SaldoInsuficienteException`.
+- Le pasa el mensaje a `Exception`, así `Message` funciona como en cualquier otra.
+- Puede tener **propiedades propias**, como `Faltante`, para que quien la atrape no tenga que sacar datos del texto del mensaje.
+
+Quien llama puede atraparla por su tipo exacto, separada de cualquier otro error.
+
+## ¿Cuándo vale la pena?
+
+- Cuando quien llama necesita **reaccionar distinto** a ese error que a los demás: mostrar un mensaje concreto, ofrecer otra opción.
+- Cuando el error necesita **datos** propios.
+
+Si nadie va a atraparla por separado, alcanza con una de .NET con un buen mensaje, como `InvalidOperationException`.
+
+<Nota titulo="Pocas y con sentido">
+  Una librería con una excepción para cada cosa es tan difícil de usar como una sin ninguna. Un buen criterio es una excepción por cada decisión distinta que tenga que tomar quien llama.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="propia-predice"
+    ejemplo="5/excepcion-propia"
+    explicacion="El retiro supera el saldo, así que <code>Retirar</code> lanza la excepción propia. El <code>catch</code> la atrapa por su tipo y usa su mensaje y su propiedad <code>Faltante</code> (80 − 50)."
+  />
+  <Opciones
+    id="propia-nombre"
+    pregunta="¿Cuál es el mejor nombre para una excepción que indica que un producto no tiene stock?"
+    opciones={['<code>SinStock</code>', '<code>ErrorStock</code>', '<code>SinStockException</code>', '<code>StockError</code>']}
+    correcta={2}
+    explicacion="La convención de .NET es terminar el nombre de toda excepción en <code>Exception</code>."
+  />
+</Ejercicios>

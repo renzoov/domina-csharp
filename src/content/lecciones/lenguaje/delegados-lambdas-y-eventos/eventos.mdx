@@ -1,0 +1,47 @@
+---
+titulo: Eventos
+linea: lenguaje
+seccion: delegados-lambdas-y-eventos
+tema: eventos
+minutos: 9
+resumen: 'Avisar a otros objetos que algo pasó: declarar un event con EventHandler<T>, suscribirse con +=, dispararlo con ?.Invoke, por qué un evento protege a su delegado, y desuscribirse.'
+intro: 'Un horno no sabe quién quiere enterarse de que llegó a la temperatura: una alarma, una app del celular, un registro. Con un <b>evento</b>, el horno avisa «llegué», y cada interesado se suscribe por su cuenta.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="12/eventos" />
+
+- `public event EventHandler<TemperaturaEventArgs>? TemperaturaAlcanzada;` declara el evento. `EventHandler<T>` es el delegado estándar de .NET para eventos: recibe quién lo disparó (`object? sender`) y los datos (`T`, que hereda de `EventArgs`).
+- Los interesados se **suscriben** con `+=`: una lambda o un método con la firma correcta.
+- El horno **dispara** el evento con `TemperaturaAlcanzada?.Invoke(this, …)`. El `?.` evita el error si nadie está suscrito.
+
+## ¿Por qué `event` y no un delegado público?
+
+<Ejemplo id="12/evento-error" />
+
+Un evento es un delegado **protegido**: desde afuera solo se puede usar `+=` y `-=`. Nadie más puede dispararlo ni borrar a todos los suscriptores con `= null`. Solo la clase que lo declara puede invocarlo.
+
+<Nota titulo="Desuscríbete" tipo="cuidado">
+  Un evento guarda una referencia a cada suscriptor. Si un objeto de vida corta se suscribe al evento de uno de vida larga y nunca hace `-=`, queda vivo para siempre: es la fuga de memoria que viste en la línea «Por dentro». Desuscribirse en el `Dispose()` del suscriptor es la práctica habitual.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="ev-predice"
+    ejemplo="12/eventos"
+    explicacion="El horno escribe cada paso del calentamiento y, al terminar, dispara el evento: se ejecutan los dos suscriptores en el orden en que se suscribieron."
+  />
+  <Detective
+    id="ev-detective"
+    ejemplo="12/evento-error"
+    pregunta="¿Qué dice el error?"
+    opciones={['Que el evento no existe', 'Que desde fuera de <code>Horno</code> un evento solo admite <code>+=</code> y <code>-=</code>', 'Que falta <code>EventArgs</code>', 'Que <code>Action</code> no sirve para eventos']}
+    correcta={1}
+    explicacion="Asignar o invocar un evento solo se puede dentro de la clase que lo declara. Es justamente la protección que agrega <code>event</code>."
+  />
+</Ejercicios>

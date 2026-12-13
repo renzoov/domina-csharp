@@ -1,0 +1,69 @@
+---
+titulo: P/Invoke
+linea: lenguaje
+seccion: alto-rendimiento
+tema: p-invoke
+minutos: 8
+resumen: 'Llamar a funciones de librerías nativas (C, la API de Windows, libc) desde C#: [LibraryImport] con su generador de código, [DllImport], el marshalling de tipos, y NativeLibrary para cargar librerías.'
+intro: 'A veces la funcionalidad que necesitas está en una librería escrita en C o C++: la API del sistema operativo, un motor de física, un driver. <b>P/Invoke</b> (Platform Invoke) permite llamarla desde C# como si fuera un método más.'
+---
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+Se declara un método `static partial` (o `extern`) con la firma de la función nativa, y se marca con la librería que la contiene:
+
+```csharp
+using System.Runtime.InteropServices;
+
+Console.WriteLine($"Milisegundos desde que arrancó Windows: {Nativo.GetTickCount64()}");
+Console.WriteLine($"Largo de «hola» según C: {Nativo.strlen("hola")}");
+
+static partial class Nativo
+{
+    [LibraryImport("kernel32.dll")]
+    public static partial ulong GetTickCount64();
+
+    [LibraryImport("msvcrt.dll", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial nuint strlen(string texto);
+}
+```
+
+<Nuevo version=".NET 7" titulo="LibraryImport">
+  Antes se usaba `[DllImport]` con `extern`, y el runtime generaba el código de conversión al ejecutar. `[LibraryImport]` lo genera al compilar con un generador de código: más rápido al arrancar, se puede revisar, y es compatible con Native AOT.
+</Nuevo>
+
+## Marshalling
+
+Los tipos de .NET y los de C no son iguales. Convertirlos se llama **marshalling**:
+
+| C | C# |
+|---|---|
+| `int`, `int32_t` | `int` |
+| `long long`, `uint64_t` | `long`, `ulong` |
+| `size_t` | `nuint` |
+| `char*` (UTF-8) | `string` con `StringMarshalling.Utf8` |
+| `void*`, handles | `nint` o un `SafeHandle` |
+| `struct` | Un `struct` con `[StructLayout(LayoutKind.Sequential)]` |
+
+Los tipos *blittable* (que tienen la misma representación en los dos lados, como `int` o un `struct` de números) se pasan sin conversión: es lo más rápido.
+
+<BajoElCapo titulo="El costo de cruzar" mas="/por-dentro/el-clr/como-se-llama-a-un-metodo" masTitulo="Cómo se llama a un método">
+  Cada llamada nativa pasa por un *stub* que convierte los argumentos, avisa al GC que el hilo sale del código administrado y lo vuelve a avisar al regresar. Son decenas de nanosegundos: insignificante para llamadas ocasionales, notable en un bucle de millones. Por eso conviene pocas llamadas que hagan mucho.
+</BajoElCapo>
+
+<Nota titulo="No se puede ejecutar aquí">
+  El código nativo depende del sistema operativo (`kernel32.dll` existe solo en Windows) y el navegador no permite cargar librerías nativas. El ejemplo de arriba funciona en un proyecto de consola en Windows. En Linux, la librería de C es `libc`.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="pi-lib"
+    pregunta="¿Qué ventaja tiene <code>[LibraryImport]</code> sobre <code>[DllImport]</code>?"
+    opciones={['Permite llamar a cualquier lenguaje', 'Genera el código de marshalling al compilar: más rápido al arrancar y compatible con Native AOT', 'No necesita la librería nativa', 'Funciona en el navegador']}
+    correcta={1}
+    explicacion="El código de conversión queda en tu ensamblado en lugar de generarse al ejecutar."
+  />
+</Ejercicios>

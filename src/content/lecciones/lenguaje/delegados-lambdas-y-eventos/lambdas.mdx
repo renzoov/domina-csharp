@@ -1,0 +1,44 @@
+---
+titulo: Lambdas
+linea: lenguaje
+seccion: delegados-lambdas-y-eventos
+tema: lambdas
+minutos: 9
+resumen: 'Funciones sin nombre escritas donde se usan: la sintaxis =>, lambdas de expresión y de bloque, inferencia de tipos de los parámetros, y lambdas static.'
+intro: 'Para ordenar nombres por largo, no quieres declarar un método <code>CompararPorLargo</code> que vas a usar una sola vez. Una <b>lambda</b> es una función sin nombre que escribes justo donde la necesitas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="12/lambdas" />
+
+`(a, b) => a.Length.CompareTo(b.Length)` se lee «dados `a` y `b`, devuelve la comparación de sus largos». Partes:
+
+- A la izquierda de `=>`, los **parámetros**. Con uno solo, los paréntesis son opcionales: `n => n.Length > 4`. Sin parámetros: `() => …`.
+- A la derecha, el **cuerpo**: una expresión (cuyo valor se devuelve) o un bloque `{ … }` con `return`, como `divisible`.
+- Los tipos de los parámetros casi nunca se escriben: el compilador los deduce del delegado esperado. `Array.Sort` espera un `Comparison<string>`, así que `a` y `b` son `string`.
+
+Una lambda se convierte en un delegado (`Func`, `Action` o el que espere el método), así que puedes guardarla en una variable o pasarla como argumento.
+
+<Nota titulo="Lambdas static">
+  `static s => …` le prohíbe a la lambda usar variables de afuera. Si por error usa una, no compila. Es útil para asegurarte de que no hay capturas, que es el tema de la próxima lección.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="lam-predice"
+    ejemplo="12/lambdas"
+    explicacion="El ordenamiento usa el largo: Ada (3), Grace y Linus (5), Bjarne y Anders (6); entre iguales, el orden no está garantizado, pero aquí se mantiene. El filtro deja los de más de 4 letras."
+  />
+  <Laboratorio
+    id="lam-lab"
+    ejemplo="12/lab-filtro"
+    enunciado="Completa los tres filtros con lambdas. El tercero tiene que usar los otros dos."
+    explicacion="Una lambda puede llamar a otros delegados: <code>p =&gt; baratos(p) &amp;&amp; enStock(p)</code>."
+    pistas={['<code>p =&gt; p.Precio &lt; 50m</code>', 'Los delegados se llaman como métodos: <code>baratos(p)</code>.']}
+  />
+</Ejercicios>

@@ -1,0 +1,3 @@
+Dinero { Monto = 25.00, Moneda = USD }
+True
+Dinero { Monto = 19.99, Moneda = EUR }

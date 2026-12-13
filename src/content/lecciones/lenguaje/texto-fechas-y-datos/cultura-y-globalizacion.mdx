@@ -1,0 +1,53 @@
+---
+titulo: Cultura y globalización
+linea: lenguaje
+seccion: texto-fechas-y-datos
+tema: cultura-y-globalizacion
+minutos: 9
+resumen: 'CultureInfo y cómo cambia números, moneda, fechas y comparaciones según el país; el error de leer «3,5» con la cultura equivocada; la cultura invariante; y StringComparison.Ordinal.'
+intro: 'En Perú, mil doscientos con cincuenta se escribe 1,234.50; en España, 1.234,50. Un programa que lee o escribe números sin pensar en la <b>cultura</b> funciona en tu computadora y falla en la de otro.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="15/cultura" />
+
+Un `CultureInfo` describe las costumbres de un idioma y país: separador decimal y de miles, símbolo y posición de la moneda, nombres de días y meses, formato de fecha. Se nombra con el idioma y el país: `es-PE`, `es-ES`, `en-US`.
+
+Cada `ToString`, `Parse` y la interpolación usan la **cultura actual** (`CultureInfo.CurrentCulture`), que viene del sistema operativo, salvo que les pases otra.
+
+## Leer números: la trampa
+
+<Ejemplo id="15/cultura-parse" />
+
+- Con `es-ES`, «3,5» es tres y medio.
+- Con `es-PE`, la coma separa miles: «3,5» se lee como **35**, sin error. Es el peor tipo de fallo: datos incorrectos en silencio.
+- **`CultureInfo.InvariantCulture`** es una cultura fija, basada en el inglés, que no cambia con el equipo. Úsala para todo lo que leen o escriben **programas**: archivos, JSON, configuración, bases de datos.
+
+## Comparar textos
+
+- `StringComparison.Ordinal` compara los códigos de los caracteres: rápido y predecible. «á» va después de «z».
+- Una comparación con cultura sigue las reglas del idioma: «árbol» va antes que «zorro».
+- Las culturas cambian incluso mayúsculas: en turco, la «İ» mayúscula con punto pasa a «i».
+
+<Nota titulo="Regla práctica" tipo="cuidado">
+  Para mostrar al usuario, usa su cultura. Para todo lo demás (identificadores, claves, archivos, protocolos), `InvariantCulture` para números y fechas, y `Ordinal` u `OrdinalIgnoreCase` para comparar textos.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="cul-predice"
+    ejemplo="15/cultura-parse"
+    explicacion="Con es-ES la coma es decimal (3.5); con es-PE es separador de miles (35). En ordinal, «á» tiene un código mayor que «z»; con la cultura española, «árbol» va primero. La i turca y la comparación sin mayúsculas dan <code>True</code>."
+  />
+  <Opciones
+    id="cul-archivo"
+    pregunta="Tu programa guarda precios en un archivo CSV que leerá otro programa. ¿Qué cultura usas para escribirlos?"
+    opciones={['La del usuario', '<code>CultureInfo.InvariantCulture</code>', 'es-PE siempre', 'Da igual']}
+    correcta={1}
+    explicacion="Un archivo que leen programas necesita un formato fijo, que no dependa de dónde se ejecuta."
+  />
+</Ejercicios>

@@ -1,0 +1,55 @@
+---
+titulo: Bloques `extension`
+linea: lenguaje
+seccion: extensiones
+tema: bloques-extension
+minutos: 9
+resumen: 'La sintaxis de C# 14 para extensiones: el bloque extension(receptor), propiedades de extensión, miembros estáticos y operadores de extensión, y bloques genéricos.'
+intro: 'Durante 17 años solo se pudieron extender <b>métodos</b>. ¿Una propiedad <code>frase.Palabras</code>? Imposible: había que escribir <code>frase.Palabras()</code>. C# 14 agregó una sintaxis nueva, los bloques <code>extension</code>, que permiten extender casi cualquier miembro.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="13/bloque-extension" />
+
+Dentro de una clase `static`, `extension(string s) { … }` abre un bloque: todo lo que declares adentro extiende `string`, y `s` es el objeto sobre el que se llama. Ya no hace falta repetir `this string s` en cada método.
+
+- **Propiedades de extensión**: `public int Palabras => …;` se usa como `frase.Palabras`, sin paréntesis.
+- **Métodos**: igual que antes, pero sin el primer parámetro.
+- **Miembros estáticos**: con `extension(string)` (sin nombre de variable), los miembros se llaman sobre el tipo: `string.Repetir("ab", 3)`.
+- **Genéricos**: `extension<T>(IEnumerable<T> fuente)` extiende cualquier secuencia.
+
+<Nuevo version="C# 14" titulo="Bloques extension">
+  Los bloques `extension` llegaron en C# 14 con .NET 10. Los métodos de extensión clásicos siguen funcionando, y las dos formas son compatibles: puedes pasar uno al bloque nuevo sin cambiar el código que lo llama.
+</Nuevo>
+
+## Operadores de extensión
+
+<Ejemplo id="13/operador-extension" />
+
+Un bloque `extension(Punto)` puede declarar operadores. Ahora `a + b` funciona con un tipo que no definía `+`. También sirve para dar operadores a tipos de otras librerías.
+
+<Nota titulo="Siguen sin poder guardar datos">
+  Una extensión no puede agregar **campos**: las propiedades de extensión se calculan a partir de lo que el objeto ya tiene. Si necesitas guardar algo nuevo por cada objeto, hace falta otra técnica (como un diccionario o `ConditionalWeakTable`).
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="be-estatico"
+    pregunta="¿Cómo declaras un miembro que se llame sobre el tipo (como <code>string.Repetir(…)</code>) en vez de sobre un objeto?"
+    opciones={['<code>extension(string s) { public static … }</code>', '<code>extension(string) { public static … }</code>, sin nombre de variable', 'No se puede', 'Con <code>this static string</code>']}
+    correcta={1}
+    explicacion="Sin variable no hay objeto: el bloque solo puede tener miembros estáticos, que se llaman sobre el tipo."
+  />
+  <Laboratorio
+    id="be-lab"
+    ejemplo="13/lab-extension"
+    enunciado="Escribe bloques <code>extension</code> con una propiedad <code>Rango</code> y un método <code>MayoresA</code> para <code>int[]</code>, y un método <code>EsPalindromo</code> para <code>string</code>."
+    explicacion="Un bloque por tipo receptor. Dentro, la variable del bloque (<code>xs</code>, <code>s</code>) es el objeto."
+    pistas={['<code>extension(int[] xs) { public int Rango =&gt; xs.Max() - xs.Min(); … }</code>', 'Un palíndromo se lee igual al revés: <code>s.SequenceEqual(s.Reverse())</code>.']}
+  />
+</Ejercicios>

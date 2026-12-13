@@ -1,0 +1,26 @@
+---
+// Fondo del sitio (fondo 3, «Pistas con pulso»): pistas de cobre que entran por los bordes y un pulso
+// de luz que las recorre. Fijo detrás de todo y muy tenue, para no competir con el texto ni con los
+// diagramas. Con movimiento reducido, el pulso no corre.
+let derecha = '';
+for (let i = 0; i < 9; i++) { const y = 60 + i * 58; derecha += `M${760 + i * 18},${y} H${1010 - i * 6} L${1040 - i * 6},${y + 32} H1240 `; }
+let izquierda = '';
+for (let i = 0; i < 5; i++) { const y = 640 + i * 46; izquierda += `M-40,${y} H${120 + i * 14} L${150 + i * 14},${y - 30} H${330 - i * 22} `; }
+---
+<div class="fondo" aria-hidden="true">
+  <svg width="100%" height="100%" viewBox="0 0 1200 900" preserveAspectRatio="xMaxYMid slice">
+    <path d={`${derecha} ${izquierda}`} fill="none" stroke="var(--pista)" stroke-width="2.5" />
+    <path class="pulso p1" d={derecha} fill="none" stroke="var(--acento)" stroke-width="2.5" />
+    <path class="pulso p2" d={izquierda} fill="none" stroke="var(--l2)" stroke-width="2.5" />
+  </svg>
+</div>
+
+<style>
+  .fondo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .pulso { opacity: .35; }
+  .p1 { stroke-dasharray: 14 560; animation: correr1 5s linear infinite; }
+  .p2 { stroke-dasharray: 14 420; animation: correr2 6s linear infinite; }
+  @keyframes correr1 { to { stroke-dashoffset: -574; } }
+  @keyframes correr2 { to { stroke-dashoffset: -434; } }
+  @media (prefers-reduced-motion: reduce) { .pulso { display: none; } }
+</style>

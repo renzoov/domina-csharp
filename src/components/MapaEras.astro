@@ -1,0 +1,64 @@
+---
+// Las cuatro ramas de .NET en el tiempo, de 1996 a hoy, como pistas paralelas de una placa. La rama de
+// la lección actual se enciende; las demás quedan de fondo para ubicarse.
+interface Props { actual?: 'antes' | 'framework' | 'mono' | 'core' | 'net' | 'csharp' }
+const { actual } = Astro.props;
+const DESDE = 1996, HASTA = 2027;
+const X0 = 150, X1 = 780;
+const x = (anio: number) => X0 + ((anio - DESDE) / (HASTA - DESDE)) * (X1 - X0);
+const RAMAS = [
+  { id: 'antes', n: 'Antes de .NET', desde: 1996, hasta: 2002, hitos: [[1996, 'Java en Windows'], [2000, 'Anuncio']] },
+  { id: 'framework', n: '.NET Framework', desde: 2002, hasta: 2027, hitos: [[2002, '1.0'], [2005, '2.0'], [2010, '4.0'], [2019, '4.8']] },
+  { id: 'mono', n: 'Mono y Xamarin', desde: 2004, hasta: 2024, hitos: [[2004, 'Mono 1.0'], [2011, 'Xamarin'], [2016, 'Microsoft']] },
+  { id: 'core', n: '.NET Core', desde: 2016, hasta: 2020, hitos: [[2016, '1.0'], [2019, '3.0']] },
+  { id: 'net', n: 'Un solo .NET', desde: 2020, hasta: 2027, hitos: [[2020, '5'], [2023, '8'], [2026, '11']] },
+] as const;
+const ANIOS = [2000, 2005, 2010, 2015, 2020, 2025];
+---
+<figure class="eras" aria-label="Mapa de las ramas de .NET entre 1996 y 2026">
+  <svg viewBox="0 0 800 236" role="img" aria-label={`Ramas de .NET en el tiempo${actual ? '; resaltada la de esta lección' : ''}`}>
+    {ANIOS.map((a) => (
+      <g>
+        <line class="guia" x1={x(a)} x2={x(a)} y1="14" y2="206" />
+        <text class="anio" x={x(a)} y="226">{a}</text>
+      </g>
+    ))}
+    {RAMAS.map((r, i) => {
+      const y = 34 + i * 40;
+      const activa = actual === r.id || actual === 'csharp';
+      return (
+        <g class:list={['rama', { activa, apagada: actual && !activa }]}>
+          <text class="nombre" x="10" y={y + 4}>{r.n}</text>
+          <line class="pista" x1={x(r.desde)} x2={x(r.hasta)} y1={y} y2={y} />
+          {r.id === 'framework' && <line class="pista sigue" x1={x(2019.5)} x2={x(2027)} y1={y} y2={y} />}
+          {r.hitos.map(([a, t]) => (
+            <g>
+              <rect class="via" x={x(a) - 5} y={y - 5} width="10" height="10" rx="2" />
+              <text class="hito" x={x(a)} y={y - 11}>{t}</text>
+            </g>
+          ))}
+        </g>
+      );
+    })}
+  </svg>
+  <figcaption class="e-pie">.NET Framework sigue con soporte como parte de Windows, pero desde 2019 no recibe versiones nuevas (la línea punteada).</figcaption>
+</figure>
+
+<style>
+  .eras { margin: 22px 0; max-width: min(100%, 900px); border: 1px solid var(--borde); border-radius: var(--radio); background: var(--mapa-fondo); padding: 10px 12px 8px; }
+  svg { display: block; width: 100%; height: auto; }
+  @media (max-width: 640px) { .eras { overflow-x: auto; } .eras svg { min-width: 600px; } }
+  .guia { stroke: var(--borde); stroke-width: 1; stroke-dasharray: 2 4; }
+  .anio { font: 600 11px var(--mono); fill: var(--texto-3); text-anchor: middle; }
+  .nombre { font: 700 12px var(--titulo); fill: var(--texto-2); }
+  .pista { stroke: var(--l2); stroke-width: 5; stroke-linecap: round; }
+  .pista.sigue { stroke-dasharray: 3 6; stroke-width: 3; }
+  .via { fill: var(--fondo); stroke: var(--l2); stroke-width: 2; }
+  .hito { font: 600 10px var(--mono); fill: var(--texto-3); text-anchor: middle; }
+  .rama { transition: opacity .3s; }
+  .apagada { opacity: .38; }
+  .activa .pista { stroke: var(--acento); filter: drop-shadow(0 0 4px var(--acento)); }
+  .activa .via { stroke: var(--acento); }
+  .activa .hito, .activa .nombre { fill: var(--texto); }
+  .e-pie { margin-top: 4px; font-size: .8rem; color: var(--texto-3); }
+</style>

@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Clases y objetos'
+linea: lenguaje
+seccion: clases-y-objetos
+tema: reto
+minutos: 12
+reto: true
+resumen: 'Reto de la sección 6: clases, objetos y referencias, propiedades, constructores, init y required, static y acceso.'
+intro: 'Diseñar una clase es decidir qué sabe, qué hace y qué deja ver. Estos casos piden diseñar una, y entender exactamente qué pasa con sus objetos en la memoria.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto6-predice"
+    ejemplo="retos/r6-predice"
+    explicacion="<code>Renombrar</code> recibe una copia de la referencia: cambia el nombre del mismo objeto, pero reasignar el parámetro no afecta a <code>a</code>. El contador <code>static</code> cuenta las tres creaciones."
+    pistas={['Un parámetro de tipo clase recibe una copia de la referencia, no del objeto.', 'Asignar un objeto nuevo al parámetro solo cambia a dónde apunta la copia.']}
+  />
+  <Opciones
+    id="reto6-diseno"
+    pregunta="Una clase <code>Pedido</code> tiene una lista de líneas. ¿Cuál es el mejor diseño?"
+    opciones={['<code>public List&lt;Linea&gt; Lineas;</code>', 'Un campo <code>private</code> con la lista, un método <code>Agregar(Linea)</code> que valida y una propiedad <code>IReadOnlyList&lt;Linea&gt; Lineas</code>', 'Una propiedad <code>public List&lt;Linea&gt; Lineas { get; set; }</code>', 'Una lista <code>static</code>']}
+    correcta={1}
+    explicacion="Así nadie puede agregar líneas sin pasar por la validación, ni reemplazar la lista entera. Desde afuera se puede leer, pero no modificar."
+  />
+  <Laboratorio
+    id="reto6-lab"
+    ejemplo="retos/r6-cuenta"
+    enunciado="Completa la clase <code>Cuenta</code>: el saldo solo se lee desde afuera, <code>Depositar</code> rechaza montos que no sean positivos y <code>Retirar</code> devuelve <code>false</code> si no alcanza el saldo."
+    explicacion="<code>{ get; private set; }</code> deja leer el saldo pero no escribirlo desde afuera. La validación va en cada método."
+    pistas={['<code>public decimal Saldo { get; private set; }</code>', 'Para el monto inválido: <code>ArgumentOutOfRangeException.ThrowIfNegativeOrZero(monto);</code>']}
+  />
+</Ejercicios>

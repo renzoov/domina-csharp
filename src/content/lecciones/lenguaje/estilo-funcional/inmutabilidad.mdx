@@ -1,0 +1,49 @@
+---
+titulo: Inmutabilidad
+linea: lenguaje
+seccion: estilo-funcional
+tema: inmutabilidad
+minutos: 9
+resumen: 'Por qué los datos que no cambian hacen el código más fácil de razonar: el problema de compartir objetos mutables, records con with, colecciones inmutables, y métodos que devuelven valores nuevos en vez de modificar.'
+intro: 'El estilo funcional tiene una idea central: en lugar de <b>cambiar</b> datos, crear datos <b>nuevos</b>. Parece un desperdicio, pero elimina una categoría entera de errores: los de «alguien cambió esto y no me enteré».'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## El problema
+
+<Ejemplo id="17/mutable-problema" />
+
+Dos sorpresas: `copia` no era una copia (es el mismo objeto), y un método llamado `Calcular` borró el carrito. Con objetos mutables compartidos, para saber qué vale algo hay que conocer **todo** el código que pudo tocarlo.
+
+## La alternativa
+
+<Ejemplo id="17/inmutable" />
+
+- `Carrito` es un record con una `ImmutableList` (sección 4). Nada puede cambiarlo.
+- `Agregar` no modifica: **devuelve un carrito nuevo** con `with`. El original sigue igual.
+- Cada versión (`carrito`, `c1`, `c2`) es una foto fija. Puedes pasarla a cualquier método, guardarla o compartirla entre hilos sin miedo.
+
+Es la misma idea que `string` (sección 15): `ToUpper` devuelve uno nuevo. Y es lo que hace LINQ: `Where` no toca la lista original.
+
+<Nota titulo="¿Y el costo?">
+  Crear objetos nuevos cuesta, pero menos de lo que parece: las colecciones inmutables comparten la estructura que no cambia, y el GC de .NET recoge muy rápido los objetos de vida corta. Donde el rendimiento importa de verdad (un bucle caliente), la mutación local está bien. La regla práctica: **inmutable hacia afuera**, mutable solo dentro de un método si hace falta.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="inm-predice"
+    ejemplo="17/inmutable"
+    explicacion="Cada <code>Agregar</code> devuelve un carrito nuevo: el original sigue vacío, <code>c1</code> tiene un elemento y <code>c2</code> dos. <code>with</code> cambia el descuento solo en la copia."
+  />
+  <Opciones
+    id="inm-ventaja"
+    pregunta="¿Cuál es la principal ventaja de pasar un objeto inmutable a un método?"
+    opciones={['Es más rápido', 'Sabes que el método no puede cambiarlo, sin leer su código', 'Ocupa menos memoria', 'No hace falta <code>new</code>']}
+    correcta={1}
+    explicacion="La inmutabilidad hace que el código se pueda entender por partes: lo que recibe un método no cambia por detrás."
+  />
+</Ejercicios>

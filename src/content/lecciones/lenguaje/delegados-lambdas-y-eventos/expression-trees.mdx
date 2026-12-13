@@ -1,0 +1,49 @@
+---
+titulo: Expression trees
+linea: lenguaje
+seccion: delegados-lambdas-y-eventos
+tema: expression-trees
+minutos: 9
+resumen: 'Una lambda como datos en vez de como código: Expression<Func<…>>, recorrer su árbol, compilarla, construirla pieza por pieza, y por qué Entity Framework la necesita para traducir C# a SQL.'
+intro: 'La misma lambda <code>x =&gt; x &gt; 5</code> puede compilarse de dos formas: como código que se ejecuta, o como una <b>estructura de datos</b> que describe la expresión. Con la segunda, otro programa puede leer tu lambda y traducirla a otra cosa, por ejemplo a SQL.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="12/expression-tree" />
+
+- Asignada a un `Func<int, bool>`, la lambda se compila a IL: es **código**.
+- Asignada a un `Expression<Func<int, bool>>`, el compilador genera en cambio un **árbol** de objetos que la describe: un nodo `AndAlso` con dos hijos, cada uno una comparación con un parámetro y una constante.
+- Se puede recorrer el árbol (`Body`, `Left`, `Right`, `NodeType`) y, si hace falta, convertirlo en código con `Compile()`.
+
+## Construir uno a mano
+
+<Ejemplo id="12/expression-construir" />
+
+Los métodos de la clase `Expression` crean cada nodo. Es útil para generar funciones mientras el programa corre, por ejemplo un filtro armado según lo que elige el usuario.
+
+## ¿Para qué sirve?
+
+El uso más conocido es **Entity Framework**: cuando escribes `db.Clientes.Where(c => c.Pais == "PE")`, `Where` recibe un `Expression`, no un `Func`. EF recorre el árbol y lo traduce a `WHERE Pais = 'PE'` para que la base de datos filtre. Con un `Func`, solo podría traer todos los clientes y filtrarlos en memoria. Lo verás en la sección 14, con `IQueryable`.
+
+<Nota titulo="No todo se puede">
+  Solo las lambdas de expresión se convierten en árboles: una lambda con un bloque `{ … }` no. Y quien traduce el árbol (como EF) solo entiende lo que sabe traducir: si llamas a un método tuyo dentro del filtro, no hay SQL equivalente y la consulta falla.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="et-predice"
+    ejemplo="12/expression-tree"
+    explicacion="Como código, la lambda se ejecuta con 7 y da <code>True</code>. Como árbol, se escribe con su estructura: el nodo raíz es <code>AndAlso</code> con las dos comparaciones. Compilada, 12 no cumple <code>x &lt; 10</code>."
+  />
+  <Opciones
+    id="et-ef"
+    pregunta="¿Por qué <code>Where</code> de Entity Framework recibe un <code>Expression&lt;Func&lt;T, bool&gt;&gt;</code> y no un <code>Func&lt;T, bool&gt;</code>?"
+    opciones={['Porque es más rápido de ejecutar', 'Porque necesita leer la condición como datos para traducirla a SQL', 'Por compatibilidad con C# 1', 'No hay diferencia']}
+    correcta={1}
+    explicacion="Un <code>Func</code> es código compilado: no se puede leer. Un <code>Expression</code> describe la condición, y EF puede convertirla en un <code>WHERE</code>."
+  />
+</Ejercicios>

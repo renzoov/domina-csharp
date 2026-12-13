@@ -1,0 +1,56 @@
+---
+// Página 404, contada como una excepción no controlada de C#: la ruta pedida, una búsqueda armada con
+// sus palabras y los caminos para volver.
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import { LINEAS } from '../data/temario';
+---
+<Base titulo="Página no encontrada · domina.csharp" descripcion="Esta página no existe." noindex>
+  <MenuLinea slot="lado" l={LINEAS[0]} />
+  <main id="contenido" class="e404" tabindex="-1">
+    <p class="etiqueta">Error 404</p>
+    <h1>Esta página no existe</h1>
+    <p class="texto">El programa compiló, arrancó y buscó la página… pero no la encontró. Así lo diría .NET:</p>
+    <pre class="crudo" aria-label="Mensaje de error"><span class="exc">Unhandled exception. System.IO.FileNotFoundException:</span>
+  No se encontró el archivo '<span class="ruta" data-e404-ruta>/esta-pagina</span>'.
+<span class="traza">   at DominaCSharp.Sitio.Abrir(String ruta) in Program.cs:line 404</span>
+
+<span class="salida">Proceso finalizado · código de salida <b>404</b></span></pre>
+    <h2>¿Y ahora?</h2>
+    <ul class="salidas">
+      <li><a href="/buscar" data-e404-buscar><span class="ico" aria-hidden="true">?q=</span><span><b>Buscarlo</b><small data-e404-buscar-t>Busca el tema en todo el curso</small></span></a></li>
+      <li><a href="/lenguaje"><span class="ico" aria-hidden="true">C#</span><span><b>Ver el temario</b><small>El lenguaje, sección por sección</small></span></a></li>
+      <li><a href="/glosario"><span class="ico" aria-hidden="true">A-Z</span><span><b>Glosario</b><small>Cada término, con su lección</small></span></a></li>
+      <li><a href="/"><span class="ico" aria-hidden="true">⌂</span><span><b>Inicio</b><small>Volver a la bienvenida</small></span></a></li>
+    </ul>
+  </main>
+</Base>
+
+<script>
+  const ruta = decodeURIComponent(location.pathname);
+  document.querySelector('[data-e404-ruta]')!.textContent = ruta;
+  const palabras = ruta.split(/[/\-_.]+/).filter((p) => p.length > 2 && !/^(html?|lenguaje|por|dentro|historia)$/.test(p)).join(' ');
+  if (palabras) {
+    document.querySelector<HTMLAnchorElement>('[data-e404-buscar]')!.href = `/buscar?q=${encodeURIComponent(palabras)}`;
+    document.querySelector('[data-e404-buscar-t]')!.textContent = `Buscar «${palabras}» en el curso`;
+  }
+</script>
+
+<style>
+  .e404 { width: 100%; max-width: 900px; padding: clamp(24px, 5vw, 56px) var(--margen) 72px; outline: none; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 10px 0 14px; }
+  .texto { color: var(--texto-2); max-width: 62ch; font-size: 1.08rem; }
+  .crudo { margin: 18px 0 10px; padding: 16px 20px; max-width: 680px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--codigo-fondo); font: 400 .9rem/1.7 var(--mono); overflow-x: auto; white-space: pre; }
+  .exc { color: var(--mal); }
+  .ruta { color: var(--s); }
+  .traza { color: var(--texto-3); }
+  .salida { color: var(--texto-3); }
+  .salida b { color: var(--mal); }
+  h2 { margin: 30px 0 12px; font-size: 1.3rem; }
+  .salidas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; max-width: 760px; }
+  .salidas a { display: flex; gap: 14px; align-items: center; height: 100%; padding: 12px 16px; border-radius: var(--radio); border: 1px solid var(--borde-fuerte); background: var(--superficie); text-decoration: none; }
+  .salidas a:hover, .salidas a:focus-visible { border-color: var(--acento); }
+  .ico { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--radio-chico); border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent); font: 700 .78rem var(--mono); color: var(--acento); }
+  .salidas b { display: block; color: var(--texto); }
+  .salidas small { display: block; color: var(--texto-2); font-size: .86rem; }
+</style>

@@ -1,0 +1,4 @@
+MethodTable del objeto == TypeHandle de Punto: True
+Bytes desde la MethodTable: 1111111122222222
+Encabezado (antes de lock): 00000000
+Encabezado (con lock):     True

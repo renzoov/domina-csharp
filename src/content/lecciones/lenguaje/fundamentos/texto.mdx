@@ -1,0 +1,110 @@
+---
+titulo: 'Texto: `string`, `char`, interpolación y raw strings'
+linea: lenguaje
+seccion: fundamentos
+tema: texto
+minutos: 13
+resumen: 'Cómo trabajar con texto en C#: string y char, concatenar e interpolar, formatos y alineación, secuencias de escape, cadenas literales con @ y raw string literals, y por qué los string son inmutables.'
+intro: 'Casi todos los programas manejan texto: nombres, mensajes, archivos, respuestas de una API. C# tiene dos tipos para eso, <code>string</code> para textos de cualquier largo y <code>char</code> para un solo carácter, y varias formas de escribirlos y armarlos.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## `string`: un texto
+
+<Ejemplo id="1/texto-basico" />
+
+Un `string` se escribe entre comillas dobles y viene con muchos métodos ya hechos: `Length` (cuántos caracteres tiene), `ToUpper` y `ToLower`, `Contains`, `Replace`, `StartsWith`, `Trim` (quita espacios de los bordes), `Split`… Con `[0]` obtienes un carácter por su posición, contando desde **cero**, y con `[4..]` un pedazo desde la posición 4 hasta el final (los rangos se verán a fondo en la sección 4). El operador `+` une textos: eso se llama **concatenar**.
+
+## Interpolación: `$"..."`
+
+Para armar un texto con valores adentro, lo más claro es la **interpolación**: pon `$` antes de las comillas y escribe cualquier expresión entre llaves.
+
+<Ejemplo id="1/interpolacion" />
+
+Después de la expresión puedes agregar un **formato** con `:` y un **ancho** con `,`:
+
+| Escribes | Significa |
+|---|---|
+| `{precio:F2}` | Número con 2 decimales |
+| `{avance:P1}` | Porcentaje con 1 decimal (0.4567 → 45.7 %) |
+| `{total:C}` | Moneda, según la cultura |
+| `{fecha:dd/MM/yyyy}` | Fecha con el formato indicado |
+| `{nombre,10}` | Ocupa 10 caracteres, alineado a la derecha |
+| `{nombre,-10}` | Ocupa 10 caracteres, alineado a la izquierda |
+
+## Caracteres especiales
+
+Dentro de las comillas, la barra invertida `\` empieza una **secuencia de escape**: `\n` es un salto de línea, `\t` un tabulador, `\"` unas comillas y `\\` una barra invertida.
+
+<Ejemplo id="1/escapes" />
+
+Con `@` delante (cadena **literal**, *verbatim*), las barras invertidas se toman tal cual. Es cómodo para rutas de Windows y expresiones regulares.
+
+## Raw string literals: texto tal cual
+
+Para textos con muchas comillas o varias líneas (JSON, HTML, SQL), lo mejor son las **raw string literals**: empiezan y terminan con tres comillas (o más), y adentro todo se escribe tal cual, sin escapes.
+
+<Ejemplo id="1/raw-strings" />
+
+- La sangría de las comillas de cierre se descuenta de todas las líneas: puedes indentar el texto junto con tu código.
+- Con `$$` delante, la interpolación usa **dos** llaves (`{{nombre}}`), así que las llaves simples del JSON quedan como texto.
+
+<Nuevo version="C# 11" titulo="Raw string literals">
+  Antes de C# 11, un JSON dentro del código obligaba a escapar cada comilla (`"{\"nombre\": \"Ada\"}"`) o a duplicarlas con `@`. Las raw string literals lo resolvieron.
+</Nuevo>
+
+## `char`: un carácter
+
+<Ejemplo id="1/char" />
+
+Un `char` va entre comillas **simples** y guarda un solo carácter Unicode. Por dentro es un número: `'C'` es 67. Por eso se puede sumar (`'C' + 1` da 68, que es `'D'`). La clase `char` tiene métodos útiles como `IsDigit`, `IsLetter`, `IsWhiteSpace` o `ToLower`.
+
+## Los `string` no cambian
+
+<Ejemplo id="1/inmutable" />
+
+`saludo.ToUpper()` no modifica `saludo`: **devuelve un texto nuevo** en mayúsculas. Si no lo guardas, se pierde. Todos los métodos de `string` funcionan así, porque los `string` de .NET son **inmutables**: una vez creados, no cambian nunca. Para cambiar el texto de una variable, hay que asignarle el resultado.
+
+<Nota titulo="Muchas concatenaciones en un bucle">
+  Como cada `+` crea un texto nuevo, armar un texto largo pegando pedazos en un bucle de miles de vueltas es lento. Para eso existe `StringBuilder`, que verás en la sección 15.
+</Nota>
+
+<BajoElCapo titulo="Cómo guarda .NET un string" mas="/por-dentro/memoria-y-gc/asignar-un-objeto">
+  Un `string` es un objeto en el heap: una cabecera, el largo y los caracteres en **UTF-16**, 2 bytes por carácter. Los caracteres que no caben en 2 bytes (muchos emojis, por ejemplo) ocupan dos `char`, así que `"😀".Length` vale 2. Los textos literales iguales de tu programa se guardan una sola vez (*interning*): dos variables con `"hola"` apuntan al mismo objeto.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="txt-inmutable"
+    ejemplo="1/inmutable"
+    explicacion="La primera llamada a <code>ToUpper()</code> crea un texto nuevo que nadie guarda; <code>saludo</code> sigue siendo <code>hola</code>. La segunda vez, el resultado se asigna, y ahí sí cambia."
+  />
+  <Opciones
+    id="txt-indice"
+    pregunta="<code>string s = &quot;CSharp&quot;;</code> ¿Qué es <code>s[1]</code>?"
+    opciones={['<code>\'C\'</code>', '<code>\'S\'</code>', '<code>\'h\'</code>', 'Un error: los textos no tienen posiciones']}
+    correcta={1}
+    explicacion="Las posiciones empiezan en 0: <code>s[0]</code> es <code>'C'</code> y <code>s[1]</code> es <code>'S'</code>."
+  />
+  <Opciones
+    id="txt-formato"
+    pregunta="¿Qué escribe <code>Console.WriteLine($&quot;{3.14159:F2}&quot;);</code>?"
+    opciones={['<code>3.14159</code>', '<code>3.14</code>', '<code>3</code>', '<code>F2</code>']}
+    correcta={1}
+    explicacion="<code>F2</code> significa número de punto fijo con 2 decimales: <code>3.14</code>."
+  />
+  <Laboratorio
+    id="txt-lab"
+    ejemplo="1/lab-etiqueta"
+    enunciado="Completa el programa para que arme la etiqueta del producto con interpolación: el nombre en mayúsculas y el precio con dos decimales."
+    explicacion="<code>{nombre.ToUpper()}</code> pone el nombre en mayúsculas dentro de la interpolación y <code>{precio:F2}</code> lo muestra con dos decimales."
+    pistas={['Dentro de las llaves puedes llamar métodos: <code>{nombre.ToUpper()}</code>.', 'El formato con dos decimales es <code>:F2</code>.']}
+  />
+</Ejercicios>

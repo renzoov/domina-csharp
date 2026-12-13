@@ -1,0 +1,38 @@
+---
+titulo: '`ValueTask`'
+linea: lenguaje
+seccion: asincronia
+tema: valuetask
+minutos: 7
+resumen: 'Evitar asignar una Task cuando el resultado suele estar disponible de inmediato: ValueTask<T>, el camino rápido síncrono, cuándo vale la pena y las reglas para consumirlo.'
+intro: 'Una caché responde casi siempre de inmediato, y solo a veces tiene que ir a buscar el dato. Devolver una <code>Task</code> en cada llamada crea un objeto aunque el resultado ya esté listo. <code>ValueTask</code> evita ese objeto en el camino rápido.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="18/valuetask" />
+
+`ValueTask<T>` es un `struct` que contiene **o** el resultado directamente **o** una `Task<T>`:
+
+- Si el dato está en la caché, `ValueTask.FromResult(p)` lo devuelve sin asignar nada en el heap.
+- Si no, envuelve la `Task<T>` de la consulta real.
+
+Quien llama hace `await` igual que con una `Task`.
+
+<Nota titulo="Reglas" tipo="cuidado">
+  Un `ValueTask` se puede esperar **una sola vez**, y no se debe consultar `.Result` antes de que termine ni pasarlo a `WhenAll` sin convertirlo con `.AsTask()`. Si necesitas algo de eso, usa `Task`.
+</Nota>
+
+**¿Cuándo usarlo?** Solo en métodos que se llaman muchísimo y que **casi siempre** terminan de forma síncrona (cachés, lecturas de streams con búfer). Para todo lo demás, `Task` es más simple y sin sorpresas. .NET lo usa, por ejemplo, en `Stream.ReadAsync` y en `IAsyncDisposable.DisposeAsync`.
+
+<Ejercicios>
+  <Opciones
+    id="vt-cuando"
+    pregunta="¿Cuándo tiene sentido devolver <code>ValueTask&lt;T&gt;</code> en lugar de <code>Task&lt;T&gt;</code>?"
+    opciones={['Siempre: es más rápido', 'Cuando el método se llama muy seguido y casi siempre tiene el resultado listo sin esperar', 'Cuando el método siempre va a la red', 'Cuando hay que esperarlo varias veces']}
+    correcta={1}
+    explicacion="La ganancia está en no asignar la <code>Task</code> en el camino síncrono. Si siempre espera, no hay ganancia y las reglas extra solo complican."
+  />
+</Ejercicios>

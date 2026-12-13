@@ -1,0 +1,56 @@
+---
+titulo: '`yield return`'
+linea: lenguaje
+seccion: iteradores-y-linq
+tema: yield-return
+minutos: 9
+resumen: 'Escribir secuencias sin escribir un enumerador: yield return y yield break, cómo el método se pausa y se reanuda, secuencias infinitas, y la máquina de estados que genera el compilador.'
+intro: 'Escribir a mano una clase con <code>MoveNext</code> y <code>Current</code> es tedioso. Con <code>yield return</code>, escribes un método normal que «va entregando» valores, y el compilador construye el enumerador por ti.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="14/yield" />
+
+Un método que devuelve `IEnumerable<T>` y usa `yield return` es un **iterador**. Lo importante está en `Pasos`:
+
+- Llamar a `Pasos()` **no ejecuta nada**: devuelve un enumerable.
+- Cada vez que el `foreach` pide el siguiente elemento, el método corre **hasta el próximo `yield return`**, entrega ese valor y se **pausa** ahí, con sus variables intactas.
+- El siguiente pedido lo reanuda justo después del `yield`.
+
+Por eso los mensajes «(empieza)», «(sigue)» y «(termina)» se intercalan con los «recibí».
+
+## Secuencias infinitas
+
+<Ejemplo id="14/yield-infinito" />
+
+Como solo se calcula lo que se pide, una secuencia puede no tener fin: el `while (true)` no cuelga el programa. Quien la recorre decide cuándo parar, con `break` o con `Take`.
+
+## Terminar antes: `yield break`
+
+<Ejemplo id="14/yield-break" />
+
+`yield break` termina la secuencia. Es el `return` de un iterador.
+
+<BajoElCapo titulo="Una máquina de estados" mas="/lenguaje/asincronia/la-maquina-de-estados" masTitulo="La máquina de estados de async">
+  El compilador convierte el iterador en una clase oculta que implementa `IEnumerator<T>`. Las variables locales pasan a ser campos, y un campo `estado` recuerda en qué `yield` se pausó. `MoveNext()` es un `switch` sobre ese estado que salta al punto correcto. `async` y `await` usan la misma técnica.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="yr-predice"
+    ejemplo="14/yield"
+    explicacion="Los pares van de 2 en 2 hasta 10. En <code>Pasos</code>, el método corre hasta cada <code>yield</code>, así que cada mensaje entre paréntesis aparece justo antes del valor siguiente, y «(termina)» aparece al pedir un tercer elemento que no existe."
+    pistas={['El método no corre todo de una vez.', 'El último mensaje se escribe cuando el <code>foreach</code> pide un elemento más.']}
+  />
+  <Opciones
+    id="yr-llamar"
+    pregunta="¿Qué pasa al ejecutar <code>var s = Pasos();</code>, sin recorrer <code>s</code>?"
+    opciones={['Se escribe «(empieza)»', 'Nada: el iterador no corre hasta que alguien pide el primer elemento', 'Se escriben los tres mensajes', 'Error de compilación']}
+    correcta={1}
+    explicacion="Un iterador es perezoso: llamarlo solo crea el objeto. Su código corre con el primer <code>MoveNext()</code>."
+  />
+</Ejercicios>

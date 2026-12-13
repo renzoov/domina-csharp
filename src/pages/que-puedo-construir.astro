@@ -1,0 +1,117 @@
+---
+// ¿Qué puedo construir con C#? Un mapa por objetivo: cada tarjeta nombra las tecnologías, con una frase y
+// su enlace oficial. No se enseñan aquí (ASP.NET y EF son de domina-net).
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import Apoyo from '../components/Apoyo.astro';
+import { LINEAS } from '../data/temario';
+
+interface Tec { nombre: string; que: string; url: string }
+interface Area { titulo: string; icono: string; texto: string; tecs: Tec[] }
+
+const AREAS: Area[] = [
+  {
+    titulo: 'Web', icono: 'M3 5h18v14H3z M3 9h18 M7 7h.01 M10 7h.01',
+    texto: 'Sitios y aplicaciones web que el servidor arma en HTML, o que corren en el navegador.',
+    tecs: [
+      { nombre: 'ASP.NET Core MVC', que: 'controladores y vistas Razor, el patrón clásico para sitios grandes', url: 'https://learn.microsoft.com/aspnet/core/mvc/overview' },
+      { nombre: 'Razor Pages', que: 'una página, un archivo: más simple que MVC para sitios orientados a páginas', url: 'https://learn.microsoft.com/aspnet/core/razor-pages/' },
+      { nombre: 'Blazor', que: 'interfaces web con componentes en C#, en el servidor o en el navegador con WebAssembly', url: 'https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor' },
+    ],
+  },
+  {
+    titulo: 'Servicios y APIs', icono: 'M4 7h16 M4 12h16 M4 17h10 M18 15l3 2-3 2',
+    texto: 'Programas que no tienen pantalla: responden pedidos de otras aplicaciones.',
+    tecs: [
+      { nombre: 'Minimal API', que: 'una API HTTP en pocas líneas, sin controladores', url: 'https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis' },
+      { nombre: 'API web con controladores', que: 'la API REST clásica, con controladores, filtros y validación', url: 'https://learn.microsoft.com/aspnet/core/web-api/' },
+      { nombre: 'gRPC', que: 'llamadas entre servicios, rápidas y con contrato tipado (Protocol Buffers)', url: 'https://learn.microsoft.com/aspnet/core/grpc/' },
+      { nombre: 'SignalR', que: 'comunicación en tiempo real con el navegador: chats, tableros en vivo, notificaciones', url: 'https://learn.microsoft.com/aspnet/core/signalr/introduction' },
+    ],
+  },
+  {
+    titulo: 'Escritorio', icono: 'M3 4h18v12H3z M8 20h8 M12 16v4',
+    texto: 'Aplicaciones con ventanas para Windows, o para Windows, macOS y Linux a la vez.',
+    tecs: [
+      { nombre: 'WPF', que: 'interfaces ricas para Windows, con XAML y enlace de datos', url: 'https://learn.microsoft.com/dotnet/desktop/wpf/' },
+      { nombre: 'Windows Forms', que: 'formularios para Windows, el modo más rápido de hacer una herramienta interna', url: 'https://learn.microsoft.com/dotnet/desktop/winforms/' },
+      { nombre: 'WinUI', que: 'la interfaz moderna de Windows 11 (Windows App SDK)', url: 'https://learn.microsoft.com/windows/apps/winui/' },
+      { nombre: 'Avalonia', que: 'XAML multiplataforma: la misma app en Windows, macOS, Linux y más (de código abierto, no de Microsoft)', url: 'https://avaloniaui.net' },
+    ],
+  },
+  {
+    titulo: 'Móvil y multiplataforma', icono: 'M7 2h10v20H7z M11 18h2',
+    texto: 'Una sola base de código para Android, iOS, macOS y Windows.',
+    tecs: [
+      { nombre: '.NET MAUI', que: 'apps nativas para móvil y escritorio con C# y XAML', url: 'https://dotnet.microsoft.com/apps/maui' },
+    ],
+  },
+  {
+    titulo: 'Juegos', icono: 'M6 12h4 M8 10v4 M15 11h.01 M18 13h.01 M3 8h18v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z',
+    texto: 'C# es el lenguaje de scripts de dos de los motores de juegos más usados.',
+    tecs: [
+      { nombre: 'Unity', que: 'el motor más usado en juegos móviles e independientes; los scripts se escriben en C#', url: 'https://unity.com' },
+      { nombre: 'Godot', que: 'motor libre y de código abierto, con soporte para C# además de GDScript', url: 'https://godotengine.org' },
+    ],
+  },
+  {
+    titulo: 'Nube y servicios distribuidos', icono: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9z',
+    texto: 'Aplicaciones hechas de varios servicios, procesos en segundo plano y funciones en la nube.',
+    tecs: [
+      { nombre: 'Aspire', que: 'orquesta una aplicación distribuida en desarrollo: servicios, bases de datos, telemetría', url: 'https://aspire.dev' },
+      { nombre: 'Azure Functions', que: 'funciones que se ejecutan ante un evento, sin administrar servidores', url: 'https://learn.microsoft.com/azure/azure-functions/' },
+      { nombre: 'Worker Services', que: 'procesos que corren en segundo plano: colas, tareas programadas, servicios de Windows o de Linux', url: 'https://learn.microsoft.com/dotnet/core/extensions/workers' },
+    ],
+  },
+  {
+    titulo: 'Datos', icono: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+    texto: 'Leer y guardar en bases de datos sin escribir todo el SQL a mano.',
+    tecs: [
+      { nombre: 'Entity Framework Core', que: 'el ORM de .NET: clases en C#, consultas con LINQ, migraciones', url: 'https://learn.microsoft.com/ef/core/' },
+      { nombre: 'Dapper', que: 'un micro-ORM: escribes el SQL y él convierte las filas en objetos, muy rápido', url: 'https://github.com/DapperLib/Dapper' },
+    ],
+  },
+  {
+    titulo: 'Inteligencia artificial', icono: 'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M7 7h10v10H7z M10 10h4v4h-4z',
+    texto: 'Usar modelos de lenguaje y otros servicios de IA desde una aplicación de .NET.',
+    tecs: [
+      { nombre: 'Microsoft.Extensions.AI', que: 'una interfaz común (IChatClient) para hablar con distintos proveedores de modelos', url: 'https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai' },
+      { nombre: 'Semantic Kernel', que: 'orquestar agentes, herramientas y memoria sobre modelos de lenguaje', url: 'https://learn.microsoft.com/semantic-kernel/overview/' },
+    ],
+  },
+];
+---
+<Base titulo="¿Qué puedo construir con C#? · domina.csharp" descripcion="El mapa de lo que se puede hacer con C# y .NET: web, APIs, escritorio, móvil, juegos, nube, datos e IA.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/que-puedo-construir" />
+  <Apoyo titulo="¿Qué puedo construir con C#?" texto="Con el lenguaje que aprendiste aquí se hace casi de todo. Este mapa no enseña ninguna de estas tecnologías: te dice qué existe y dónde empezar. Todas usan el mismo C#.">
+    <div class="mapa">
+      {AREAS.map((a) => (
+        <section class="area">
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d={a.icono} /></svg>{a.titulo}</h2>
+          <p class="texto">{a.texto}</p>
+          <ul>
+            {a.tecs.map((t) => (
+              <li><a href={t.url} target="_blank" rel="noopener noreferrer"><b>{t.nombre}</b><span class="solo-lector"> (se abre en otra pestaña)</span></a> <span>{t.que}.</span></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="cierre">ASP.NET Core y Entity Framework Core tendrán su propio curso: <b>domina-net</b>. Lo que aprendiste aquí (clases, interfaces, genéricos, LINQ, async) es exactamente lo que vas a usar allí.</p>
+  </Apoyo>
+</Base>
+
+<style>
+  .mapa { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); max-width: 1100px; }
+  .area { padding: 18px 20px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--superficie); position: relative; overflow: hidden; }
+  .area::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--acento); opacity: .7; }
+  .area h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.1rem; }
+  .area h2 svg { width: 22px; height: 22px; fill: none; stroke: var(--acento); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .texto { margin: 0 0 12px; color: var(--texto-2); font-size: .92rem; }
+  .area ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .area li { color: var(--texto-3); font-size: .9rem; line-height: 1.45; }
+  .area li b { color: var(--texto); }
+  .area li a { text-decoration: none; }
+  .area li a:hover b { color: var(--acento); }
+  .cierre { color: var(--texto-2); max-width: 70ch; margin-top: 24px; }
+</style>

@@ -1,0 +1,67 @@
+---
+titulo: '`break` y `continue`, también con etiqueta'
+linea: lenguaje
+seccion: control-de-flujo
+tema: break-y-continue
+minutos: 8
+resumen: 'Salir de un bucle antes de tiempo con break, saltar a la siguiente vuelta con continue, y controlar bucles anidados con break y continue con etiqueta, lo nuevo de C# 15.'
+intro: 'A veces no hace falta terminar todas las vueltas: ya encontraste lo que buscabas, o este elemento no te interesa y quieres pasar al siguiente. <code>break</code> y <code>continue</code> cambian el recorrido de un bucle desde adentro.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## `break`: salir del bucle
+
+<Ejemplo id="2/break" />
+
+`break` termina el bucle **de inmediato**: no se ejecuta el resto de la vuelta ni las vueltas que faltan, y el programa sigue después del bucle. Es lo que se usa para buscar: en cuanto aparece lo que buscas, no tiene sentido seguir recorriendo.
+
+## `continue`: pasar a la siguiente vuelta
+
+<Ejemplo id="2/continue" />
+
+`continue` salta el resto de la vuelta **actual** y pasa a la siguiente (en un `for`, después de ejecutar el paso `i++`). Sirve para descartar al principio los casos que no interesan y dejar el código importante sin anidar dentro de un `if`.
+
+## Bucles anidados y etiquetas
+
+Con bucles anidados, `break` y `continue` afectan solo al bucle **más interno**. ¿Y si quieres salir de los dos a la vez? Desde C# 15 puedes ponerle una **etiqueta** al bucle de afuera y nombrarla:
+
+<Ejemplo id="2/etiqueta" version="C# 15" />
+
+- `filas:` antes del `for` externo le pone nombre.
+- `continue filas;` deja la fila actual (el bucle interno) y pasa a la **siguiente fila**.
+- `break filas;` termina **los dos** bucles de una vez.
+
+<Nuevo version="C# 15" titulo="break y continue con etiqueta">
+  Antes había que usar una variable de control (`bool encontrado`) revisada en los dos bucles, un `goto`, o mover los bucles a un método y salir con `return`. Con etiquetas, la intención queda escrita en el mismo `break`.
+</Nuevo>
+
+<Nota titulo="Sin abusar">
+  Un bucle con muchos `break` y `continue` repartidos se vuelve difícil de seguir. Si un bucle necesita varias salidas, muchas veces queda más claro moverlo a un método (sección 3) y usar `return`.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="bc-predice"
+    ejemplo="2/break"
+    explicacion="3 y 8 no son mayores que 10: se escribe «no». 12 sí lo es: se escribe el mensaje y <code>break</code> corta el bucle, así que 5, 20 y 7 nunca se revisan."
+  />
+  <Opciones
+    id="bc-continue"
+    pregunta="¿Qué hace <code>continue</code> dentro de un <code>for</code>?"
+    opciones={['Termina el bucle', 'Salta el resto de la vuelta actual y pasa a la siguiente', 'Repite la vuelta actual desde el principio', 'Sale del método']}
+    correcta={1}
+    explicacion="<code>continue</code> no termina el bucle: abandona solo esta vuelta. En un <code>for</code>, se ejecuta el paso (<code>i++</code>) y se revisa la condición como siempre."
+  />
+  <Opciones
+    id="bc-etiqueta"
+    pregunta="Con dos bucles anidados, ¿qué hace un <code>break;</code> (sin etiqueta) dentro del bucle interno?"
+    opciones={['Termina los dos bucles', 'Termina solo el bucle interno; el externo sigue con su siguiente vuelta', 'Termina el programa', 'Es un error de compilación']}
+    correcta={1}
+    explicacion="Sin etiqueta, <code>break</code> afecta al bucle más cercano. Para salir de los dos hace falta <code>break etiqueta;</code> (C# 15)."
+  />
+</Ejercicios>

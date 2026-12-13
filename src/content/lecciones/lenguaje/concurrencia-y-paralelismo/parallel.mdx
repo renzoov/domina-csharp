@@ -1,0 +1,44 @@
+---
+titulo: '`Parallel`'
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: parallel
+minutos: 8
+resumen: 'Repartir trabajo de CPU entre todos los núcleos: Parallel.For y Parallel.ForEach, Parallel.ForEachAsync para trabajo asíncrono con un límite de concurrencia, y cuándo el paralelismo no ayuda.'
+intro: 'Tu procesador tiene varios núcleos, pero un bucle <code>for</code> usa uno solo. <code>Parallel</code> reparte las vueltas de un bucle entre todos, sin que tengas que crear ni coordinar hilos.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="19/parallel" fijo />
+
+- `Parallel.For(desde, hasta, i => …)` y `Parallel.ForEach(coleccion, x => …)` ejecutan el cuerpo para cada elemento, repartido en hilos del pool.
+- Las vueltas corren **en cualquier orden** y a la vez: si el cuerpo modifica algo compartido, necesita sincronización (aquí, `Interlocked.Increment`).
+- La llamada **bloquea** hasta que terminan todas.
+
+(Este ejemplo muestra la salida de .NET con varios núcleos: en tu navegador, con un solo hilo, no habría ganancia.)
+
+## Trabajo asíncrono: `ForEachAsync`
+
+<Ejemplo id="19/parallel-async" />
+
+Para llamar a una API 1000 veces sin lanzar las 1000 a la vez, `Parallel.ForEachAsync` con `MaxDegreeOfParallelism` limita cuántas corren al mismo tiempo. Es la forma más simple de «procesa esta lista, de a 3».
+
+<Nota titulo="Cuándo no ayuda" tipo="cuidado">
+  - Si cada vuelta hace muy poco (sumar dos números), repartir el trabajo cuesta más que hacerlo.
+  - Si todas las vueltas compiten por el mismo `lock`, corren de a una: más lento que secuencial.
+  - Si el trabajo es de E/S (esperar la red), `Parallel.For` bloquea hilos esperando: usa `ForEachAsync` o `Task.WhenAll`.
+  - Mide siempre: el paralelismo tiene costos que solo se ven midiendo.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="par-orden"
+    pregunta="¿En qué orden se ejecutan las vueltas de <code>Parallel.For(0, 10, …)</code>?"
+    opciones={['De 0 a 9', 'En cualquier orden, y varias a la vez', 'De 9 a 0', 'En orden alfabético']}
+    correcta={1}
+    explicacion="El trabajo se reparte entre hilos; no hay orden garantizado."
+  />
+</Ejercicios>

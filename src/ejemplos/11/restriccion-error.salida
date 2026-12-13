@@ -1,0 +1,1 @@
+(1,19): error CS0311: El tipo 'object' no se puede usar como parámetro de tipo 'T' en el tipo o método genérico 'Mayor<T>(T, T)'. No hay ninguna conversión de referencia implícita de 'object' a 'System.IComparable<object>'.

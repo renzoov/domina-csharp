@@ -1,0 +1,10 @@
+ 20: excelente
+ 15: bien
+ 11: aprobado
+  7: desaprobado
+ -1: nota inválida
+ 21: nota inválida
+'a': letra
+'Z': letra
+'5': dígito
+'#': símbolo

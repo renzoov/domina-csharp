@@ -1,0 +1,208 @@
+---
+// Mi progreso: lo guardado en este navegador (lecciones leídas, ejercicios resueltos, lecciones
+// visitadas), por línea y por seccion, con la próxima lección sin leer, la copia descargable para
+// llevar el progreso a otro navegador y el botón de empezar de cero.
+// Los ejercicios de cada seccion salen del texto de sus lecciones al compilar (el id va siempre primero).
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import Apoyo from '../components/Apoyo.astro';
+import { LINEAS, ruta, totalLecciones, SLUG_RETO, tituloPlano } from '../data/temario';
+
+const todas = await getCollection('lecciones');
+// Rutas ya publicadas: el temario completo se muestra, pero solo se enlaza lo que existe
+const publicadas = new Set(todas.map((x) => ruta(x.data.linea, x.data.seccion, x.data.tema)));
+const EJ = /<(?:Opciones|Escribe|Ordena|Detective|PrediceSalida|Laboratorio)\s+id="([^"]+)"/g;
+const ejerciciosDe = (linea: string, seccion: string) =>
+  todas.filter((x) => x.data.linea === linea && x.data.seccion === seccion).flatMap((x) => [...(x.body ?? '').matchAll(EJ)].map((m) => m[1]));
+const datos = LINEAS.map((l) => ({
+  l,
+  secciones: l.secciones.map((t) => ({
+    t,
+    lecciones: t.lecciones.map((x) => ({ ruta: ruta(l.slug, t.slug, x.slug), titulo: tituloPlano(x.titulo) })),
+    reto: ruta(l.slug, t.slug, SLUG_RETO),
+    ejercicios: ejerciciosDe(l.slug, t.slug),
+  })),
+}));
+const totalEj = datos.reduce((n, d) => n + d.secciones.reduce((m, t) => m + t.ejercicios.length, 0), 0);
+const totalLec = LINEAS.reduce((n, l) => n + totalLecciones(l), 0);
+// Orden del curso, para «sigue donde quedaste»
+const orden = datos.flatMap((d) => d.secciones.flatMap((t) => t.lecciones.filter((x) => publicadas.has(x.ruta)).map((x) => ({ ...x, seccion: `${d.l.titulo} · Sección ${t.t.n}: ${t.t.titulo}` }))));
+---
+<Base titulo="Mi progreso · domina.csharp" descripcion="Lo que llevas del curso, guardado solo en este navegador.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/progreso" />
+  <Apoyo titulo="Mi progreso" indexar={false} texto="Lo que llevas de cada línea. Se guarda solo en este navegador: no hay cuentas ni servidor. Una lección cuenta como leída cuando marcas el check del final.">
+    <div class="resumen">
+      <div><b data-pr-lec>0</b><span>de {totalLec} lecciones leídas</span></div>
+      <div><b data-pr-ej>0</b><span>de {totalEj} ejercicios resueltos</span></div>
+      <div><b data-pr-tr>0</b><span>de {datos.reduce((n, d) => n + d.secciones.length, 0)} secciones completos</span></div>
+    </div>
+
+    <div class="sigue" data-pr-sigue data-orden={JSON.stringify(orden)}>
+      <p class="etiqueta">Sigue donde quedaste</p>
+      <a class="boton" href={orden[0].ruta} data-pr-sigue-a>{orden[0].titulo}</a>
+      <p class="donde" data-pr-sigue-t>{orden[0].seccion}</p>
+    </div>
+
+    {datos.map((d) => (
+      <section class="linea" style={`--c:${d.l.color}`} data-pr-linea={d.l.slug}>
+        <div class="l-cab">
+          <h2><a href={`/${d.l.slug}`}>{d.l.titulo}</a></h2>
+          <span class="barra-prog"><i data-pr-barra></i></span>
+          <span class="cuenta"><b data-pr-n>0</b>/{totalLecciones(d.l)}</span>
+        </div>
+        <div class="secciones">
+          {d.secciones.map(({ t, lecciones, reto, ejercicios }) => (
+            <details class="seccion" data-pr-seccion data-ejercicios={JSON.stringify(ejercicios)}>
+              <summary>
+                <span class="t-n">{t.n}</span>
+                <span class="t-t">{t.titulo}{t.insignia && <small> ({t.insignia})</small>}</span>
+                <span class="t-c"><b data-pr-tn>0</b>/{lecciones.length}</span>
+                <span class="t-e" title="Ejercicios resueltos"><b data-pr-te>0</b>/{ejercicios.length} ej.</span>
+              </summary>
+              <ul>
+                {lecciones.map((x) => (
+                  <li data-pr-leccion={x.ruta}><span class="marca" aria-hidden="true"></span>{publicadas.has(x.ruta) ? <a href={x.ruta}>{x.titulo}</a> : <span class="en-camino" title="Lección en camino">{x.titulo}</span>}<span class="solo-lector" data-pr-estado>sin leer</span></li>
+                ))}
+                <li class="reto" data-pr-reto={reto}><span class="marca" aria-hidden="true"></span>{publicadas.has(reto) ? <a href={reto}>Reto de la sección</a> : <span class="en-camino" title="Reto en camino">Reto de la sección</span>}<span class="solo-lector" data-pr-estado>sin visitar</span></li>
+              </ul>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <h2>Tu copia</h2>
+    <p class="copia-t">El progreso vive solo en este navegador: si borras sus datos o cambias de computadora, se pierde. Descarga una copia y restáurala donde quieras. Al restaurar se suma a lo que ya tengas, sin borrar nada.</p>
+    <div class="copia">
+      <button type="button" class="boton" data-pr-bajar>Descargar copia</button>
+      <label class="boton">Restaurar copia<input type="file" accept="application/json,.json" data-pr-subir class="solo-lector" /></label>
+      <button type="button" class="boton" data-pr-borrar>Empezar de cero</button>
+    </div>
+    <p class="aviso" data-pr-aviso role="status"></p>
+  </Apoyo>
+</Base>
+
+<script>
+  import { borrarProgreso, leidas, visitadas, resueltos, exportar, importar } from '../scripts/progreso';
+  const aviso = document.querySelector<HTMLElement>('[data-pr-aviso]')!;
+  const pintar = () => {
+    const lei = leidas(), vis = visitadas(), res = resueltos();
+    let totalLei = 0, totalEj = 0, completos = 0;
+    document.querySelectorAll<HTMLElement>('[data-pr-linea]').forEach((sec) => {
+      let nLinea = 0, totalLinea = 0;
+      sec.querySelectorAll<HTMLElement>('[data-pr-seccion]').forEach((tr) => {
+        const lis = [...tr.querySelectorAll<HTMLElement>('[data-pr-leccion]')];
+        const n = lis.filter((li) => lei.has(li.dataset.prLeccion!)).length;
+        lis.forEach((li) => {
+          const r = li.dataset.prLeccion!;
+          const estado = lei.has(r) ? 'leida' : vis.has(r) ? 'visitada' : '';
+          li.dataset.estado = estado;
+          li.querySelector('[data-pr-estado]')!.textContent = estado === 'leida' ? 'leída' : estado === 'visitada' ? 'visitada, sin marcar' : 'sin leer';
+        });
+        const reto = tr.querySelector<HTMLElement>('[data-pr-reto]')!;
+        const retoVisto = vis.has(reto.dataset.prReto!);
+        reto.dataset.estado = retoVisto ? 'visitada' : '';
+        reto.querySelector('[data-pr-estado]')!.textContent = retoVisto ? 'visitado' : 'sin visitar';
+        const ej: string[] = JSON.parse(tr.dataset.ejercicios ?? '[]');
+        const nEj = ej.filter((id) => res.has(id)).length;
+        tr.querySelector('[data-pr-tn]')!.textContent = String(n);
+        tr.querySelector('[data-pr-te]')!.textContent = String(nEj);
+        const completo = n === lis.length && lis.length > 0;
+        tr.classList.toggle('completo', completo);
+        if (completo) completos++;
+        nLinea += n; totalLinea += lis.length; totalEj += nEj;
+      });
+      totalLei += nLinea;
+      sec.querySelector('[data-pr-n]')!.textContent = String(nLinea);
+      sec.querySelector<HTMLElement>('[data-pr-barra]')!.style.width = `${(nLinea / Math.max(1, totalLinea)) * 100}%`;
+    });
+    document.querySelector('[data-pr-lec]')!.textContent = String(totalLei);
+    document.querySelector('[data-pr-ej]')!.textContent = String(totalEj);
+    document.querySelector('[data-pr-tr]')!.textContent = String(completos);
+    // Próxima lección sin leer, en el orden del curso
+    const sigue = document.querySelector<HTMLElement>('[data-pr-sigue]')!;
+    const orden: { ruta: string; titulo: string; seccion: string }[] = JSON.parse(sigue.dataset.orden!);
+    const prox = orden.find((x) => !lei.has(x.ruta));
+    const a = sigue.querySelector<HTMLAnchorElement>('[data-pr-sigue-a]')!;
+    if (prox) {
+      a.href = prox.ruta; a.textContent = prox.titulo;
+      sigue.querySelector('[data-pr-sigue-t]')!.textContent = prox.seccion;
+    } else {
+      a.href = '/lenguaje'; a.textContent = 'Terminaste el curso 🎉';
+      sigue.querySelector('[data-pr-sigue-t]')!.textContent = 'Leíste todas las lecciones. Los retos siguen ahí para practicar.';
+    }
+  };
+  pintar();
+  document.addEventListener('domina:progreso', pintar);
+
+  document.querySelector('[data-pr-bajar]')!.addEventListener('click', () => {
+    const blob = new Blob([exportar()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `domina-csharp-progreso-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    aviso.textContent = 'Copia descargada.';
+  });
+  document.querySelector<HTMLInputElement>('[data-pr-subir]')!.addEventListener('change', async (e) => {
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0];
+    if (!f) return;
+    aviso.textContent = importar(await f.text()) ? 'Copia restaurada: se sumó a tu progreso.' : 'Ese archivo no es una copia de domina.csharp.';
+    input.value = '';
+  });
+  document.querySelector('[data-pr-borrar]')!.addEventListener('click', () => {
+    if (confirm('¿Borrar todo tu progreso en este navegador? Descarga antes una copia si quieres conservarlo.')) {
+      borrarProgreso();
+      aviso.textContent = 'Progreso borrado.';
+    }
+  });
+</script>
+
+<style>
+  .resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 760px; }
+  .resumen div { padding: 14px 16px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--superficie); }
+  .resumen b { display: block; font: 700 2rem/1.1 var(--titulo); color: var(--acento); }
+  .resumen span { font: 400 0.8rem var(--mono); color: var(--texto-3); }
+  .sigue { margin: 20px 0 8px; padding: 16px 18px; border-radius: var(--radio); border: 1px solid color-mix(in srgb, var(--l2) 40%, transparent); background: color-mix(in srgb, var(--l2) 6%, transparent); max-width: 760px; }
+  .sigue .boton { margin: 8px 0 6px; }
+  .donde { margin: 0; font-size: 0.88rem; color: var(--texto-3); }
+  .linea { margin-top: 34px; }
+  .l-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-bottom: 12px; max-width: 760px; }
+  .l-cab h2 { margin: 0; font-size: 1.4rem; }
+  .l-cab h2 a { color: var(--c); text-decoration: none; }
+  .cuenta { font: 400 0.9rem var(--mono); color: var(--texto-3); }
+  .cuenta b { color: var(--texto); }
+  .secciones { display: grid; gap: 6px; max-width: 760px; }
+  .seccion { border-radius: var(--radio); border: 1px solid var(--borde); background: var(--superficie); }
+  .seccion.completo { border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+  .seccion summary { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 14px; cursor: pointer; list-style: none; }
+  .seccion summary::-webkit-details-marker { display: none; }
+  .t-n { font: 700 0.86rem var(--mono); color: var(--c); text-align: center; }
+  .seccion.completo .t-n::after { content: ' ✓'; }
+  .t-t { color: var(--texto); font-weight: 600; }
+  .t-t small { font-weight: 400; color: var(--texto-3); }
+  .t-c, .t-e { font: 400 0.82rem var(--mono); color: var(--texto-3); white-space: nowrap; }
+  .t-c b, .t-e b { color: var(--texto); }
+  .seccion ul { list-style: none; margin: 0; padding: 0 14px 12px 60px; display: grid; gap: 4px; }
+  .seccion li { display: flex; gap: 10px; align-items: center; font-size: 0.93rem; }
+  .marca { flex: none; width: 10px; height: 10px; border: 1.5px solid var(--c); border-radius: 2px; }
+  li[data-estado='visitada'] .marca { background: color-mix(in srgb, var(--c) 30%, transparent); }
+  li[data-estado='leida'] .marca { background: var(--ok); border-color: var(--ok); }
+  li.reto .marca { border-style: dashed; }
+  .copia-t { color: var(--texto-2); max-width: 66ch; }
+  .copia { display: flex; flex-wrap: wrap; gap: 10px; }
+  .copia label { cursor: pointer; }
+  .copia label:focus-within { outline: 2px solid var(--l3); outline-offset: 2px; }
+  .barra-prog { display: block; height: 6px; border-radius: 3px; background: var(--borde); overflow: hidden; }
+  .barra-prog i { display: block; height: 100%; width: 0; background: var(--c); }
+  .aviso { min-height: 1.6em; color: var(--ok); font-size: 0.92rem; }
+  @media (max-width: 560px) {
+    .resumen { grid-template-columns: 1fr; }
+    .seccion summary { grid-template-columns: 28px minmax(0, 1fr) auto; }
+    .t-e { display: none; }
+    .seccion ul { padding-left: 20px; }
+  }
+  .en-camino { color: var(--texto-3); }
+</style>

@@ -1,0 +1,106 @@
+---
+titulo: '`Dictionary`, `HashSet`, `Queue` y `Stack`'
+linea: lenguaje
+seccion: colecciones
+tema: dictionary-hashset-queue-y-stack
+minutos: 13
+resumen: 'Las colecciones para cada necesidad: buscar por clave con Dictionary, valores únicos con HashSet, primero en llegar con Queue y último en llegar con Stack.'
+intro: 'Una lista sirve para casi todo, pero no es la mejor para todo. Buscar un producto por su código en una lista de un millón implica revisarlos uno por uno; en un diccionario, es instantáneo. Elegir la colección correcta hace el código más simple y más rápido.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## `Dictionary<TClave, TValor>`: buscar por clave
+
+<Ejemplo id="4/diccionario" />
+
+Un diccionario guarda **pares clave → valor**. Cada clave es única, y con ella encuentras el valor al instante, tenga el diccionario diez elementos o diez millones.
+
+- `stock["ratón"] = 30` agrega la clave si no existe, o reemplaza el valor si existe.
+- `stock["teclado"]` lee el valor. Si la clave no existe, lanza una excepción:
+
+<Ejemplo id="4/diccionario-falta" />
+
+- Por eso, cuando no sabes si la clave está, usa `TryGetValue`, que devuelve `bool` y trae el valor en un `out`, o `ContainsKey`.
+- Un `foreach` recorre pares, que puedes deconstruir en clave y valor.
+
+El patrón más típico con un diccionario es **contar**:
+
+<Ejemplo id="4/contar-palabras" />
+
+Si la palabra no está, `TryGetValue` deja `actual` en 0; en cualquier caso se guarda `actual + 1`.
+
+<Analogia titulo="Un diccionario de verdad">
+  No lees un diccionario de papel desde la «a» para encontrar «transistor»: vas directo a la letra y la página. Un `Dictionary` hace lo mismo con cualquier clave.
+  <Fragment slot="rompe">
+    Un diccionario de papel está ordenado alfabéticamente. Un `Dictionary` no garantiza ningún orden: si necesitas recorrerlo ordenado, usa `SortedDictionary` u ordena las claves.
+  </Fragment>
+</Analogia>
+
+## `HashSet<T>`: sin repetidos
+
+<Ejemplo id="4/hashset" />
+
+Un conjunto guarda valores **únicos**. `Add` devuelve `false` si el valor ya estaba, y `Contains` es instantáneo, como buscar una clave en un diccionario. También tiene las operaciones de conjuntos: `UnionWith`, `IntersectWith` y `ExceptWith`.
+
+## `Queue<T>` y `Stack<T>`
+
+<Ejemplo id="4/cola-y-pila" />
+
+- **`Queue`** (cola) es una fila: el primero que entra es el primero que sale (*FIFO*). `Enqueue` pone al final, `Dequeue` saca del principio y `Peek` mira sin sacar.
+- **`Stack`** (pila) es una pila de platos: el último que entra es el primero que sale (*LIFO*). `Push` pone arriba, `Pop` saca de arriba. Es la estructura del «deshacer» de un editor, y la de la pila de llamadas de tu programa.
+
+## ¿Cuál uso?
+
+| Necesito… | Colección |
+|---|---|
+| Una secuencia en orden, que crezca | `List<T>` |
+| Encontrar un valor por una clave | `Dictionary<TClave, TValor>` |
+| Saber si algo ya está, sin repetidos | `HashSet<T>` |
+| Atender en orden de llegada | `Queue<T>` |
+| Volver atrás, deshacer | `Stack<T>` |
+| Lo anterior, ordenado por clave | `SortedDictionary`, `SortedSet` |
+| Atender por prioridad | `PriorityQueue<TElemento, TPrioridad>` |
+
+<Nota titulo="Las claves tienen que ser estables">
+  Si usas un objeto propio como clave y cambias los datos de los que depende su igualdad después de agregarlo, el diccionario ya no lo encuentra. Usa como claves valores que no cambian: textos, números, records inmutables.
+</Nota>
+
+<BajoElCapo titulo="Tablas hash">
+  `Dictionary` y `HashSet` son **tablas hash**. Cada clave se convierte en un número con `GetHashCode()`, y ese número dice en qué casillero de un arreglo interno buscar. Si dos claves caen en el mismo casillero (una colisión), se comparan con `Equals`. Mientras haya pocas colisiones, buscar cuesta lo mismo con 10 elementos que con 10 millones. Por eso, si redefines `Equals` en un tipo, siempre tienes que redefinir también `GetHashCode` (sección 8).
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="dic-predice"
+    ejemplo="4/contar-palabras"
+    explicacion="Cada palabra aparece en el diccionario la primera vez que se ve, con 1, y suma en cada repetición: «el» 3 veces, «y» 2. El recorrido sigue el orden en que se agregaron las claves (aunque <code>Dictionary</code> no lo garantiza si se quitan elementos)."
+  />
+  <Opciones
+    id="dic-cual"
+    pregunta="Tienes que revisar si un correo ya está registrado, entre 2 millones de usuarios, miles de veces por segundo. ¿Qué usas?"
+    opciones={['Una <code>List&lt;string&gt;</code> con <code>Contains</code>', 'Un <code>HashSet&lt;string&gt;</code>', 'Un <code>string[]</code> recorrido con <code>for</code>', 'Una <code>Queue&lt;string&gt;</code>']}
+    correcta={1}
+    explicacion="<code>HashSet.Contains</code> es instantáneo sin importar el tamaño. <code>List.Contains</code> revisaría, en el peor caso, los 2 millones cada vez."
+  />
+  <Laboratorio
+    id="dic-lab"
+    ejemplo="4/lab-inventario"
+    enunciado="Procesa los movimientos del inventario: «+producto» suma una unidad y «−producto» resta una. Escribe el resultado en orden alfabético."
+    explicacion="<code>m[1..]</code> quita el signo y <code>GetValueOrDefault</code> da 0 si el producto aún no está. Para ordenar, copia las claves a una lista y usa <code>Sort()</code>."
+    pistas={['<code>m[0]</code> es el signo y <code>m[1..]</code> el nombre.', '<code>stock.GetValueOrDefault(producto)</code> devuelve 0 si la clave no existe.', 'Para el orden: <code>List&lt;string&gt; nombres = [.. stock.Keys]; nombres.Sort();</code>']}
+  />
+  <Laboratorio
+    id="pila-lab"
+    ejemplo="4/lab-invertir"
+    enunciado="Usa una <code>Stack&lt;string&gt;</code> para escribir las palabras de la frase en orden inverso."
+    explicacion="Al apilar las palabras en orden, la última queda arriba. Recorrer una pila (con <code>foreach</code> o <code>string.Join</code>) va de arriba hacia abajo: en orden inverso."
+    pistas={['<code>frase.Split(&quot; &quot;)</code> separa las palabras.', '<code>string.Join(&quot; &quot;, pila)</code> recorre la pila desde arriba.']}
+  />
+</Ejercicios>

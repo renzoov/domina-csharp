@@ -1,0 +1,60 @@
+---
+titulo: Las excepciones por dentro
+linea: por-dentro
+seccion: el-clr
+tema: las-excepciones-por-dentro
+minutos: 9
+resumen: 'Cómo el runtime maneja un throw: las tablas de manejadores del IL, las dos pasadas (buscar el catch ejecutando los filtros, y después desenrollar ejecutando los finally), la captura de la traza, y por qué lanzar es caro.'
+intro: 'Un <code>throw</code> parece un salto al <code>catch</code>. En realidad, el runtime tiene que recorrer la pila, método por método, buscar quién maneja la excepción, ejecutar los <code>finally</code> en orden y armar la traza. Ese trabajo tiene una forma sorprendente.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Las tablas de manejadores
+
+En el IL no hay instrucciones `try` ni `catch`. Cada método tiene, aparte de sus instrucciones, una **tabla de manejadores**: «entre la instrucción X y la Y hay un `try`; si salta una excepción de tal tipo, el `catch` empieza en Z; el `finally` está en W». Mientras no hay excepciones, esas tablas no cuestan nada: un `try` no ejecuta ninguna instrucción extra.
+
+## Las dos pasadas
+
+<Ejemplo id="26/excepciones-dos-pasadas" />
+
+¿El filtro antes que los `finally`? Es que el runtime maneja una excepción en **dos pasadas**:
+
+1. **Primera pasada, buscar**: recorre la pila hacia arriba, mirando las tablas de cada método, hasta encontrar un `catch` que acepte la excepción. Los **filtros `when`** se ejecutan aquí, porque son parte de decidir. Todavía no se deshizo nada: los métodos siguen en la pila.
+2. **Segunda pasada, desenrollar**: vuelve a recorrer desde donde se lanzó, ejecuta cada `finally` en orden (Nivel2, Nivel1), quita los marcos de la pila, y salta al `catch` elegido.
+
+Por eso un filtro `when` puede registrar la excepción con la pila **intacta**: si un depurador se detiene en el filtro, ve exactamente dónde ocurrió el error.
+
+## Por qué es caro
+
+<Ejemplo id="26/excepciones-costo" fijo />
+
+Lanzar implica crear el objeto, capturar la traza (recorrer cada marco de la pila y resolver nombres de métodos), las dos pasadas con búsquedas en tablas, y ejecutar los manejadores. Es miles de veces más lento que devolver un `bool`. No importa para errores de verdad, que son raros; importa si usas excepciones para el flujo normal, como validar entradas en un bucle.
+
+<BajoElCapo titulo="Manejo de excepciones administrado en .NET 9">
+  Hasta .NET 8, CoreCLR usaba el mecanismo de excepciones del sistema operativo (SEH en Windows, una emulación en Linux), escrito en C++. .NET 9 lo reemplazó por una implementación en C#, heredada de NativeAOT, que hizo el lanzamiento de excepciones entre 2 y 4 veces más rápido.
+</BajoElCapo>
+
+<Nota titulo="El costo está en lanzar">
+  Un bloque `try`/`catch` que no lanza no cuesta casi nada. No evites `try` por rendimiento: evita lanzar excepciones como parte del camino normal. Para eso están `TryParse`, `TryGetValue` y los resultados.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="exc-predice"
+    ejemplo="26/excepciones-dos-pasadas"
+    explicacion="Primera pasada: se busca un manejador y se ejecuta el filtro externo, con todos los métodos todavía en la pila. Segunda pasada: se ejecutan los <code>finally</code> desde el más interno, y por último el <code>catch</code>."
+    pistas={['El runtime primero busca quién maneja la excepción, y recién después deshace la pila.', 'Los filtros <code>when</code> son parte de la búsqueda.']}
+  />
+  <Opciones
+    id="exc-try"
+    pregunta="¿Cuánto cuesta un bloque <code>try</code> que nunca lanza?"
+    opciones={['Lo mismo que lanzar', 'Prácticamente nada: los manejadores están en tablas aparte que solo se leen si hay una excepción', 'Duplica el tiempo del método', 'Un boxing']}
+    correcta={1}
+    explicacion="El costo aparece al lanzar: crear la excepción, capturar la traza y recorrer la pila."
+  />
+</Ejercicios>

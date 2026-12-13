@@ -1,0 +1,124 @@
+---
+// Rayos C#: editor libre con tres pestañas (Salida, Árbol de sintaxis e IL). Todo en el navegador, con
+// el mismo Roslyn de los ejemplos; el IL lo desensambla el propio motor (motor/Compilador/Rayos.cs).
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import { LINEAS } from '../data/temario';
+
+const INICIAL = `// Escribe C# y pulsa Ctrl+Enter: verás la salida, el árbol de sintaxis y el IL.
+decimal[] precios = [120m, 80m, 45.5m];
+decimal total = 0;
+foreach (var p in precios)
+    total += p;
+
+Console.WriteLine($"Total: {total}");
+Console.WriteLine(Doble(21));
+
+static int Doble(int x) => x * 2;
+`;
+---
+<Base titulo="Rayos C# · domina.csharp" descripcion="Escribe C# y mira por dentro: la salida, el árbol de sintaxis de Roslyn y el IL que genera, en el navegador.">
+  <MenuLinea slot="lado" l={LINEAS[1]} aqui="/rayos" />
+  <main id="contenido" class="rayos" data-rayos tabindex="-1">
+    <header class="intro">
+      <h1>Rayos C#</h1>
+      <p>Escribe cualquier programa y míralo por dentro: lo que escribe, el <a href="/por-dentro/roslyn/el-arbol-de-sintaxis">árbol de sintaxis</a> que arma Roslyn y el <a href="/por-dentro/el-ensamblado/leer-il-de-verdad">IL</a> que emite. Toca un nodo del árbol para ver qué parte del código abarca. Todo corre en tu navegador.</p>
+    </header>
+    <div class="mesa">
+      <section class="lado-editor" aria-label="Editor">
+        <div class="marco">
+          <div class="cabeza"><span class="archivo">Program.cs</span></div>
+          <div class="editor" data-editor></div>
+        </div>
+        <div class="botones">
+          <button type="button" class="ejecutar" data-ejecutar title="Ctrl+Enter">Ejecutar ▶</button>
+          <button type="button" class="restaurar" data-restaurar>Volver al ejemplo</button>
+        </div>
+      </section>
+      <section class="lado-vistas" aria-label="Vistas">
+        <div class="pestanas" role="tablist" aria-label="Vista">
+          <button type="button" role="tab" id="t-salida" aria-controls="p-salida" aria-selected="true">Salida</button>
+          <button type="button" role="tab" id="t-arbol" aria-controls="p-arbol" aria-selected="false" tabindex="-1">Árbol de sintaxis</button>
+          <button type="button" role="tab" id="t-il" aria-controls="p-il" aria-selected="false" tabindex="-1">IL</button>
+        </div>
+        <div class="panel" role="tabpanel" id="p-salida" aria-labelledby="t-salida"><pre class="salida" data-salida>Cargando el motor de C#…</pre></div>
+        <div class="panel" role="tabpanel" id="p-arbol" aria-labelledby="t-arbol" hidden><div data-arbol><p class="vacio">Ejecuta para ver el árbol.</p></div></div>
+        <div class="panel" role="tabpanel" id="p-il" aria-labelledby="t-il" hidden><div data-il><p class="vacio">Ejecuta para ver el IL.</p></div></div>
+      </section>
+    </div>
+    <p class="nota">El IL es el de una compilación en modo Debug, como la del resto del sitio: por eso aparecen instrucciones <code>nop</code> y variables locales de más. En Release sería más corto.</p>
+    <script type="application/json" data-inicial set:html={JSON.stringify(INICIAL).replace(/</g, '\\u003c')} />
+  </main>
+</Base>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-rayos]');
+  if (raiz) void import('../scripts/rayos').then(({ iniciarRayos }) => iniciarRayos(raiz));
+</script>
+
+<style>
+  .rayos { padding: 28px var(--margen) 40px; }
+  .intro h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 3vw, 2.1rem); }
+  .intro p { margin: 0 0 20px; color: var(--texto-2); max-width: 80ch; }
+  .mesa { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 1100px) { .mesa { grid-template-columns: minmax(0, 1fr); } }
+  .marco { border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; background: var(--codigo-fondo); }
+  .cabeza { padding: 6px 12px; background: var(--superficie-2); border-bottom: 1px solid var(--borde); font: 400 .76rem/1.4 var(--mono); color: var(--texto-3); }
+  .cabeza .archivo::before { content: '▸ '; color: var(--acento); }
+  .editor { min-height: 360px; }
+  .botones { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+  .ejecutar { font: 600 .85rem/1 var(--mono); padding: 9px 16px; border-radius: var(--radio-chico); border: 0; background: var(--acento); color: var(--sobre-acento); cursor: pointer; }
+  .ejecutar:disabled { opacity: .6; cursor: progress; }
+  .restaurar { font: 400 .78rem/1 var(--mono); background: none; border: 0; color: var(--texto-3); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .lado-vistas { border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); overflow: hidden; }
+  .pestanas { display: flex; border-bottom: 1px solid var(--borde); background: var(--superficie-2); overflow-x: auto; }
+  .pestanas button { font: 500 .8rem/1 var(--mono); padding: 11px 16px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--texto-3); cursor: pointer; white-space: nowrap; }
+  .pestanas button[aria-selected='true'] { color: var(--acento); border-bottom-color: var(--acento); }
+  .panel { height: min(70vh, 620px); overflow: auto; padding: 12px 14px; }
+  .salida { margin: 0; font: 400 .85rem/1.55 var(--mono); color: var(--ok); white-space: pre-wrap; overflow-wrap: anywhere; background: none; border: 0; padding: 0; }
+  .nota { color: var(--texto-3); font-size: .88rem; max-width: 80ch; margin-top: 16px; }
+</style>
+
+<style is:global>
+  .rayos .editor .cm-editor { background: var(--codigo-fondo); color: var(--texto); font-size: .88rem; min-height: 360px; }
+  .rayos .editor .cm-scroller { font-family: var(--mono); line-height: 1.6; }
+  .rayos .editor .cm-gutters { background: var(--codigo-fondo); color: var(--texto-3); border-right: 1px solid var(--borde); }
+  .rayos .editor .cm-activeLine, .rayos .editor .cm-activeLineGutter { background: color-mix(in srgb, var(--acento) 6%, transparent); }
+  .rayos .editor .cm-cursor { border-left-color: var(--acento); }
+  .rayos .editor .cm-selectionBackground, .rayos .editor .cm-focused .cm-selectionBackground { background: color-mix(in srgb, var(--l2) 32%, transparent) !important; }
+  .rayos .editor .cm-focused { outline: none; }
+  .rayos .editor .cm-tooltip { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde-fuerte); font-family: var(--cuerpo); }
+  .rayos .editor .cm-diagnostic-error { border-left-color: var(--mal); }
+  .rayos .editor .cm-diagnostic-warning { border-left-color: var(--acento); }
+  .rayos .estado { font: 400 .76rem/1.4 var(--mono); color: var(--texto-3); padding: 6px 12px; border-top: 1px solid var(--borde); background: var(--superficie); }
+  .rayos .estado .barra { display: block; height: 3px; margin-top: 4px; background: var(--borde); border-radius: 2px; overflow: hidden; }
+  .rayos .estado .barra[hidden] { display: none; }
+  .rayos .estado .barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .2s; }
+  .rayos .salida .error, .rayos .salida .excepcion { color: var(--mal); }
+  .rayos .salida .aviso { color: var(--texto-3); }
+  .rayos .vacio { color: var(--texto-3); font-size: .9rem; margin: 0; }
+
+  .rayos .arbol-raiz, .rayos .arbol-raiz ul { list-style: none; margin: 0; padding: 0; }
+  .rayos .arbol-raiz ul { padding-left: 16px; border-left: 1px dashed var(--borde-fuerte); margin-left: 6px; }
+  .rayos .arbol-raiz summary { cursor: pointer; list-style-position: outside; }
+  .rayos .arbol-raiz summary::marker { color: var(--texto-3); }
+  .rayos .arbol-raiz li { font: 400 .8rem/1.7 var(--mono); }
+  .rayos .arbol-raiz li > button { margin-left: 14px; }
+  .rayos .arbol-raiz button { font: inherit; background: none; border: 0; padding: 0 4px; border-radius: 3px; cursor: pointer; color: var(--texto-2); text-align: left; }
+  .rayos .arbol-raiz button:hover { background: var(--hundido); }
+  .rayos .arbol-raiz button.elegido { outline: 1px solid var(--acento); background: color-mix(in srgb, var(--acento) 12%, transparent); }
+  .rayos .arbol-raiz .nodo { color: var(--t); }
+  .rayos .arbol-raiz .token .k { color: var(--texto-3); }
+  .rayos .arbol-raiz .token code { background: none; padding: 0; font-size: inherit; }
+  .rayos .arbol-raiz .tk-clave code { color: var(--k); }
+  .rayos .arbol-raiz .tk-literal code { color: var(--s); }
+  .rayos .arbol-raiz .tk-id code { color: var(--texto); }
+  .rayos .arbol-raiz .tk-otro code { color: var(--texto-2); }
+
+  .rayos .il { margin: 0; font: 400 .8rem/1.6 var(--mono); color: var(--texto-2); background: none; border: 0; padding: 0; white-space: pre; }
+  .rayos .il-et { color: var(--texto-3); }
+  .rayos .il-op { color: var(--k); }
+  .rayos .il-str { color: var(--s); }
+  .rayos .il-com { color: var(--c); font-style: italic; }
+  .rayos .il-dir { color: var(--m); }
+</style>

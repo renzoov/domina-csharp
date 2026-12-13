@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 13 · Panel de control · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Panel de control: el sinóptico de una central de los años 70. Cada programa es una lámpara del tablero. */
+  :root {
+    --fondo: #1a2328; --lateral-fondo: #172025; --superficie: #212c32; --superficie-2: #2a373e; --hundido: rgba(0, 0, 0, .25);
+    --borde: rgba(220, 235, 240, .1); --borde-fuerte: rgba(220, 235, 240, .22);
+    --texto: #e9f0f2; --texto-2: #b2c1c6; --texto-3: #7d9096;
+    --l1: #ffb53a; --l2: #5fe08a; --l3: #b9a1ff; --acento: #ffb53a; --sobre-acento: #201300;
+    --ok: #5fe08a; --mal: #ff5f56; --c-analogia: #5fe08a; --c-capo: #b9a1ff; --c-nuevo: #ffb53a;
+    --fuente-titulo: 'Michroma', sans-serif; --fuente-texto: 'IBM Plex Sans', sans-serif; --fuente-mono: 'IBM Plex Mono', monospace;
+    --radio: 3px; --radio-chico: 2px; --titulo-espaciado: 0;
+    --mapa-fondo: #1d272c; --mapa-enlace: rgba(233, 240, 242, .55); --mapa-nodo: #131a1e; --mapa-nodo-borde: #55666c;
+    --mapa-paquete: #ffb53a; --sobre-paquete: #201300;
+    --codigo-fondo: #12181b; --k: #ffb53a; --t: #7fd6ff; --s: #5fe08a; --n: #ff8f6b; --c: #62767c; --m: #b9a1ff;
+  }
+  [data-tema="claro"] {
+    --fondo: #dbe4df; --lateral-fondo: #d3ddd8; --superficie: #e8efeb; --superficie-2: #c9d5cf; --hundido: rgba(0, 40, 30, .06);
+    --borde: rgba(20, 50, 40, .16); --borde-fuerte: rgba(20, 50, 40, .32);
+    --texto: #15221d; --texto-2: #3a4d46; --texto-3: #64776f;
+    --l1: #c2410c; --l2: #15803d; --l3: #5b3fc4; --acento: #c2410c; --sobre-acento: #ffffff;
+    --ok: #15803d; --mal: #b91c1c; --c-analogia: #15803d; --c-capo: #5b3fc4; --c-nuevo: #c2410c;
+    --mapa-fondo: #e3ebe6; --mapa-enlace: rgba(21, 34, 29, .7); --mapa-nodo: #f3f7f4; --mapa-nodo-borde: #15221d;
+    --mapa-paquete: #c2410c; --sobre-paquete: #ffffff;
+    --codigo-fondo: #f1f6f3; --k: #c2410c; --t: #0b5e8a; --s: #15803d; --n: #b45309; --c: #87978f; --m: #5b3fc4;
+  }
+  h1, h2, h3, .marca-nombre, .demo-titulo, .practica-titulo { font-weight: 400; text-transform: uppercase; }
+  .portada h1 { font-size: clamp(1.9rem, 3.4vw, 3.2rem); line-height: 1.2; }
+  .leccion h1 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
+  .leccion h2, .tarjeta-extra h3, .linea-tarjeta h3 { font-size: 1.15rem; }
+  .marca-nombre { font-size: 1.02rem; }
+  .enlace { stroke-width: 3; }
+  .ruta { stroke-width: 3; }
+  .nodo-nombre { font-family: var(--fuente-mono); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .bisel { fill: none; stroke: var(--mapa-nodo-borde); stroke-width: 1; }
+  .lampara { fill: var(--texto-3); opacity: .35; }
+  .nodo.visto .lampara { fill: var(--l2); opacity: 1; }
+  .nodo.activo .lampara { fill: var(--acento); opacity: 1; filter: drop-shadow(0 0 6px var(--acento)); }
+  .placa { fill: var(--superficie-2); stroke: var(--mapa-nodo-borde); stroke-width: 1; }
+  .placa-texto { font: 600 10px var(--fuente-mono); fill: var(--texto-3); text-anchor: middle; letter-spacing: .08em; }
+  .marcador { border-radius: 50%; }
+  .en-curso .marcador { box-shadow: 0 0 6px var(--acento); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'serpiente', trazo: 'codo', nodo: 'caja', radioNodo: 3, paquete: 'cuadro', lema: 'Sala de control de C#',
+    titular: 'Toma los <em>controles</em> de C#',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="6" width="36" height="28" rx="3" fill="none" stroke="var(--texto)" stroke-width="2"/>
+      <circle cx="11" cy="15" r="3.2" fill="var(--l2)"/><circle cx="20" cy="15" r="3.2" fill="var(--acento)"/><circle cx="29" cy="15" r="3.2" fill="none" stroke="var(--texto-3)" stroke-width="1.5"/>
+      <path d="M8 27 H32" stroke="var(--texto-3)" stroke-width="2"/><rect x="17" y="24" width="6" height="6" fill="var(--texto)"/></svg>`,
+    despues({ svg, el, gsap, reducido, ORDEN, capaFondo }) {
+      for (const k of ORDEN) {
+        const g = svg.querySelector(`.nodo-${k}`);
+        el('rect', { class: 'bisel', x: -42, y: -30, width: 84, height: 60, rx: 4 }, g);
+        const l = el('circle', { class: 'lampara', cx: 0, cy: -10, r: 6 }, g);
+        g.querySelector('.nodo-icono').setAttribute('y', 10);
+      }
+      el('rect', { class: 'placa', x: 300, y: 330, width: 200, height: 22, rx: 2 }, capaFondo);
+      el('text', { class: 'placa-texto', x: 400, y: 345 }, capaFondo).textContent = 'SINÓPTICO · DOTNET RUN';
+    },
+    portada({ capa, gsap, reducido }) {
+      const lamparas = Array.from({ length: 24 }, (_, i) => `<circle class="lp" cx="${820 + (i % 8) * 46}" cy="${110 + Math.floor(i / 8) * 46}" r="9" fill="var(--${['l1', 'l2', 'texto-3'][i % 3]})" opacity=".25"/>`).join('');
+      const palancas = Array.from({ length: 6 }, (_, i) => `<g transform="translate(${840 + i * 56},330)"><rect x="-10" y="-18" width="20" height="36" rx="3" fill="none" stroke="var(--borde-fuerte)" stroke-width="1.5"/><line class="pal" x1="0" y1="0" x2="0" y2="-16" stroke="var(--texto-2)" stroke-width="4" stroke-linecap="round"/></g>`).join('');
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice">${lamparas}${palancas}</svg>`;
+      if (!reducido) {
+        gsap.to(capa.querySelectorAll('.lp'), { opacity: .9, duration: .5, yoyo: true, repeat: -1, stagger: { each: .17, from: 'random', repeat: -1, yoyo: true } });
+        gsap.to(capa.querySelectorAll('.pal'), { rotation: 180, svgOrigin: '0 0', duration: .4, stagger: { each: 1.2, repeat: -1, yoyo: true, repeatDelay: 3 } });
+      }
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

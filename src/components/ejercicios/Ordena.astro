@@ -1,0 +1,31 @@
+---
+// Ordena el viaje: poner en orden paradas o mensajes. Se arrastran o se mueven con ↑ ↓.
+// Los elementos se dan en el orden correcto; aquí se desordenan siempre igual (sin azar, para que
+// el HTML sea estable entre compilaciones).
+import Pie from './Pie.astro';
+interface Props { id: string; pregunta: string; elementos: string[]; explicacion: string; pistas?: string[]; etiqueta?: string }
+const { id, pregunta, elementos, explicacion, pistas, etiqueta = 'Ordena' } = Astro.props;
+if (elementos.length < 3) throw new Error(`Ejercicio «${id}»: hacen falta al menos 3 elementos para ordenar`);
+// Desorden fijo: los de posición par primero (al revés) y luego los impares; nunca queda en orden
+const pos = elementos.map((_, i) => i);
+const desorden = [...pos.filter((i) => i % 2 === 1).reverse(), ...pos.filter((i) => i % 2 === 0)];
+---
+<section class="ejercicio" id={`ej-${id}`} data-ejercicio={id} data-tipo="ordena">
+  <p class="ej-tipo">{etiqueta}</p>
+  <p class="ej-pregunta" set:html={pregunta} />
+  {Astro.slots.has('figura') && <div class="ej-figura"><slot name="figura" /></div>}
+  <ol class="ej-orden" data-lista>
+    {desorden.map((i) => (
+      <li data-pos={i}>
+        <span class="asa" data-asa aria-hidden="true">⠿</span>
+        <span class="txt" set:html={elementos[i]} />
+        <span class="mover">
+          <button type="button" data-mover="arriba" aria-label="Subir">↑</button>
+          <button type="button" data-mover="abajo" aria-label="Bajar">↓</button>
+        </span>
+      </li>
+    ))}
+  </ol>
+  <button type="button" class="ej-comprobar" data-comprobar>Comprobar el orden</button>
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>

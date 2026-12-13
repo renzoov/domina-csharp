@@ -1,0 +1,2 @@
+Libro { Titulo = Rayuela, Autor = Cortázar, Anio = 1963 }
+Punto { X = 3, Y = 4 }

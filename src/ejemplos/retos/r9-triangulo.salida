@@ -1,0 +1,5 @@
+(3, 3, 3) → equilátero
+(3, 4, 5) → escaleno
+(5, 5, 8) → isósceles
+(0, 2, 2) → no es un triángulo
+(2, 5, 2) → isósceles

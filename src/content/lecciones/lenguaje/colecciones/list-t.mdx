@@ -1,0 +1,90 @@
+---
+titulo: '`List<T>`'
+linea: lenguaje
+seccion: colecciones
+tema: list-t
+minutos: 11
+resumen: 'La colección que más vas a usar: una lista que crece sola. Agregar, insertar, quitar y buscar; Count y Capacity; por qué no puedes modificarla mientras la recorres; y búsquedas con lambdas.'
+intro: 'Un arreglo tiene largo fijo. Pero casi nunca sabes de antemano cuántos elementos vas a tener: los productos de un carrito, las líneas de un archivo, los resultados de una búsqueda. <code>List&lt;T&gt;</code> es un arreglo que crece solo.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Una lista de cosas
+
+<Ejemplo id="4/list" />
+
+`List<string>` se lee «lista de string». La `T` entre `< >` es el **tipo de los elementos**: `List<int>`, `List<decimal>`, `List<Producto>`. Es un tipo **genérico**, y verás cómo funcionan en la sección 11. Por ahora: la lista solo acepta elementos de ese tipo, y el compilador lo revisa.
+
+| Operación | Qué hace |
+|---|---|
+| `Add(x)` | Agrega al final |
+| `Insert(i, x)` | Inserta en la posición `i` y corre los demás |
+| `Remove(x)` | Quita la primera aparición de `x` (devuelve `bool`) |
+| `RemoveAt(i)` | Quita el de la posición `i` |
+| `lista[i]` | Lee o reemplaza el elemento `i` |
+| `Count` | Cuántos elementos tiene |
+| `Contains(x)`, `IndexOf(x)` | Buscan un valor |
+| `Clear()` | La vacía |
+
+Fíjate en que una lista usa `Count`, y un arreglo, `Length`.
+
+## Cómo crece
+
+<Ejemplo id="4/list-capacidad" />
+
+Por dentro, una lista tiene un **arreglo** más grande de lo necesario. `Count` es cuántos elementos usas, y `Capacity`, cuántos caben. Cuando se llena, crea un arreglo del **doble** de tamaño y copia todo. Por eso agregar es rapidísimo casi siempre, y solo de vez en cuando hay una copia.
+
+Si sabes cuántos elementos vas a poner, puedes reservar el espacio de una vez: `new List<int>(1000)`.
+
+## No la modifiques mientras la recorres
+
+<Ejemplo id="4/list-modificar" />
+
+Un `foreach` sobre una lista se rompe si la lista cambia durante el recorrido: no sabría cuál es el «siguiente». La lista lo detecta y lanza `InvalidOperationException`. Las soluciones:
+
+- Usar `RemoveAll` con una condición, como en el siguiente ejemplo.
+- Recorrer con un `for` **de atrás hacia adelante**, para que quitar un elemento no corra los que faltan.
+- Juntar lo que hay que quitar en otra lista y quitarlo después.
+
+## Buscar con una condición
+
+<Ejemplo id="4/list-busqueda" />
+
+`Find`, `FindAll`, `Exists` y `RemoveAll` reciben una **condición** escrita como lambda: `n => n > 10` se lee «dado `n`, ¿es mayor que 10?». Las lambdas tienen su propia sección (12), pero esta forma ya la puedes usar. Con LINQ (sección 14) tendrás muchas más operaciones de este tipo.
+
+<Nota titulo="Insertar al principio es caro">
+  `Insert(0, x)` y `RemoveAt(0)` tienen que correr **todos** los demás elementos una posición. Con una lista de un millón, eso es un millón de copias. Si necesitas sacar siempre del principio, usa una `Queue<T>`.
+</Nota>
+
+<BajoElCapo titulo="El campo _version">
+  Cada `List<T>` tiene un contador interno que aumenta con cada cambio. Al empezar un `foreach`, el enumerador anota su valor, y en cada paso lo compara: si cambió, lanza la excepción. Es una protección barata contra un error que, sin ella, daría resultados silenciosamente incorrectos.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="list-predice"
+    ejemplo="4/list"
+    explicacion="Después de agregar tres tareas, se inserta una al principio, se quita «Leer un error» y se reemplaza la de la posición 1. Quedan tres."
+  />
+  <Detective
+    id="list-detective"
+    ejemplo="4/list-modificar"
+    pregunta="¿Cómo arreglarías este código para quitar el 2?"
+    opciones={['Cambiar <code>foreach</code> por <code>while</code>', 'Usar <code>numeros.RemoveAll(n =&gt; n == 2);</code> sin bucle', 'Poner el <code>Remove</code> en un <code>try</code>', 'Usar un arreglo en vez de una lista']}
+    correcta={1}
+    explicacion="<code>RemoveAll</code> recorre y quita en una sola operación, sin que haya un enumerador abierto. Para un solo valor, alcanza con <code>numeros.Remove(2)</code>."
+  />
+  <Opciones
+    id="list-count"
+    pregunta="Una lista recién creada con <code>new List&lt;int&gt;(100)</code>, ¿cuánto vale su <code>Count</code>?"
+    opciones={['100', '0', '1', 'No está definido']}
+    correcta={1}
+    explicacion="El 100 es la capacidad reservada, no la cantidad de elementos. <code>Count</code> es 0 hasta que agregues algo."
+  />
+</Ejercicios>

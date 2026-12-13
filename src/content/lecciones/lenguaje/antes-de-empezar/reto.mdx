@@ -1,0 +1,47 @@
+---
+titulo: 'Reto de la sección: Antes de empezar'
+linea: lenguaje
+seccion: antes-de-empezar
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto de la sección 0: C# y .NET, el SDK, la CLI dotnet y leer errores del compilador.'
+intro: 'Ya sabes qué es C#, qué es .NET, cómo se crea y se ejecuta un programa y cómo leer lo que te dice el compilador. Estos casos lo ponen todo junto.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Ordena
+    id="reto0-viaje"
+    pregunta="Ordena lo que pasa desde que escribes <code>dotnet run</code> en un proyecto nuevo hasta que ves la salida."
+    elementos={['El SDK restaura los paquetes que falten', 'Roslyn compila los archivos <code>.cs</code> a IL', 'El IL se guarda en <code>bin/Debug/net11.0/App.dll</code>', 'El runtime carga el <code>.dll</code> y el JIT traduce el IL a código máquina', 'La CPU ejecuta y aparece la salida']}
+    explicacion="Restaurar, compilar a IL, guardar el ensamblado, cargarlo y traducirlo, y ejecutar. En la línea «Por dentro» verás cada paso en detalle."
+  />
+  <Detective
+    id="reto0-errores"
+    ejemplo="retos/r0-errores"
+    pregunta="El compilador solo muestra un error, pero el programa tiene dos problemas. ¿Cuáles son?"
+    opciones={['Falta <code>using System;</code> y sobra un <code>$</code>', 'Falta el <code>;</code> de la línea 2 y <code>Curso</code> no existe (la variable es <code>curso</code>)', 'Las comillas de <code>&quot;C#&quot;</code> y el número 5', 'Solo falta el <code>;</code>']}
+    correcta={1}
+    explicacion="Al faltar el punto y coma, el compilador lee las líneas 2 y 3 como una sola instrucción y se confunde. Cuando lo agregues, aparecerá el CS0103 de <code>Curso</code>: por eso se arregla primero el primer error."
+    pistas={['¿Qué espera el compilador al final de cada instrucción?', 'C# distingue mayúsculas de minúsculas.']}
+  />
+  <Opciones
+    id="reto0-runtime"
+    pregunta="Le pasas tu programa compilado a una amiga que nunca programó. ¿Qué tiene que instalar como mínimo para ejecutarlo con <code>dotnet App.dll</code>?"
+    opciones={['El SDK de .NET 11', 'El runtime de .NET 11', 'Visual Studio', 'Nada: un <code>.dll</code> funciona en cualquier computadora']}
+    correcta={1}
+    explicacion="Para ejecutar alcanza con el runtime; el SDK hace falta para compilar. (Con Native AOT o una publicación autocontenida, ni siquiera eso: el runtime va dentro del programa.)"
+  />
+  <Laboratorio
+    id="reto0-lab"
+    ejemplo="retos/r0-tarjeta"
+    enunciado="Este programa tiene cuatro errores. Arréglalos para que escriba la tarjeta del lenguaje."
+    explicacion="Faltaba un <code>;</code>, <code>2000</code> va sin comillas en un <code>int</code>, el método es <code>WriteLine</code> (con L mayúscula) y la variable es <code>pais</code>, en minúscula."
+    pistas={['Arregla un error, mira cuál aparece después y sigue.', 'Revisa las mayúsculas de cada nombre: de métodos y de variables.']}
+  />
+</Ejercicios>

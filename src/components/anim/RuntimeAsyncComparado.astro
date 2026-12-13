@@ -1,0 +1,50 @@
+---
+// Runtime Async contra la máquina de estados: el mismo código async compilado de las dos formas.
+// A la izquierda, un objeto por método en el heap y la maquinaria en la traza; a la derecha, métodos
+// normales que el runtime suspende y reanuda, y una traza con casi solo tus métodos.
+import AnimPasos from '../AnimPasos.astro';
+
+const METODOS = ['A', 'B', 'C'];
+const IZQ = ['at Program.C()', 'at ExecutionContext.RunInternal(…)', 'at AsyncStateMachineBox.MoveNext(…)', 'at AwaitTaskContinuation.Run…(…)', 'at Task.RunContinuations(…)', 'at Task.TrySetResult()'];
+const MAQUINARIA = [1, 2, 3];
+const DER = ['at Program.C()', 'at Task.RunContinuations(…)', 'at Task.TrySetResult()', 'at Task.DelayPromise.Complete…()'];
+const TY = (i: number) => 178 + i * 19;
+
+const todas = (o: number, s?: string, d = 0.12) => Object.fromEntries(METODOS.flatMap((m, i) => [[`l${m}`, { o, ...(s !== undefined ? { s } : {}), d: i * d }], [`r${m}`, { o, ...(s !== undefined ? { s } : {}), d: i * d }]]));
+
+const pasos = [
+  { t: 'El mismo código, dos formas de compilarlo', x: '<code>A</code> espera a <code>B</code>, que espera a <code>C</code>, que espera un <code>Task.Delay</code>. Hasta .NET 10, el compilador convierte cada método <code>async</code> en una máquina de estados. Con <b>Runtime Async</b> (.NET 11), el que suspende y reanuda es el runtime.', e: {} },
+  { t: '1 · Lo que sale del compilador', x: 'A la izquierda, cada método se vuelve una <b>clase oculta</b> con un <code>MoveNext</code> y sus variables como campos. A la derecha, los métodos quedan como métodos normales, marcados como <code>async</code> en el IL: no hay clases extra.', e: todas(1) },
+  { t: '2 · El await se suspende', x: 'El <code>Task.Delay</code> no terminó. A la izquierda, cada máquina guarda su estado en sus campos, en el heap, y registra su continuación. A la derecha, el runtime <b>captura los marcos</b> de <code>A</code>, <code>B</code> y <code>C</code> tal cual y los guarda hasta que haga falta reanudarlos.', e: { ...todas(1, 'on', 0.1), captura: { o: 1, d: 0.3 } } },
+  { t: '3 · La pila al reanudar', x: 'Cuando el <code>Delay</code> termina, <code>C</code> continúa. La pila de llamadas en ese momento (medida con el SDK 11.0.101): a la izquierda aparecen los marcos de la maquinaria, en rojo; a la derecha <b>desaparecen</b>. En una excepción con muchos <code>await</code>, la diferencia es enorme.', e: { ...todas(1, ''), captura: { o: 0.4 }, ...Object.fromEntries(IZQ.map((_, i) => [`li${i}`, { o: 1, d: i * 0.08, ...(MAQUINARIA.includes(i) ? { s: 'mal' } : {}) }])), ...Object.fromEntries(DER.map((_, i) => [`ri${i}`, { o: 1, d: i * 0.08 }])) } },
+  { t: '4 · Lo que ganas', x: 'Menos objetos en el heap, trazas más cortas y fáciles de leer, y un código que el JIT optimiza mejor. Tu C# no cambia: es el mismo <code>async</code>/<code>await</code>. Por ahora se activa con <code>&lt;Features&gt;runtime-async=on&lt;/Features&gt;</code>.', e: { lA: { s: 'mal' }, lB: { s: 'mal' }, lC: { s: 'mal' }, rA: { s: 'ok' }, rB: { s: 'ok' }, rC: { s: 'ok' } } },
+];
+---
+<AnimPasos titulo="Runtime Async: antes y después" pasos={pasos} viewBox="0 0 800 300" etiqueta="Dos columnas: a la izquierda la máquina de estados del compilador, a la derecha Runtime Async; abajo, las trazas de cada una" ancho={680}>
+  <text class="et" x="20" y="28">MÁQUINA DE ESTADOS (HASTA .NET 10)</text>
+  <text class="et" x="420" y="28">RUNTIME ASYNC (.NET 11)</text>
+  <line x1="400" y1="16" x2="400" y2="290" class="region" />
+
+  {METODOS.map((m, i) => (
+    <g data-k={`l${m}`} data-o="0">
+      <rect class="caja" x={20 + i * 122} y="44" width="112" height="62" rx="4" />
+      <text class="t" x={30 + i * 122} y="68">{`<${m}>d__0`}</text>
+      <text class="t chico tenue" x={30 + i * 122} y="86">campos</text>
+      <text class="t chico tenue" x={30 + i * 122} y="100">MoveNext()</text>
+    </g>
+  ))}
+
+  <rect class="region" data-k="captura" data-o="0" x="414" y="38" width="370" height="76" rx="6" />
+  {METODOS.map((m, i) => (
+    <g data-k={`r${m}`} data-o="0">
+      <rect class="caja" x={424 + i * 120} y="46" width="108" height="60" rx="4" />
+      <text class="t" x={436 + i * 120} y="70">{m}()</text>
+      <text class="t chico tenue" x={436 + i * 120} y="88">marco</text>
+    </g>
+  ))}
+
+  <text class="et" x="20" y="152">LA PILA AL REANUDAR</text>
+  <text class="et" x="420" y="152">LA PILA AL REANUDAR</text>
+  {IZQ.map((l, i) => <text class="cod" x="20" y={TY(i)} style="font-size:13px" data-k={`li${i}`} data-o="0">{l}</text>)}
+  {DER.map((l, i) => <text class="cod" x="420" y={TY(i)} style="font-size:13px" data-k={`ri${i}`} data-o="0">{l}</text>)}
+</AnimPasos>

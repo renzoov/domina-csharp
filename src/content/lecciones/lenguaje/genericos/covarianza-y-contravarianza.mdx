@@ -1,0 +1,64 @@
+---
+titulo: Covarianza y contravarianza
+linea: lenguaje
+seccion: genericos
+tema: covarianza-y-contravarianza
+minutos: 9
+resumen: 'Cuándo un IEnumerable<string> puede usarse como IEnumerable<object>: out para la covarianza, in para la contravarianza, por qué List<T> no es variante, y la trampa histórica de los arreglos covariantes.'
+intro: 'Un <code>string</code> es un <code>object</code>. ¿Entonces una lista de <code>string</code> es una lista de <code>object</code>? La respuesta corta es «no», y la larga explica dos palabras clave que verás en muchas interfaces de .NET: <code>out</code> e <code>in</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Por qué una lista no puede
+
+<Ejemplo id="11/covarianza-lista" />
+
+Si C# dejara tratar una `List<string>` como una `List<object>`, podrías hacer `objetos.Add(42)`, y tu lista de textos tendría un número adentro. Por eso no compila.
+
+## Cuando solo se lee: `out`
+
+<Ejemplo id="11/covarianza" />
+
+`IEnumerable<T>` solo **saca** elementos, nunca los recibe. Si solo se leen, leer `string` como `object` es seguro. Esa interfaz se declara `IEnumerable<out T>`: **covariante**. `Func<out TResult>` también.
+
+## Cuando solo se recibe: `in`
+
+`Action<T>` solo **recibe** un `T`. Una acción que acepta cualquier `object` puede usarse donde se espera una que acepte `string`: todo `string` es un `object`. Se declara `Action<in T>`: **contravariante**. `IComparer<in T>` también.
+
+| | Palabra | Dirección | Ejemplos |
+|---|---|---|---|
+| Covarianza | `out T` | `X<string>` → `X<object>` | `IEnumerable<T>`, `IReadOnlyList<T>`, `Func<TResult>` |
+| Contravarianza | `in T` | `X<object>` → `X<string>` | `Action<T>`, `IComparer<T>`, `IEqualityComparer<T>` |
+| Invarianza | — | Ninguna | `List<T>`, `IList<T>`, `Dictionary<,>` |
+
+## La trampa de los arreglos
+
+<Ejemplo id="11/arreglos-covariantes" />
+
+Los arreglos son covariantes desde C# 1, antes de que existieran los genéricos, copiando a Java. Es justo el problema de la lista: compila y falla al ejecutar. Para no corromper el arreglo, el runtime comprueba el tipo en cada escritura a un arreglo de referencias, lo que además tiene un costo.
+
+<Nota titulo="En la práctica">
+  Casi nunca vas a declarar `in` u `out`. Pero entenderlos explica por qué puedes pasar una `List<Perro>` a un método que recibe `IEnumerable<Animal>`, y no a uno que recibe `List<Animal>`. Si un método solo va a leer, recibe `IEnumerable<T>` o `IReadOnlyList<T>`.
+</Nota>
+
+<Ejercicios>
+  <Detective
+    id="var-detective"
+    ejemplo="11/covarianza-lista"
+    pregunta="¿Qué cambio hace que compile?"
+    opciones={['Declarar <code>objetos</code> como <code>IEnumerable&lt;object&gt;</code>', 'Agregar un cast <code>(List&lt;object&gt;)</code>', 'Cambiar <code>string</code> por <code>var</code>', 'No se puede de ninguna forma']}
+    correcta={0}
+    explicacion="<code>IEnumerable&lt;out T&gt;</code> es covariante: solo permite leer, así que es seguro. El cast compilaría pero fallaría al ejecutar."
+  />
+  <Opciones
+    id="var-param"
+    pregunta="Tu método solo recorre los animales que recibe. ¿Qué tipo de parámetro conviene para poder pasarle una <code>List&lt;Perro&gt;</code>?"
+    opciones={['<code>List&lt;Animal&gt;</code>', '<code>IEnumerable&lt;Animal&gt;</code>', '<code>Animal[]</code>', '<code>object</code>']}
+    correcta={1}
+    explicacion="<code>IEnumerable&lt;T&gt;</code> es covariante. <code>List&lt;Animal&gt;</code> no acepta una lista de perros, y el arreglo tiene la trampa de la covarianza insegura."
+  />
+</Ejercicios>

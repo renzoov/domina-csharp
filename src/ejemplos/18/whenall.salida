@@ -1,0 +1,6 @@
+WhenAny, la primera: Cusco (100 ms)
+WhenAll, en el orden pedido: Lima (300 ms), Cusco (100 ms), Piura (200 ms)
+WhenEach, a medida que terminan:
+  Cusco (100 ms)
+  Piura (200 ms)
+  Lima (300 ms)

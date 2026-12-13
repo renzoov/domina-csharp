@@ -1,0 +1,6 @@
+Abro el recurso para 10 / 2
+Resultado: 5
+Cierro el recurso
+Abro el recurso para 10 / 0
+Error: Attempted to divide by zero.
+Cierro el recurso

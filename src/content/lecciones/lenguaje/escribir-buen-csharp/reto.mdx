@@ -1,0 +1,30 @@
+---
+titulo: 'Reto de la sección: Escribir buen C#'
+linea: lenguaje
+seccion: escribir-buen-csharp
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto final de la línea El lenguaje: convenciones, analizadores, pruebas y buenas prácticas, aplicadas a refactorizar código real.'
+intro: 'El último reto de la línea: tomar código que funciona pero que nadie querría mantener, y dejarlo como lo escribiría alguien que domina C#.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Opciones
+    id="reto22-dict"
+    pregunta="¿Qué problema tiene <code>if (precios.ContainsKey(p)) total += precios[p];</code>?"
+    opciones={['No compila', 'Busca la clave dos veces; <code>TryGetValue</code> lo hace en una', 'Lanza si la clave no existe', 'Ninguno']}
+    correcta={1}
+    explicacion="<code>if (precios.TryGetValue(p, out var precio)) total += precio;</code> hace una sola búsqueda."
+  />
+  <Laboratorio
+    id="reto22-lab"
+    ejemplo="retos/r22-refactor"
+    enunciado="Refactoriza <code>proc</code>: dale un buen nombre, usa un record para el resultado, LINQ en lugar del bucle con índices, y valida que la lista no sea <code>null</code>. La salida debe ser la misma."
+    explicacion="Un nombre que dice qué calcula, un record con nombres claros, y LINQ que expresa «los aprobados» y «el promedio» directamente."
+    pistas={['<code>record Resumen(int Aprobados, double Promedio);</code>', '<code>ArgumentNullException.ThrowIfNull(notas);</code> y después <code>notas.Count(n =&gt; n &gt;= 11)</code>.']}
+  />
+</Ejercicios>

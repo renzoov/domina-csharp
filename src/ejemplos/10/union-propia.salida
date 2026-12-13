@@ -1,0 +1,4 @@
+entero 5
+booleano True
+entero 12
+switch: entero 5

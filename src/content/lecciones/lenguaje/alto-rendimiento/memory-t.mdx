@@ -1,0 +1,42 @@
+---
+titulo: '`Memory<T>`'
+linea: lenguaje
+seccion: alto-rendimiento
+tema: memory-t
+minutos: 6
+resumen: 'El hermano de Span<T> que sí puede vivir en el heap: guardarlo en campos, usarlo en métodos async, obtener el Span con .Span para trabajar, y ReadOnlyMemory<T>.'
+intro: '<code>Span&lt;T&gt;</code> no puede guardarse en un campo ni cruzar un <code>await</code>. Cuando necesitas pasar una ventana de memoria a código asíncrono o guardarla para después, usas <code>Memory&lt;T&gt;</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="20/memory" />
+
+| | `Span<T>` | `Memory<T>` |
+|---|---|---|
+| Tipo | `ref struct` (solo pila) | `struct` normal |
+| Campo de una clase | No | Sí |
+| Cruza un `await` | No | Sí |
+| Puede apuntar a `stackalloc` | Sí | No |
+| Para leer y escribir | Directamente | Pidiendo `.Span` |
+
+La regla práctica: **los métodos síncronos reciben `Span<T>`**; los asíncronos, o los objetos que guardan la memoria, usan `Memory<T>`. Cuando hay que trabajar con los datos, se pide `memoria.Span` (en un tramo sin `await`).
+
+`Stream.ReadAsync(Memory<byte>)` y las APIs de red de .NET usan este patrón.
+
+<Ejercicios>
+  <PrediceSalida
+    id="mem-predice"
+    ejemplo="20/memory"
+    explicacion="<code>Memory</code> apunta a la segunda mitad del arreglo. Después del <code>await</code>, el procesador multiplica esos 8 bytes por 10; la primera mitad no cambia."
+  />
+  <Opciones
+    id="mem-cual"
+    pregunta="Un método <code>async</code> necesita recibir un pedazo de un arreglo de bytes. ¿Qué tipo usa el parámetro?"
+    opciones={['<code>Span&lt;byte&gt;</code>', '<code>Memory&lt;byte&gt;</code>', '<code>byte*</code>', '<code>stackalloc byte[]</code>']}
+    correcta={1}
+    explicacion="Un método async no puede tener parámetros <code>Span</code>: su estado se guarda en el heap entre <code>await</code>."
+  />
+</Ejercicios>

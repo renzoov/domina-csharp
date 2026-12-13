@@ -1,0 +1,95 @@
+---
+titulo: CPU, memoria y sistema operativo
+linea: por-dentro
+seccion: el-viaje-completo
+tema: cpu-memoria-y-sistema-operativo
+minutos: 13
+resumen: 'Lo mínimo de hardware para entender .NET por dentro: bits y bytes, el ciclo de la CPU, registros, la jerarquía de memoria y las cachés, y qué hace el sistema operativo con procesos, hilos y memoria virtual.'
+intro: 'Para entender qué hacen el JIT o el recolector de basura hay que saber sobre qué trabajan: un procesador que ejecuta instrucciones muy simples a una velocidad enorme, una memoria que es solo una fila gigante de bytes y un sistema operativo que reparte todo entre los programas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import CicloCpu from '../../../../components/CicloCpu.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Todo son números
+
+Para la computadora no hay textos, ni imágenes, ni instrucciones: hay **bits** (ceros y unos) agrupados de a 8 en **bytes**. Un `int` son 4 bytes; un carácter, un número que lo identifica:
+
+<Ejemplo id="23/texto-es-numeros" />
+
+<Ejemplo id="23/bytes" />
+
+258 se guarda como los bytes `2 1 0 0`: el byte **menos** significativo primero. Ese orden se llama *little-endian* y es el de los procesadores x64 y Arm64 que vas a encontrar en la práctica.
+
+## El ciclo de la CPU
+
+Un procesador repite sin parar tres pasos: **buscar** la siguiente instrucción en memoria, **decodificarla** y **ejecutarla**. Las instrucciones son muy simples (mover un número, sumar dos registros, saltar a otra dirección), pero un núcleo moderno ejecuta miles de millones por segundo.
+
+<CicloCpu />
+
+Los **registros** son pequeñas memorias dentro de la CPU: unos pocos, de 8 bytes cada uno en x64 (`rax`, `rcx`, `rdx`…), y son lo más rápido que existe. Toda cuenta se hace con valores en registros. El registro `rip` (*instruction pointer*) siempre apunta a la próxima instrucción.
+
+## La memoria es lenta
+
+La memoria RAM es enorme comparada con los registros, pero lejana. Para no esperarla, la CPU tiene **cachés**: copias pequeñas y rápidas de lo usado recientemente.
+
+| Nivel | Tamaño típico | Tiempo de acceso aproximado |
+|---|---|---|
+| Registros | Decenas de bytes | Menos de 1 ns |
+| Caché L1 | 32–64 KB por núcleo | ~1 ns |
+| Caché L2 | 1–2 MB por núcleo | ~3–5 ns |
+| Caché L3 | Decenas de MB, compartida | ~10–20 ns |
+| RAM | Gigabytes | ~60–100 ns |
+| Disco SSD | Cientos de GB | ~100 000 ns |
+
+La caché trae la memoria en bloques de 64 bytes (**líneas de caché**). Por eso recorrer un arreglo en orden es rapidísimo: al leer un elemento, los siguientes ya vienen en la misma línea. Saltar por la memoria al azar es mucho más lento, aunque hagas las mismas cuentas.
+
+<Analogia titulo="Tu escritorio y la biblioteca">
+  Los registros son lo que tienes en la mano; la caché, tu escritorio; la RAM, la biblioteca del edificio; el disco, el depósito de otra ciudad. Cuando vas a la biblioteca, traes la página que necesitas y también las de al lado, por si acaso.
+  <Fragment slot="rompe">
+    Tú decides qué dejar en el escritorio. La caché lo decide sola, por hardware, y un programa solo puede ayudarla ordenando bien sus datos.
+  </Fragment>
+</Analogia>
+
+## El sistema operativo
+
+Tu programa no habla directo con el hardware: le pide las cosas al **sistema operativo** (Windows, Linux, macOS).
+
+- Un **proceso** es un programa en ejecución, con su propia memoria aislada de los demás.
+- Cada proceso tiene uno o más **hilos** (*threads*): secuencias de instrucciones que el sistema reparte entre los núcleos de la CPU, turnándolos miles de veces por segundo.
+- La **memoria virtual** hace que cada proceso crea tener toda la memoria para él: las direcciones que usa tu programa no son las físicas, el sistema y la CPU las traducen. Así un proceso no puede leer la memoria de otro.
+
+<Ejemplo id="23/puntero" fijo />
+
+En un proceso de 64 bits, una dirección de memoria ocupa 8 bytes. Si ejecutas esto en el editor del navegador verás 4: WebAssembly usa direcciones de 32 bits.
+
+<BajoElCapo titulo="Lo que el CLR le pide al sistema" mas="/por-dentro/memoria-y-gc/pila-y-heap">
+  Al arrancar, el CLR le pide al sistema operativo grandes bloques de memoria virtual para el heap administrado, crea el hilo principal (con su pila) y otros hilos de servicio, como el del finalizador. Cuando tu programa crea objetos, el CLR no vuelve a llamar al sistema cada vez: los acomoda en la memoria que ya reservó. Por eso crear un objeto en .NET es tan barato.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="cpu-bytes"
+    ejemplo="23/texto-es-numeros"
+    explicacion="Cada carácter es un número: 'C' es 67 y '#' es 35. <code>Convert.ToString(n, 2)</code> lo escribe en binario y <code>PadLeft(8, '0')</code> completa con ceros hasta 8 dígitos."
+  />
+  <Opciones
+    id="cpu-ciclo"
+    pregunta="¿En qué orden trabaja la CPU con cada instrucción?"
+    opciones={['Ejecutar, buscar, decodificar', 'Buscar, decodificar, ejecutar', 'Decodificar, ejecutar, buscar', 'Compilar, enlazar, ejecutar']}
+    correcta={1}
+    explicacion="Busca la instrucción en la dirección de <code>rip</code>, la decodifica para saber qué hacer y la ejecuta. Después vuelve a empezar con la siguiente."
+  />
+  <Opciones
+    id="cpu-cache"
+    pregunta="Dos programas suman el mismo millón de números. Uno los recorre en orden en un arreglo; el otro salta a posiciones al azar. ¿Por qué el primero es mucho más rápido?"
+    opciones={['Porque hace menos sumas', 'Porque la caché trae bloques de memoria contiguos y los siguientes números ya están cerca de la CPU', 'Porque el JIT no compila el segundo', 'No hay diferencia']}
+    correcta={1}
+    explicacion="La caché carga líneas de 64 bytes. En orden, cada lectura a la RAM trae varios números que se usan enseguida; al azar, casi cada lectura tiene que esperar a la RAM."
+  />
+</Ejercicios>

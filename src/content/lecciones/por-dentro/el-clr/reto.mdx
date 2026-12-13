@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: El CLR'
+linea: por-dentro
+seccion: el-clr
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 26: el estándar ECMA-335, el arranque, la carga de ensamblados, los objetos en memoria, las llamadas, los genéricos y las excepciones.'
+intro: 'El runtime explica comportamientos que desde el lenguaje parecen arbitrarios. Estos casos piden conectar las dos cosas.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Opciones
+    id="reto26-filtro"
+    pregunta="Un filtro <code>catch (Exception e) when (Log(e))</code> que devuelve <code>false</code>. ¿Qué logra?"
+    opciones={['Nada útil', 'Registrar la excepción con la pila intacta, sin capturarla: sigue buscando otro manejador', 'Silenciar la excepción', 'Relanzarla con otra traza']}
+    correcta={1}
+    explicacion="Como los filtros corren en la primera pasada, es una técnica habitual para registrar errores sin alterar su recorrido."
+  />
+  <Opciones
+    id="reto26-static"
+    pregunta="<code>Cache&lt;T&gt;</code> tiene un campo <code>static</code>. ¿Cuántas copias hay si usas <code>Cache&lt;int&gt;</code> y <code>Cache&lt;string&gt;</code>?"
+    opciones={['Una compartida', 'Dos: cada instanciación genérica es un tipo con sus propios estáticos', 'Ninguna', 'Depende del GC']}
+    correcta={1}
+    explicacion="Es un patrón útil: una caché por tipo sin diccionarios."
+  />
+  <Opciones
+    id="reto26-tamano"
+    pregunta="¿Cuánta memoria ocupa en el heap un objeto de una clase con un solo campo <code>int</code>, en 64 bits?"
+    opciones={['4 bytes', '8 bytes', '24 bytes', '32 bytes']}
+    correcta={2}
+    explicacion="8 de encabezado + 8 de MethodTable + 8 para campos (el int ocupa 4 y el resto es relleno)."
+  />
+</Ejercicios>

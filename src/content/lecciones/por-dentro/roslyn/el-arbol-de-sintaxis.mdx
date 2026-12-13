@@ -1,0 +1,84 @@
+---
+titulo: El árbol de sintaxis
+linea: por-dentro
+seccion: roslyn
+tema: el-arbol-de-sintaxis
+minutos: 9
+resumen: 'Cómo el parser organiza los tokens en un árbol: nodos, tokens y trivia, la precedencia de operadores en la forma del árbol, errores de sintaxis con árboles que igual se construyen, y recorrer el árbol con la API.'
+intro: 'Una lista de tokens no dice qué se suma con qué. En <code>a + b * c</code>, ¿primero la suma o la multiplicación? El <b>parser</b> organiza los tokens en un <b>árbol de sintaxis</b>, cuya forma refleja la gramática de C#.'
+---
+import ArbolSintaxis from '../../../../components/anim/ArbolSintaxis.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Un árbol real
+
+Este es el árbol que construye Roslyn para `class P { int Doble(int x) => x * 2; }`, recorrido con `ChildNodesAndTokens()`:
+
+```text
+CompilationUnit
+  ClassDeclaration
+    ClassKeyword «class»
+    IdentifierToken «P»
+    OpenBraceToken «{»
+    MethodDeclaration
+      PredefinedType
+        IntKeyword «int»
+      IdentifierToken «Doble»
+      ParameterList
+        OpenParenToken «(»
+        Parameter
+          PredefinedType
+            IntKeyword «int»
+          IdentifierToken «x»
+        CloseParenToken «)»
+      ArrowExpressionClause
+        EqualsGreaterThanToken «=>»
+        MultiplyExpression
+          IdentifierName
+            IdentifierToken «x»
+          AsteriskToken «*»
+          NumericLiteralExpression
+            NumericLiteralToken «2»
+      SemicolonToken «;»
+    CloseBraceToken «}»
+  EndOfFileToken «»
+```
+
+- Los **nodos** (`ClassDeclaration`, `MethodDeclaration`, `MultiplyExpression`) son las construcciones del lenguaje.
+- Los **tokens** son las hojas: el texto concreto.
+- La **trivia** cuelga de los tokens (aquí no se muestra).
+
+<ArbolSintaxis />
+
+## La precedencia está en la forma
+
+En `a + b * c`, el parser construye un `AddExpression` cuyo hijo derecho es un `MultiplyExpression` (`b * c`). Como la multiplicación está más abajo, se evalúa primero. La precedencia de operadores no es una regla aparte: es la **forma del árbol**.
+
+## Árboles con errores
+
+Si escribes `int x = ;`, el parser no se rinde: inserta un nodo **faltante** (*missing*) donde esperaba una expresión, informa el error y sigue. Por eso el editor puede colorear y autocompletar código a medio escribir, que casi siempre tiene errores de sintaxis.
+
+<BajoElCapo titulo="Árboles verdes y rojos">
+  Roslyn guarda dos árboles. El **verde** es inmutable, no sabe su posición absoluta ni su padre, y se comparte entre versiones: al tipear una letra se reconstruye solo el camino hasta la raíz. El **rojo** es una fachada que se crea a pedido sobre el verde y sí conoce padres y posiciones. La API que usas (`SyntaxNode`) es la roja.
+</BajoElCapo>
+
+<Nota titulo="Verlo con tus ojos">
+  En Visual Studio, *View → Other Windows → Syntax Visualizer* muestra el árbol del archivo abierto mientras escribes. En la web, [SharpLab](https://sharplab.io) también lo muestra.
+</Nota>
+
+<Nota titulo="Míralo con tu código">
+  En [Rayos C#](/rayos) puedes escribir cualquier programa y ver su árbol de sintaxis completo, generado por el mismo Roslyn. Al tocar un nodo, se marca en el editor el texto que abarca.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="arbol-prec"
+    pregunta="En el árbol de <code>a + b * c</code>, ¿qué nodo es la raíz de la expresión?"
+    opciones={['<code>MultiplyExpression</code>', '<code>AddExpression</code>, con <code>b * c</code> como hijo derecho', '<code>IdentifierName</code>', 'Hay dos raíces']}
+    correcta={1}
+    explicacion="La operación que se evalúa último queda arriba. La multiplicación, con mayor precedencia, queda como subárbol."
+  />
+</Ejercicios>

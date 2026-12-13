@@ -1,0 +1,57 @@
+---
+titulo: 'IL: una máquina de pila'
+linea: por-dentro
+seccion: el-ensamblado
+tema: il-una-maquina-de-pila
+minutos: 9
+resumen: 'Cómo funciona el lenguaje intermedio: una máquina virtual sin registros donde cada instrucción saca y apila valores, las familias de instrucciones (ld, st, aritmética, saltos, llamadas, objetos) y por qué se eligió este diseño.'
+intro: 'Un procesador real trabaja con registros: «suma rcx y rdx, deja el resultado en eax». El IL no tiene registros. Todo pasa por una <b>pila</b>: las instrucciones sacan sus operandos de la cima y apilan el resultado.'
+---
+import PilaIl from '../../../../components/anim/PilaIl.astro';
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Una máquina de pila de juguete
+
+<Ejemplo id="25/maquina-pila" />
+
+Este intérprete hace lo que la especificación del IL describe: `ldc` apila una constante, `add` saca dos valores y apila su suma, `dup` duplica la cima, `ret` devuelve lo que quede arriba. `(3 + 4) * 10 + ((3 + 4) * 10 - 5)` se calcula sin variables ni registros.
+
+<PilaIl />
+
+## Las familias de instrucciones
+
+| Familia | Ejemplos | Qué hacen |
+|---|---|---|
+| Cargar (*load*) | `ldarg.0`, `ldloc.1`, `ldc.i4.5`, `ldstr`, `ldfld` | Apilar un argumento, una variable local, una constante, un string, un campo |
+| Guardar (*store*) | `starg`, `stloc.0`, `stfld` | Sacar de la pila y guardar |
+| Aritmética | `add`, `sub`, `mul`, `div`, `rem`, `neg` | Sacar dos (o uno), apilar el resultado |
+| Comparación | `ceq`, `cgt`, `clt` | Apilar 1 o 0 |
+| Saltos | `br`, `brtrue`, `brfalse`, `beq`, `bgt`, `blt` | Cambiar la próxima instrucción |
+| Llamadas | `call`, `callvirt`, `ret` | Llamar a un método con los argumentos de la pila |
+| Objetos | `newobj`, `box`, `unbox.any`, `castclass`, `isinst`, `newarr` | Crear objetos, empaquetar, convertir |
+| Excepciones | `throw`, `leave`, `endfinally` | Manejo de errores |
+
+Muchas tienen formas cortas para los casos comunes: `ldc.i4.0` a `ldc.i4.8` apilan esos números en un solo byte, y `ldarg.0` a `ldarg.3` los primeros argumentos.
+
+<BajoElCapo titulo="¿Por qué una pila?">
+  Cada procesador tiene una cantidad distinta de registros (x64 tiene 16 de propósito general, ARM64 tiene 31). Un formato con registros estaría atado a una arquitectura. Con una pila, el IL no supone nada del procesador: el JIT decide cómo asignar registros en cada máquina. Además, el código de pila es compacto (la mayoría de las instrucciones ocupan un byte) y fácil de verificar. Java eligió lo mismo para su bytecode.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="pila-predice"
+    ejemplo="25/maquina-pila"
+    explicacion="3 + 4 = 7; por 10, 70. <code>dup</code> deja dos copias de 70; a la segunda se le resta 5 (65) y se suman: 135."
+  />
+  <Opciones
+    id="pila-cuantos"
+    pregunta="Después de <code>ldc.i4.2</code>, <code>ldc.i4.3</code>, <code>ldc.i4.4</code>, <code>mul</code>, ¿qué hay en la pila?"
+    opciones={['[24]', '[2, 12]', '[9]', '[2, 3, 4]']}
+    correcta={1}
+    explicacion="<code>mul</code> saca los dos de arriba (3 y 4) y apila 12. El 2 queda debajo."
+  />
+</Ejercicios>

@@ -1,0 +1,55 @@
+---
+titulo: Ejecución diferida e inmediata
+linea: lenguaje
+seccion: iteradores-y-linq
+tema: ejecucion-diferida-e-inmediata
+minutos: 9
+resumen: 'Por qué una consulta LINQ no se ejecuta al escribirla sino al recorrerla, qué pasa si la fuente cambia, el costo de recorrerla dos veces, y cuándo usar ToList, ToArray o ToDictionary para materializar.'
+intro: 'Este es el error de LINQ más común, incluso entre gente con experiencia: creer que <code>var dobles = numeros.Select(…)</code> calcula los dobles. No calcula nada. Guarda la <i>receta</i>.'
+---
+import LinqDiferido from '../../../../components/anim/LinqDiferido.astro';
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="14/diferida" />
+
+Tres cosas que se ven en la salida:
+
+1. **Nada se calcula al crear la consulta.** `Select` devuelve un iterador, como los de la lección anterior.
+2. **Se ve la fuente como está al recorrer**: el 4, agregado después, también aparece.
+3. **Cada recorrido vuelve a ejecutarlo todo**: `Sum` recalcula los cuatro dobles.
+
+Los métodos que devuelven `IEnumerable<T>` (`Where`, `Select`, `OrderBy`, `Take`…) son **diferidos**. Los que devuelven un valor o una colección concreta (`Sum`, `Count`, `First`, `Any`, `ToList`, `ToArray`, `ToDictionary`…) son **inmediatos**: recorren la consulta en ese momento.
+
+<LinqDiferido />
+
+## Materializar
+
+<Ejemplo id="14/inmediata" />
+
+`ToList()` ejecuta la consulta y guarda el resultado: una foto. Si la fuente cambia después, la foto no se entera.
+
+<Nota titulo="Cuándo materializar" tipo="cuidado">
+  - Si vas a recorrer el resultado **más de una vez**, materialízalo: si no, cada recorrido repite todo el trabajo (y, si la fuente es una base de datos, la consulta).
+  - Si la fuente puede **cambiar** y quieres el resultado de ahora.
+  - **No** materialices por costumbre: un `ToList()` en medio de una cadena crea una lista que nadie necesitaba. Y una secuencia infinita no se puede materializar.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="dif-predice"
+    ejemplo="14/diferida"
+    explicacion="La consulta se crea sin calcular nada. Al recorrerla, cada doble se calcula justo antes de escribirse, e incluye el 4 agregado después. <code>Sum</code> vuelve a recorrer y recalcula los cuatro."
+    pistas={['¿Cuándo corre la lambda del <code>Select</code>?', '¿El 4 se agregó antes o después de recorrer?']}
+  />
+  <Opciones
+    id="dif-cual"
+    pregunta="¿Cuál de estos métodos ejecuta la consulta en el momento en que se llama?"
+    opciones={['<code>Where</code>', '<code>Select</code>', '<code>Count</code>', '<code>OrderBy</code>']}
+    correcta={2}
+    explicacion="<code>Count</code> devuelve un número: para saberlo tiene que recorrer. Los otros devuelven otra consulta."
+  />
+</Ejercicios>

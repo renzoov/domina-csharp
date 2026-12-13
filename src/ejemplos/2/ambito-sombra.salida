@@ -1,0 +1,1 @@
+(4,9): error CS0136: Una variable local o un parámetro denominados 'contador' no se pueden declarar en este ámbito porque ese nombre se está usando en un ámbito local envolvente para definir una variable local o un parámetro

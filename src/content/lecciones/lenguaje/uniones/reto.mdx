@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: Uniones'
+linea: lenguaje
+seccion: uniones
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto de la sección 10: declarar uniones, switch exhaustivo, Resultado<T> y elegir entre union, closed y enum.'
+intro: 'Las uniones son lo más nuevo de C# 15. Estos casos piden usarlas para modelar un problema real, de punta a punta.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto10-predice"
+    ejemplo="retos/r10-predice"
+    explicacion="Cada línea se convierte en un <code>Comando</code> según su forma, y el <code>switch</code> sobre la unión decide qué hacer. La unión vacía del arreglo, que nadie llenó, cae en el brazo <code>null</code>."
+  />
+  <Opciones
+    id="reto10-nuevo"
+    pregunta="Agregas un caso nuevo a una unión que se usa en 12 <code>switch</code>. ¿Qué pasa al compilar?"
+    opciones={['Nada', 'El compilador marca con CS8509 cada <code>switch</code> que no maneja el caso nuevo (los que no tienen <code>_</code>)', 'Error en la declaración de la unión', 'Los <code>switch</code> se actualizan solos']}
+    correcta={1}
+    explicacion="Es la gran ventaja de las uniones: el compilador te lista cada lugar que hay que actualizar."
+  />
+  <Laboratorio
+    id="reto10-lab"
+    ejemplo="retos/r10-validar"
+    enunciado="Completa <code>ValidarEdad</code> para que devuelva un <code>Valida</code> con la edad, o un <code>Invalida</code> con el motivo: «no es un número», «negativa» o «demasiado grande» (más de 150)."
+    explicacion="Cada <code>return</code> crea uno de los casos, y la conversión implícita lo convierte en <code>Validacion</code>."
+    pistas={['<code>if (!int.TryParse(texto, out int edad)) return new Invalida(&quot;no es un número&quot;);</code>', 'Al final: <code>return new Valida(edad);</code>']}
+  />
+</Ejercicios>

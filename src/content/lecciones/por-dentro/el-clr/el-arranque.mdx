@@ -1,0 +1,43 @@
+---
+titulo: El arranque
+linea: por-dentro
+seccion: el-clr
+tema: el-arranque
+minutos: 8
+resumen: 'Qué hace el runtime desde que el host lo inicializa hasta tu primera línea: crear el GC y los hilos, cargar System.Private.CoreLib, preparar el thread pool, encontrar el punto de entrada y compilarlo con el JIT.'
+intro: 'En «El ensamblado» viste cómo el host encuentra el runtime. Ahora, del otro lado: qué hace <code>coreclr</code> en los milisegundos entre que lo inicializan y que corre tu <code>Console.WriteLine</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejemplo id="26/arranque" fijo />
+
+(La salida es de una ejecución real en .NET en Windows; en tu navegador, el runtime es Mono sobre WebAssembly y los valores cambian.)
+
+## Los pasos
+
+1. **`hostpolicy` llama a `coreclr_initialize`** con la lista de ensamblados permitidos y las opciones del `runtimeconfig.json`.
+2. **El runtime se prepara**: lee la configuración (variables `DOTNET_*`), crea el **heap del GC** según el modo (estación de trabajo o servidor), y registra el hilo principal.
+3. **Carga `System.Private.CoreLib`**, el ensamblado con los tipos básicos (`Object`, `String`, `Int32`, `List<T>`…). Muchas de sus partes vienen precompiladas (ReadyToRun) para no esperar al JIT.
+4. **Crea el `AppDomain` por defecto** y el `AssemblyLoadContext` por defecto.
+5. **`coreclr_execute_assembly`** carga tu `.dll`, busca el **punto de entrada** en su encabezado CLI y lo prepara.
+6. **El JIT compila `Main`** (o `<Main>$`) y el runtime salta a ese código. A partir de ahí, cada método se compila la primera vez que se llama.
+
+<BajoElCapo titulo="El thread pool y otros hilos">
+  Al arrancar, además del hilo principal, hay hilos del runtime: el del **finalizador**, el de **tiered compilation** (que recompila los métodos calientes en segundo plano), y los del GC si es de servidor. El thread pool crea sus hilos a pedido, la primera vez que se usa.
+</BajoElCapo>
+
+<Nota titulo="El arranque importa">
+  En una app de consola o una función en la nube, el arranque puede ser la mayor parte del tiempo. Por eso existen ReadyToRun (código precompilado dentro del `.dll`), la compilación por niveles y Native AOT (sin JIT), que verás en la próxima sección.
+</Nota>
+
+<Ejercicios>
+  <Ordena
+    id="arr-orden"
+    pregunta="Ordena lo que pasa al arrancar el runtime."
+    elementos={['Crear el heap del GC', 'Cargar System.Private.CoreLib', 'Cargar tu ensamblado y buscar el punto de entrada', 'Compilar Main con el JIT y ejecutarlo']}
+  />
+</Ejercicios>

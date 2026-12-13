@@ -1,0 +1,65 @@
+---
+titulo: '`null` y sus operadores'
+linea: lenguaje
+seccion: valor-y-referencia
+tema: null-y-sus-operadores
+minutos: 10
+resumen: 'La ausencia de valor: NullReferenceException, los tipos por valor anulables (int?), y los operadores ?., ??, ??= y la asignación condicional ?.= de C# 14.'
+intro: 'Una referencia que no apunta a nada vale <code>null</code>. Usarla como si apuntara a algo produce el error más famoso de .NET, <code>NullReferenceException</code>. C# tiene operadores para trabajar con <code>null</code> de forma segura y breve.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejemplo id="8/null-error" />
+
+`nombre` no apunta a ningún texto, así que no hay ningún `Length` que leer. El compilador ya te avisa (advertencia CS8602: «posible desreferencia de una referencia nula»); ábrelo en el editor para verla.
+
+## Los operadores
+
+<Ejemplo id="8/null-operadores" />
+
+| Operador | Significa |
+|---|---|
+| `a?.B` | Si `a` es `null`, da `null`; si no, `a.B` |
+| `a ?? b` | `a`, salvo que sea `null`: entonces `b` |
+| `a ??= b` | Asigna `b` a `a` solo si `a` es `null` |
+| `a!` | «Confía en mí, no es `null`»: calla la advertencia, no cambia nada al ejecutar |
+
+`?.` se encadena: `pedido?.Cliente?.Correo?.ToUpper()` se corta en el primer `null` y da `null`, que `??` reemplaza por un texto.
+
+## Tipos por valor anulables
+
+Un `int` siempre tiene un número. Si necesitas «sin valor» (una edad que no se conoce), usa `int?`: puede ser un número o `null`. `HasValue` dice si tiene, y `Value` lo da.
+
+## Asignación condicional
+
+<Ejemplo id="8/asignacion-condicional" />
+
+<Nuevo version="C# 14" titulo="?.= : asignar solo si hay objeto">
+  `c?.Nombre = "Ada";` asigna solo si `c` no es `null`. Antes había que escribir `if (c is not null) c.Nombre = "Ada";`. También funciona con `??=`, como en `pedido.Cliente?.Correo ??= …` del ejemplo anterior.
+</Nuevo>
+
+<Nota titulo="Comprueba null con is">
+  Para preguntar si algo es `null`, usa `x is null` y `x is not null`. Funcionan siempre, aunque el tipo haya redefinido `==`.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="null-predice"
+    ejemplo="8/null-operadores"
+    explicacion="<code>nombre?.Length</code> da <code>null</code>, que se escribe como línea vacía. Con <code>?? 0</code> da 0. <code>??=</code> asigna «Ada». El <code>int?</code> no tiene valor y después vale 36. La cadena de <code>?.</code> se corta en el correo <code>null</code>, y el <code>??=</code> final lo completa."
+  />
+  <Detective
+    id="null-detective"
+    ejemplo="8/null-error"
+    pregunta="¿Cuál es la forma más corta de escribir el largo, o 0 si no hay nombre?"
+    opciones={['<code>nombre.Length ?? 0</code>', '<code>nombre?.Length ?? 0</code>', '<code>nombre!.Length</code>', '<code>(int)nombre</code>']}
+    correcta={1}
+    explicacion="<code>?.</code> evita la excepción dando <code>null</code>, y <code>??</code> lo reemplaza por 0. Con <code>!</code> solo se calla la advertencia: la excepción sigue."
+  />
+</Ejercicios>

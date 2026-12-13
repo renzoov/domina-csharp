@@ -1,0 +1,61 @@
+---
+titulo: '`is` y patrones de tipo'
+linea: lenguaje
+seccion: pattern-matching
+tema: is-y-patrones-de-tipo
+minutos: 9
+resumen: 'Qué es un patrón, cómo is pregunta por un tipo y declara una variable a la vez, los patrones de tipo en un switch, las guardas when y el descarte _.'
+intro: 'Un <b>patrón</b> es una forma que un valor puede tener: «es un entero», «es un texto vacío», «es un punto sobre el eje X». El <i>pattern matching</i> pregunta si un valor tiene esa forma y, si la tiene, saca sus partes en variables, todo en una expresión.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## `is` con declaración
+
+<Ejemplo id="9/is-tipo" />
+
+`o is int n` hace dos cosas: pregunta si `o` es un `int` y, si lo es, lo guarda en una variable `n` ya convertida. Antes de C# 7 había que preguntar con `is` y después convertir con un cast, dos pasos donde era fácil equivocarse.
+
+- `is null` y `is not null` son patrones también: la forma recomendada de preguntar por `null`.
+- El patrón de tipo funciona con clases, interfaces (`is IEnumerable<int>`) y structs.
+- La variable `n` solo existe donde el compilador sabe que el patrón se cumplió.
+
+## Patrones de tipo en un `switch`
+
+<Ejemplo id="9/switch-tipos" />
+
+En una expresión `switch`, cada brazo es un patrón:
+
+- `int n when n > 0`: un patrón con una **guarda**: además del tipo, una condición.
+- `int`: el tipo solo, sin variable, cuando no necesitas el valor.
+- `string { Length: 0 }`: un patrón de propiedad, que verás en la próxima lección.
+- `_`: el **descarte**, que coincide con cualquier cosa. Va al final.
+
+Los brazos se prueban **en orden**: el primero que coincide gana. Por eso los más específicos van primero; si pones `int` antes de `int n when n > 0`, el compilador avisa que el segundo nunca se va a usar.
+
+<Nota titulo="Preguntar por el tipo, con moderación">
+  Un `switch` sobre el tipo de un objeto es a veces la mejor solución, y a veces una señal de que faltó un método `virtual`. Si cada vez que agregas un tipo tienes que actualizar `switch` en diez lugares, el polimorfismo de la sección 7 suele ser mejor. Si los tipos son pocos y fijos (como en una unión), el `switch` es ideal.
+</Nota>
+
+<BajoElCapo titulo="Un patrón de tipo es un isinst">
+  El compilador traduce `o is int n` a la instrucción de IL `isinst` (¿es de este tipo?) seguida de un *unbox*. Para clases, `isinst` devuelve la referencia o `null` en un solo paso, y el JIT lo convierte en una comparación del puntero al MethodTable cuando puede.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="is-predice"
+    ejemplo="9/switch-tipos"
+    explicacion="Cada valor prueba los brazos en orden. El 0 no cumple ninguna guarda y cae en <code>int</code>. El texto vacío coincide con <code>{ Length: 0 }</code>. <code>true</code> no coincide con ningún brazo y llega al descarte."
+  />
+  <Opciones
+    id="is-var"
+    pregunta="¿Qué hace <code>if (forma is Circulo c)</code>?"
+    opciones={['Convierte <code>forma</code> a <code>Circulo</code> o lanza una excepción', 'Pregunta si <code>forma</code> es un <code>Circulo</code> y, si lo es, lo guarda en <code>c</code>', 'Crea un círculo nuevo', 'Compara <code>forma</code> con una variable <code>c</code>']}
+    correcta={1}
+    explicacion="Si no es un círculo, la condición es falsa y no se lanza nada. Si lo es, <code>c</code> queda disponible dentro del <code>if</code>."
+  />
+</Ejercicios>

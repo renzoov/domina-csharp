@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: Colecciones'
+linea: lenguaje
+seccion: colecciones
+tema: reto
+minutos: 12
+reto: true
+resumen: 'Reto de la sección 4: arreglos, índices y rangos, List, Dictionary, HashSet, Queue, Stack y collection expressions.'
+intro: 'Elegir bien la colección resuelve la mitad del problema. Estos casos piden elegirla, y después usarla.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto4-predice"
+    ejemplo="retos/r4-predice"
+    explicacion="La cola atiende en orden de llegada y la pila en orden inverso. El rango <code>1..^1</code> quita el primero y el último. El conjunto descarta los repetidos."
+  />
+  <Opciones
+    id="reto4-elige"
+    pregunta="Un sistema de turnos de un hospital atiende primero a los pacientes graves y, entre los de igual gravedad, al que llegó antes. ¿Qué colección encaja?"
+    opciones={['<code>Stack&lt;T&gt;</code>', '<code>Queue&lt;T&gt;</code>', '<code>PriorityQueue&lt;TElemento, TPrioridad&gt;</code>', '<code>HashSet&lt;T&gt;</code>']}
+    correcta={2}
+    explicacion="Una cola con prioridad saca siempre el elemento de mayor prioridad. Para desempatar por orden de llegada, la prioridad puede ser una tupla (gravedad, número de llegada)."
+  />
+  <Laboratorio
+    id="reto4-anagramas"
+    ejemplo="retos/r4-anagramas"
+    enunciado="Agrupa las palabras que son anagramas (tienen las mismas letras) y escribe cada grupo en una línea."
+    explicacion="La clave del diccionario es la palabra con sus letras ordenadas: todas las palabras de un grupo tienen la misma. Cada valor es una lista con las palabras de ese grupo."
+    pistas={['Ordena las letras de una palabra con <code>char[] l = p.ToCharArray(); Array.Sort(l); string clave = new string(l);</code>', 'Usa un <code>Dictionary&lt;string, List&lt;string&gt;&gt;</code>.']}
+  />
+</Ejercicios>

@@ -1,0 +1,42 @@
+---
+titulo: 'Reto de la sección: Memoria y GC'
+linea: por-dentro
+seccion: memoria-y-gc
+tema: reto
+minutos: 12
+reto: true
+resumen: 'Reto de la sección 28: pila y heap, asignación, generaciones, marcado y compactación, modos del GC, IDisposable y fugas de memoria.'
+intro: 'Ya sabes dónde viven tus datos, cómo nace un objeto y cómo muere. Estos casos son los que aparecen cuando un programa empieza a usar más memoria de la que debería.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto28-predice"
+    ejemplo="28/struct-vs-class"
+    explicacion="Asignar una <code>struct</code> copia todos sus campos: cambiar <code>s2</code> no toca <code>s1</code>. Asignar una <code>class</code> copia la referencia: <code>c1</code> y <code>c2</code> son el mismo objeto."
+  />
+  <Ordena
+    id="reto28-vida"
+    pregunta="Ordena la vida de un objeto que sobrevive mucho tiempo."
+    elementos={['<code>new</code> lo pone donde está el puntero de asignación, en la generación 0', 'Sobrevive a una recolección y se promueve a la generación 1', 'Sobrevive otra vez y pasa a la generación 2', 'Deja de ser alcanzable desde las raíces', 'Una recolección completa lo encuentra sin marcar y reclama su memoria']}
+    explicacion="Nace en la generación 0, sube con cada recolección a la que sobrevive y, cuando ya nadie llega a él, la siguiente recolección de su generación lo reclama."
+  />
+  <Opciones
+    id="reto28-servidor"
+    pregunta="Un servicio crea una lista en cada petición y la agrega a un <code>static List&lt;Pedido&gt;</code> «para estadísticas», que nadie vacía. Después de unos días, se queda sin memoria. ¿Qué pasa?"
+    opciones={['Es un error del GC', 'La lista estática es una raíz: todo lo que se le agrega queda alcanzable para siempre', 'Falta llamar a <code>GC.Collect()</code>', 'Las listas no se pueden recolectar']}
+    correcta={1}
+    explicacion="Los campos estáticos son raíces. Una colección estática que solo crece es una de las fugas más comunes. Hay que ponerle límite, vaciarla o guardar solo los totales."
+  />
+  <Opciones
+    id="reto28-dispose"
+    pregunta="¿Cuál es la forma correcta de leer un archivo con un <code>StreamReader</code>?"
+    opciones={['<code>var r = new StreamReader(ruta);</code> y esperar al GC', '<code>using var r = new StreamReader(ruta);</code>', 'Llamar a <code>GC.Collect()</code> al terminar', 'Ponerle un finalizador a tu clase']}
+    correcta={1}
+    explicacion="<code>using</code> garantiza que <code>Dispose()</code> cierre el archivo apenas termina el bloque, incluso si hay una excepción."
+  />
+</Ejercicios>

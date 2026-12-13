@@ -1,0 +1,61 @@
+---
+// Ejecución diferida: Select no calcula nada al crearse; cada recorrido vuelve a pedir los elementos
+// a la fuente (y ve sus cambios). ToList materializa una vez.
+import AnimPasos from '../AnimPasos.astro';
+
+const LINEAS = [
+  '<tspan class="ty">List</tspan>&lt;<tspan class="k">int</tspan>&gt; numeros = [<tspan class="n">1</tspan>, <tspan class="n">2</tspan>, <tspan class="n">3</tspan>];',
+  '<tspan class="k">var</tspan> dobles = numeros.<tspan class="m">Select</tspan>(n =&gt; n * <tspan class="n">2</tspan>);',
+  'numeros.<tspan class="m">Add</tspan>(<tspan class="n">4</tspan>);',
+  '<tspan class="k">foreach</tspan> (<tspan class="k">int</tspan> d <tspan class="k">in</tspan> dobles) <tspan class="ty">Console</tspan>.<tspan class="m">WriteLine</tspan>(d);',
+  '<tspan class="ty">Console</tspan>.<tspan class="m">WriteLine</tspan>(dobles.<tspan class="m">Sum</tspan>());',
+];
+const L = (i: number) => 52 + i * 26;
+const linea = (i: number) => ({ o: 1, y: i * 26 });
+const FUENTE = [1, 2, 3, 4];
+const SX = (i: number) => 30 + i * 58;
+const OX = (i: number) => 540 + i * 58;
+const SEL = 395; // centro de la caja Select
+
+const salen = (s?: string) => Object.fromEntries(FUENTE.map((_, i) => [`o${i}`, { o: 1, x: 0, d: i * 0.35, ...(s !== undefined ? { s } : {}) }]));
+const fuenteOn = Object.fromEntries(FUENTE.map((_, i) => [`s${i}`, { s: 'on', d: i * 0.35 }]));
+const fuenteOff = Object.fromEntries(FUENTE.map((_, i) => [`s${i}`, { s: '' }]));
+
+const pasos = [
+  { t: 'Una lista con tres números', x: 'Empezamos con una lista común: sus elementos ya existen en memoria.', e: { resalte: linea(0) } },
+  { t: '1 · Select no calcula nada', x: '<code>Select</code> devuelve un objeto que <b>recuerda</b> la fuente y la lambda: una receta, no un resultado. Todavía no se multiplicó ningún número.', e: { resalte: linea(1), sel: { o: 1, s: 'on' } } },
+  { t: '2 · La fuente cambia', x: 'Agregamos un 4 a la lista. Como la consulta todavía no corrió, cuando corra lo va a ver.', e: { resalte: linea(2), sel: { s: '' }, s3: { o: 1, s: 'on' } } },
+  { t: '3 · foreach la ejecuta', x: 'Recién ahora, al recorrerla, la consulta pide los elementos <b>uno por uno</b>: toma el 1, lo pasa por la lambda, entrega el 2… Cada elemento atraviesa el <code>Select</code> justo cuando el <code>foreach</code> lo necesita.', e: { resalte: linea(3), s3: { s: '' }, sel: { s: 'on' }, ...salen(), ...fuenteOn, veces: { txt: 'la lambda corrió 4 veces', s: 'on' } } },
+  { t: '4 · Otro recorrido, otro cálculo', x: '<code>Sum()</code> vuelve a recorrer la consulta, y la lambda corre <b>otra vez</b> para cada elemento. Si la consulta fuera cara (o leyera de una base de datos), lo pagarías dos veces.', e: { resalte: linea(4), ...fuenteOff, ...Object.fromEntries(FUENTE.map((_, i) => [`o${i}`, { s: 'on', d: i * 0.2 }])), veces: { txt: 'la lambda corrió 8 veces', s: 'mal' }, suma: { o: 1, d: 0.8 } } },
+  { t: '5 · Materializar', x: 'Si vas a usar el resultado varias veces, <b>materialízalo</b> con <code>.ToList()</code> o <code>.ToArray()</code>: se calcula una vez y queda guardado. A partir de ahí, cambiar <code>numeros</code> ya no afecta a la copia.', e: { resalte: { o: 0 }, sel: { s: '' }, ...Object.fromEntries(FUENTE.map((_, i) => [`o${i}`, { s: 'ok' }])), tolist: { o: 1 }, veces: { s: '' } } },
+];
+---
+<AnimPasos titulo="Ejecución diferida de LINQ" pasos={pasos} viewBox="0 0 800 300" etiqueta="El código arriba; abajo, la lista numeros, la caja Select y los resultados que salen de ella" ancho={680}>
+  <rect class="resalte" data-k="resalte" x="14" y={L(0) - 18} width="500" height="25" rx="4" data-o="0" />
+  {LINEAS.map((l, i) => <text class="cod" x="24" y={L(i)} set:html={l} />)}
+  <text class="cod" x="560" y="104" data-k="veces" style="font-size:13px">la lambda corrió 0 veces</text>
+
+  <text class="et" x="30" y="196">NUMEROS</text>
+  {FUENTE.map((v, i) => (
+    <g data-k={`s${i}`} data-o={i === 3 ? '0' : '1'}>
+      <rect class="caja" x={SX(i)} y="208" width="48" height="42" rx="4" />
+      <text class="t c" x={SX(i) + 24} y="235">{v}</text>
+    </g>
+  ))}
+  <path class="flecha" d="M262,229 L318,229" />
+  <g data-k="sel" data-o="0">
+    <rect class="caja" x="320" y="200" width="150" height="58" rx="6" />
+    <text class="t c" x={SEL} y="225">Select</text>
+    <text class="t chico tenue c" x={SEL} y="243">n =&gt; n * 2</text>
+  </g>
+  <path class="flecha" d="M472,229 L532,229" />
+  <text class="et" x="540" y="196">LO QUE SALE</text>
+  {FUENTE.map((v, i) => (
+    <g data-k={`o${i}`} data-o="0" data-x={SEL - 24 - OX(i)}>
+      <rect class="caja" x={OX(i)} y="208" width="48" height="42" rx="4" />
+      <text class="t c" x={OX(i) + 24} y="235">{v * 2}</text>
+    </g>
+  ))}
+  <text class="cod" x="540" y="280" data-k="suma" data-o="0" style="font-size:13px">Sum() = 20</text>
+  <text class="cod" x="30" y="280" data-k="tolist" data-o="0" style="font-size:13px">var lista = dobles.ToList(); // una sola vez</text>
+</AnimPasos>

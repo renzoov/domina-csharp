@@ -1,0 +1,7 @@
+Tipo: Producto, ¿es clase? True
+  propiedad Nombre: String
+  propiedad Precio: Decimal
+  método AplicarDescuento(Decimal)
+Precio leído por reflexión: 15
+Después del descuento: 13.5
+Creado por nombre de tipo: Producto

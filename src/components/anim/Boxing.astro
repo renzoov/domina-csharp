@@ -1,0 +1,59 @@
+---
+// Boxing y unboxing: el valor sale de la pila a un objeto nuevo en el heap (una copia), y al sacarlo
+// se copia de vuelta. Cambiar la variable original no toca la caja.
+import AnimPasos from '../AnimPasos.astro';
+
+const LINEAS = [
+  '<tspan class="k">int</tspan> n = <tspan class="n">42</tspan>;',
+  '<tspan class="k">object</tspan> caja = n;',
+  'n = <tspan class="n">7</tspan>;',
+  '<tspan class="k">int</tspan> sacado = (<tspan class="k">int</tspan>)caja;',
+];
+const L = (i: number) => 74 + i * 34;
+const SY = (i: number) => 52 + i * 62;
+const linea = (i: number) => ({ y: i * 34 });
+
+const pasos = [
+  { t: 'Un int en la pila', x: 'Un <code>int</code> es un tipo por valor: son 4 bytes, sin encabezado ni nada alrededor. Pero <code>object</code> es un tipo por referencia: una variable <code>object</code> guarda una flecha a un objeto del heap.', e: { resalte: { o: 0 } } },
+  { t: '1 · int n = 42', x: 'El 42 queda directamente en el lugar de <code>n</code>, en el marco del método.', e: { resalte: { o: 1, y: 0 }, n: { o: 1, s: 'on' } } },
+  { t: '2 · object caja = n: boxing', x: 'Para guardar un valor en un <code>object</code>, el runtime crea un <b>objeto nuevo</b> en el heap (con su encabezado y su MethodTable de <code>Int32</code>) y <b>copia</b> el 42 adentro. <code>caja</code> apunta a ese objeto.', e: { resalte: linea(1), n: { s: '' }, obj: { o: 1, s: 'on' }, bv: { o: 1, x: 0, y: 0, d: 0.25 }, caja: { o: 1, s: 'on', d: 0.5 }, fc: { o: 1, s: 'on', d: 0.7 } } },
+  { t: '3 · n = 7', x: 'Cambiar <code>n</code> no afecta a la caja: adentro hay una <b>copia</b>, no un enlace a <code>n</code>. <code>caja</code> sigue valiendo 42.', e: { resalte: linea(2), caja: { s: '' }, fc: { s: '' }, obj: { s: '' }, nv: { txt: '7', s: 'on' }, n: { s: 'on' } } },
+  { t: '4 · (int)caja: unboxing', x: 'Sacar el valor lo <b>copia de vuelta</b> a la pila. El runtime antes comprueba que la caja tenga exactamente un <code>Int32</code>: pedir un <code>long</code> lanzaría <code>InvalidCastException</code>.', e: { resalte: linea(3), n: { s: '' }, nv: { s: '' }, obj: { s: 'on' }, sacado: { o: 1, s: 'on' }, sv: { o: 1, x: 0, y: 0, d: 0.2 } } },
+  { t: '5 · El costo', x: 'Cada boxing es una asignación en el heap (24 bytes para un <code>int</code> en 64 bits) y, más tarde, trabajo para el recolector. Hecho una vez no importa; dentro de un bucle de millones de vueltas, sí. Los genéricos, como <code>List&lt;int&gt;</code>, lo evitan.', e: { resalte: { o: 0 }, sacado: { s: '' }, obj: { s: '' }, costo: { o: 1 } } },
+];
+---
+<AnimPasos titulo="Boxing y unboxing" pasos={pasos} viewBox="0 0 800 270" etiqueta="El código a la izquierda; en el centro, la pila con n, caja y sacado; a la derecha, el heap con la caja de Int32">
+  <text class="et" x="20" y="30">CÓDIGO</text>
+  <rect class="resalte" data-k="resalte" x="14" y={L(0) - 19} width="262" height="27" rx="4" data-o="0" />
+  {LINEAS.map((l, i) => <text class="cod" x="24" y={L(i)} set:html={l} />)}
+
+  <text class="et" x="300" y="30">PILA</text>
+  <rect class="region" x="296" y="40" width="216" height="210" rx="6" />
+  <g data-k="n" data-o="0">
+    <rect class="caja" x="308" y={SY(0)} width="192" height="40" rx="4" />
+    <text class="t" x="320" y={SY(0) + 25}>n</text><text class="t chico tenue" x="344" y={SY(0) + 25}>int</text>
+    <text class="t c" x="462" y={SY(0) + 25} data-k="nv">42</text>
+  </g>
+  <g data-k="caja" data-o="0">
+    <rect class="caja" x="308" y={SY(1)} width="192" height="40" rx="4" />
+    <text class="t" x="320" y={SY(1) + 25}>caja</text><text class="t chico tenue" x="362" y={SY(1) + 25}>object</text>
+    <text class="t c" x="462" y={SY(1) + 25}>●</text>
+  </g>
+  <g data-k="sacado" data-o="0">
+    <rect class="caja" x="308" y={SY(2)} width="192" height="40" rx="4" />
+    <text class="t" x="320" y={SY(2) + 25}>sacado</text><text class="t chico tenue" x="378" y={SY(2) + 25}>int</text>
+  </g>
+
+  <text class="et" x="560" y="30">HEAP</text>
+  <rect class="region" x="556" y="40" width="228" height="210" rx="6" />
+  <path class="flecha" data-k="fc" data-o="0" d={`M470,${SY(1) + 20} C530,${SY(1) + 20} 540,128 588,128`} />
+  <g data-k="obj" data-o="0">
+    <rect class="caja" x="590" y="96" width="184" height="96" rx="4" />
+    <text class="t" x="604" y="120">Int32 (caja)</text>
+    <text class="t chico tenue" x="604" y="138">encabezado · MethodTable</text>
+  </g>
+  <text class="t c" x="682" y="174" data-k="bv" data-o="0" data-x="-220" data-y="-97" style="font-size:16px">42</text>
+  <text class="t c" x="462" y={SY(2) + 25} data-k="sv" data-o="0" data-x="220" data-y="-27">42</text>
+  <text class="cod" x="590" y="222" data-k="costo" data-o="0">24 bytes · trabajo para el GC</text>
+</AnimPasos>
+

@@ -1,0 +1,69 @@
+---
+titulo: '`Span<T>`'
+linea: lenguaje
+seccion: alto-rendimiento
+tema: span-t
+minutos: 10
+resumen: 'Una ventana sobre memoria contigua sin copiarla: Span<T> y ReadOnlySpan<T> sobre arreglos, strings y la pila, rebanar con rangos, métodos que aceptan cualquier origen, y por qué un Span no puede vivir en el heap.'
+intro: '<code>Substring</code> crea un string nuevo. <code>Split</code> crea un arreglo y un string por pedazo. En código que procesa millones de líneas, esas copias son la mayor parte del trabajo. <code>Span&lt;T&gt;</code> permite trabajar con un pedazo de memoria <b>sin copiarlo</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="20/span" />
+
+Un `Span<T>` es una **ventana**: un puntero al inicio y un largo. No es dueño de la memoria, solo la mira.
+
+- `numeros.AsSpan(2, 3)` mira 3 elementos desde la posición 2. Modificar el span **modifica el arreglo**.
+- `ReadOnlySpan<T>` es la versión de solo lectura.
+- Un método que recibe `ReadOnlySpan<int>` acepta un arreglo, una parte de un arreglo, un literal `[1, 2, 3]` o memoria de la pila (`stackalloc`), sin copiar nada.
+- Se rebana con rangos: `span[2..5]`, `span[^1]`, igual que un arreglo, pero sin crear uno nuevo.
+
+## Texto sin copias
+
+<Ejemplo id="20/span-texto" fijo />
+
+Un `string` se convierte implícitamente en `ReadOnlySpan<char>`. `IndexOf`, rebanar e `int.Parse` funcionan sobre el span: el mismo resultado sin asignar un solo byte.
+
+## La restricción
+
+<Ejemplo id="20/span-error" />
+
+`Span<T>` es un **`ref struct`**: solo puede vivir en la pila. No puede ser campo de una clase, ni elemento de un arreglo, ni sobrevivir a un `await`, ni ser capturado por una lambda. Para eso existe `Memory<T>`, en la próxima lección.
+
+<BajoElCapo titulo="Por qué solo en la pila" mas="/lenguaje/alto-rendimiento/ref-struct-y-scoped" masTitulo="ref struct y scoped">
+  Un span puede apuntar a memoria de la pila (`stackalloc`), que desaparece al salir del método. Si se pudiera guardar en el heap, quedaría apuntando a memoria inválida. Además, puede apuntar al **interior** de un objeto (un elemento de un arreglo): el GC sabe actualizar esas referencias internas solo si están en la pila.
+</BajoElCapo>
+
+<Nota titulo="Ya lo usas sin saberlo">
+  Gran parte del rendimiento de .NET Core viene de `Span<T>`: `int.Parse`, `string.Split`, el JSON, el servidor web Kestrel, todos lo usan por dentro. Muchas APIs tienen una sobrecarga que acepta `ReadOnlySpan<T>`.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="span-predice"
+    ejemplo="20/span"
+    explicacion="El span empieza en la posición 2: cambiar su primer elemento cambia el 30 del arreglo por 99. Suma total: 279; la ventana (99 + 40 + 50): 189; el literal: 6; cuatro sietes: 28."
+  />
+  <Detective
+    id="span-detective"
+    ejemplo="20/span-error"
+    pregunta="¿Por qué no compila?"
+    opciones={['Falta inicializar el campo', 'Un <code>Span&lt;T&gt;</code> no puede ser campo de una clase, porque la clase vive en el heap', 'Falta <code>using System</code>', 'Span es de solo lectura']}
+    correcta={1}
+    explicacion="Un span solo puede vivir en la pila. Para guardarlo en un campo, se usa <code>Memory&lt;T&gt;</code>."
+  />
+  <Laboratorio
+    id="span-lab"
+    ejemplo="20/lab-contar"
+    enunciado="Suma los números del texto sin <code>Split</code> ni <code>Substring</code>, recorriéndolo como <code>ReadOnlySpan&lt;char&gt;</code>."
+    explicacion="En cada vuelta se busca la próxima coma, se convierte el pedazo anterior con <code>int.Parse</code> y se avanza el span después de la coma."
+    pistas={['<code>int coma = resto.IndexOf(&apos;,&apos;);</code>', 'Avanza con <code>resto = resto[(coma + 1)..];</code> y termina cuando no haya más comas.']}
+  />
+</Ejercicios>

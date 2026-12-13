@@ -1,0 +1,52 @@
+---
+titulo: Atributos
+linea: lenguaje
+seccion: metaprogramacion
+tema: atributos
+minutos: 9
+resumen: 'Información extra pegada al código: usar atributos de .NET (Obsolete, CallerMemberName, Conditional), crear los tuyos heredando de Attribute, AttributeUsage, y leerlos con reflexión para construir un validador.'
+intro: 'Ya viste <code>[Union]</code>, <code>[GeneratedRegex]</code> y <code>[Benchmark]</code>. Los <b>atributos</b> agregan información al código (a una clase, un método, una propiedad) que otro código puede leer: el compilador, una herramienta o tu propio programa con reflexión.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Atributos de .NET
+
+<Ejemplo id="21/atributos-net" />
+
+- **`[Obsolete]`**: el compilador muestra una advertencia en cada uso (ábrelo en el editor para verla subrayada).
+- **`[CallerMemberName]`, `[CallerLineNumber]`, `[CallerFilePath]`**: el compilador completa esos parámetros con el método y la línea que llamó. En un programa de nivel superior, el método se llama `<Main>$`.
+- **`[Conditional("DEBUG")]`**: las llamadas al método **desaparecen** si el símbolo `DEBUG` no está definido. Por eso la tercera línea no se escribe aquí.
+
+## Tus propios atributos
+
+<Ejemplo id="21/atributos" />
+
+1. Una clase que hereda de `Attribute`. Por convención termina en `Attribute`, pero al usarla se omite: `[Requerido]`.
+2. `[AttributeUsage]` dice dónde se puede aplicar (propiedades, clases, métodos…).
+3. Los argumentos del constructor van entre paréntesis: `[Rango(0, 150)]`. Solo pueden ser constantes.
+4. Por sí solos no hacen **nada**: alguien tiene que leerlos. Aquí, `Validador` los busca con `GetCustomAttribute<T>()`.
+
+Es la idea detrás de `System.ComponentModel.DataAnnotations` (`[Required]`, `[Range]`), que usa ASP.NET para validar formularios.
+
+<Nota titulo="Atributos sin reflexión">
+  Muchos atributos modernos no se leen al ejecutar sino al **compilar**: `[GeneratedRegex]`, `[LibraryImport]`, `[JsonSerializable]` los lee un generador de código, y `[Union]` o `[Obsolete]`, el compilador. Es más rápido y compatible con Native AOT.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="atr-predice"
+    ejemplo="21/atributos"
+    explicacion="El validador recorre las propiedades y aplica la regla de cada atributo: el nombre está vacío, el correo no cumple el patrón y la edad está fuera de rango."
+  />
+  <Opciones
+    id="atr-solo"
+    pregunta="Pones <code>[Rango(0, 150)]</code> en una propiedad y le asignas 200. ¿Qué pasa?"
+    opciones={['Error de compilación', 'Excepción al asignar', 'Nada, salvo que algún código lea el atributo y valide', 'Se ajusta a 150']}
+    correcta={2}
+    explicacion="Un atributo es solo información. El comportamiento lo pone quien lo lee."
+  />
+</Ejercicios>

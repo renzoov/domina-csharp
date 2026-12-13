@@ -1,0 +1,64 @@
+---
+// Cómo Roslyn convierte «x * 2 + 1» en un árbol: léxico (tokens), nodos hoja, y la precedencia que
+// decide la forma (la multiplicación queda más abajo, así que se evalúa primero).
+import AnimPasos from '../AnimPasos.astro';
+
+const TOK = [
+  { k: 't0', txt: 'x', kind: 'IdentifierToken', cx: 105 },
+  { k: 't1', txt: '*', kind: 'AsteriskToken', cx: 235 },
+  { k: 't2', txt: '2', kind: 'NumericLiteralToken', cx: 365 },
+  { k: 't3', txt: '+', kind: 'PlusToken', cx: 495 },
+  { k: 't4', txt: '1', kind: 'NumericLiteralToken', cx: 625 },
+];
+const Y = { add: 18, mul: 84, hoja: 150, tok: 230 };
+const H = 34;
+const NODOS = [
+  { k: 'nx', kind: 'IdentifierName', cx: 105, y: Y.hoja, w: 140 },
+  { k: 'n2', kind: 'NumericLiteralExpression', cx: 365, y: Y.hoja, w: 180 },
+  { k: 'n1', kind: 'NumericLiteralExpression', cx: 625, y: Y.hoja, w: 180 },
+  { k: 'mul', kind: 'MultiplyExpression', cx: 235, y: Y.mul, w: 160 },
+  { k: 'add', kind: 'AddExpression', cx: 430, y: Y.add, w: 150 },
+];
+const linea = (x1: number, y1: number, x2: number, y2: number) => `M${x1},${y1} L${x2},${y2}`;
+const LINEAS = [
+  { k: 'lx', d: linea(105, Y.hoja + H, 105, Y.tok) },
+  { k: 'l2', d: linea(365, Y.hoja + H, 365, Y.tok) },
+  { k: 'l1', d: linea(625, Y.hoja + H, 625, Y.tok) },
+  { k: 'lmx', d: linea(215, Y.mul + H, 125, Y.hoja) },
+  { k: 'lmt', d: linea(235, Y.mul + H, 235, Y.tok) },
+  { k: 'lm2', d: linea(255, Y.mul + H, 345, Y.hoja) },
+  { k: 'lam', d: linea(400, Y.add + H, 260, Y.mul) },
+  { k: 'lat', d: linea(440, Y.add + H, 495, Y.tok) },
+  { k: 'la1', d: linea(470, Y.add + H, 610, Y.hoja) },
+];
+const ver = (ks: string[], extra: Record<string, unknown> = {}, paso = 0.12) => Object.fromEntries(ks.map((k, i) => [k, { o: 1, d: i * paso, ...extra }]));
+
+const pasos = [
+  { t: 'El texto', x: 'Para el compilador, al principio <code>x * 2 + 1</code> es solo una cadena de caracteres. Todavía no sabe qué es una variable ni qué es una suma.', e: {} },
+  { t: '1 · Léxico: tokens', x: 'El <b>analizador léxico</b> recorre el texto y lo corta en <b>tokens</b>, cada uno con su tipo: un identificador, un asterisco, un número… Los espacios no son tokens: quedan como <i>trivia</i> pegada a ellos.', e: ver(TOK.map((t) => t.k), { s: 'on' }) },
+  { t: '2 · Las hojas', x: 'El <b>analizador sintáctico</b> empieza a agrupar. Un identificador suelto es un <code>IdentifierName</code>; un número, una <code>NumericLiteralExpression</code>. Cada nodo envuelve a su token.', e: { ...Object.fromEntries(TOK.map((t) => [t.k, { s: '' }])), ...ver(['nx', 'n2', 'n1', 'lx', 'l2', 'l1'], { s: 'on' }, 0.08) } },
+  { t: '3 · Primero la multiplicación', x: 'El <code>*</code> tiene <b>más precedencia</b> que el <code>+</code>, así que <code>x * 2</code> se agrupa primero en una <code>MultiplyExpression</code>. Queda más abajo en el árbol.', e: { nx: { s: '' }, n2: { s: '' }, n1: { s: '' }, lx: { s: '' }, l2: { s: '' }, l1: { s: '' }, ...ver(['mul', 'lmx', 'lmt', 'lm2'], { s: 'on' }, 0.1) } },
+  { t: '4 · La suma, arriba de todo', x: 'La <code>AddExpression</code> toma la multiplicación entera como su lado izquierdo, el <code>+</code> y el 1. Es la raíz: <b>la forma del árbol es la precedencia</b>. No hacen falta paréntesis guardados en ningún lado.', e: { mul: { s: '' }, lmx: { s: '' }, lmt: { s: '' }, lm2: { s: '' }, ...ver(['add', 'lam', 'lat', 'la1'], { s: 'on' }, 0.1) } },
+  { t: '5 · De abajo hacia arriba', x: 'Las etapas siguientes recorren este árbol. Si <code>x</code> vale 5, se calcula desde las hojas: primero la multiplicación (10), después la suma (11). Por eso <code>x * 2 + 1</code> nunca da 15.', e: { lam: { s: '' }, lat: { s: '' }, la1: { s: '' }, v1: { o: 1, s: 'on' }, v2: { o: 1, s: 'on', d: 0.5 }, v3: { o: 1, s: 'on', d: 1 }, mul: { s: 'on', d: 0.5 }, add: { s: 'on', d: 1 } } },
+];
+---
+<AnimPasos titulo="Del texto al árbol de sintaxis" pasos={pasos} viewBox="0 0 780 330" etiqueta="La expresión x * 2 + 1 abajo; encima, sus tokens; y arriba el árbol que arma el parser con AddExpression en la raíz" ancho={640}>
+  {LINEAS.map((l) => <path class="flecha" data-k={l.k} data-o="0" d={l.d} style="marker-end:none" />)}
+  {NODOS.map((n) => (
+    <g data-k={n.k} data-o="0">
+      <rect class="caja" x={n.cx - n.w / 2} y={n.y} width={n.w} height={H} rx="4" />
+      <text class="t chico c" x={n.cx} y={n.y + 22}>{n.kind}</text>
+    </g>
+  ))}
+  {TOK.map((t) => (
+    <g data-k={t.k} data-o="0">
+      <rect class="caja" x={t.cx - 26} y={Y.tok} width="52" height="36" rx="4" />
+      <text class="t c" x={t.cx} y={Y.tok + 24}>{t.txt}</text>
+      <text class="cod c" x={t.cx} y={Y.tok + 54} style="font-size:10.5px;text-anchor:middle;fill:var(--texto-3)">{t.kind}</text>
+    </g>
+  ))}
+  {TOK.map((t) => <text class="cod" x={t.cx} y="318" style="font-size:22px;text-anchor:middle">{t.txt}</text>)}
+  <text class="cod" x="180" y={Y.hoja + 22} data-k="v1" data-o="0">= 5</text>
+  <text class="cod" x="320" y={Y.mul + 22} data-k="v2" data-o="0">= 10</text>
+  <text class="cod" x="510" y={Y.add + 22} data-k="v3" data-o="0">= 11</text>
+</AnimPasos>

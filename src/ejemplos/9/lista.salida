@@ -1,0 +1,5 @@
+[] → vacío
+[5] → un solo elemento: 5
+[1, 2] → exactamente 1 y 2
+[1, 2, 3] → empieza con 1
+[9, 8, 7, 6, 5] → de 9 a 5

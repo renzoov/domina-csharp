@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 17 · Brutalista · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Brutalista: sin adornos, bordes gruesos, sombras duras y un amarillo de obra. Todo se ve como es. */
+  :root {
+    --fondo: #f5f5f0; --lateral-fondo: #f5f5f0; --superficie: #ffffff; --superficie-2: #e9e9e1; --hundido: #ffffff;
+    --borde: #0a0a0a; --borde-fuerte: #0a0a0a;
+    --texto: #0a0a0a; --texto-2: #2b2b2b; --texto-3: #5f5f5f;
+    --l1: #0a0a0a; --l2: #ff3d00; --l3: #2a5bff; --acento: #ffe500; --sobre-acento: #0a0a0a;
+    --ok: #00a650; --mal: #ff3d00; --c-analogia: #2a5bff; --c-capo: #0a0a0a; --c-nuevo: #ff3d00;
+    --fuente-titulo: 'Archivo Black', sans-serif; --fuente-texto: 'Archivo', sans-serif; --fuente-mono: 'Space Mono', monospace;
+    --radio: 0px; --radio-chico: 0px; --titulo-espaciado: -0.02em;
+    --mapa-fondo: #ffffff; --mapa-enlace: #0a0a0a; --mapa-nodo: #ffffff; --mapa-nodo-borde: #0a0a0a;
+    --mapa-paquete: #ff3d00; --sobre-paquete: #ffffff;
+    --codigo-fondo: #ffffff; --k: #2a5bff; --t: #c2185b; --s: #00873f; --n: #ff3d00; --c: #8a8a8a; --m: #7b1fa2;
+    --sombra: #0a0a0a;
+  }
+  [data-tema="oscuro"] {
+    --fondo: #0a0a0a; --lateral-fondo: #0a0a0a; --superficie: #141414; --superficie-2: #1f1f1f; --hundido: #000;
+    --borde: #f5f5f0; --borde-fuerte: #f5f5f0;
+    --texto: #f5f5f0; --texto-2: #d0d0c8; --texto-3: #9a9a92;
+    --l1: #f5f5f0; --l2: #ff5a26; --l3: #6b8cff; --acento: #ffe500; --sobre-acento: #0a0a0a;
+    --ok: #3ddc84; --mal: #ff5a26; --c-analogia: #6b8cff; --c-capo: #ffe500; --c-nuevo: #ff5a26;
+    --mapa-fondo: #0a0a0a; --mapa-enlace: #f5f5f0; --mapa-nodo: #141414; --mapa-nodo-borde: #f5f5f0;
+    --mapa-paquete: #ffe500; --sobre-paquete: #0a0a0a;
+    --codigo-fondo: #000; --k: #6b8cff; --t: #ff7ab0; --s: #3ddc84; --n: #ffe500; --c: #6a6a6a; --m: #c792ea;
+    --sombra: #ffe500;
+  }
+  .lateral { border-right-width: 3px; border-right-color: var(--borde-fuerte); }
+  .portada h1 { text-transform: uppercase; font-size: clamp(2.2rem, 4.2vw, 4rem); line-height: .98; }
+  .portada h1 em { background: var(--acento); color: #0a0a0a; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .boton, .tema, .selector button, .camino a, .linea-tarjeta, .tarjeta-extra, .ejercicio, .viaje, .buscar, .bloque-codigo, .opcion { border: 3px solid var(--borde-fuerte); box-shadow: 5px 5px 0 var(--sombra); }
+  .boton.primario { color: #0a0a0a; }
+  .lecciones li.actual { color: #0a0a0a; }
+  .linea-tarjeta { border-top-width: 3px; }
+  .linea-tarjeta .num { border-radius: 0; color: var(--fondo); background: var(--texto); }
+  .selector button[aria-pressed="true"] { background: var(--acento); color: #0a0a0a; box-shadow: 5px 5px 0 var(--sombra); }
+  .selector button[aria-pressed="true"] span { border-color: #0a0a0a; color: #0a0a0a; }
+  .camino a.rayos { background: var(--acento); color: #0a0a0a; }
+  .camino a.rayos svg { color: #0a0a0a; }
+  .enlace { stroke-width: 4; }
+  .ruta { stroke: var(--l2); stroke-width: 5; }
+  .nodo-forma { stroke-width: 3; }
+  .nodo.activo .nodo-forma { fill: var(--acento); stroke: var(--borde-fuerte); stroke-width: 3; }
+  .nodo.activo .nodo-icono { fill: #0a0a0a; }
+  .nodo-nombre { font-family: var(--fuente-titulo); font-weight: 400; text-transform: uppercase; font-size: 14px; }
+  .marcador { border-radius: 0; border-width: 2px; border-color: var(--borde-fuerte); }
+  .sombra-nodo { fill: var(--sombra); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'zigzag', trazo: 'codo', nodo: 'caja', radioNodo: 0, paquete: 'cuadro', lema: 'C# sin adornos',
+    titular: 'C# <em>sin adornos</em>. Hasta el metal.',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="32" height="32" fill="var(--sombra)"/><rect x="2" y="2" width="32" height="32" fill="var(--acento)" stroke="#0a0a0a" stroke-width="3"/>
+      <text x="18" y="25" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="15" fill="#0a0a0a">C#</text></svg>`,
+    despues({ svg, el, ORDEN }) {
+      // Sombra dura detrás de cada caja.
+      for (const k of ORDEN) {
+        const g = svg.querySelector(`.nodo-${k}`);
+        g.insertBefore(el('rect', { class: 'sombra-nodo', x: -33, y: -21, width: 76, height: 52 }, null), g.firstChild);
+      }
+    },
+    portada({ capa, gsap, reducido }) {
+      const bloques = [[860, 80, 200, 120, 'acento'], [1000, 230, 170, 170, 'l2'], [840, 260, 130, 260, 'texto'], [990, 430, 220, 90, 'l3']];
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice">${bloques.map(([x, y, w, h, c]) => `<g class="b"><rect x="${x + 10}" y="${y + 10}" width="${w}" height="${h}" fill="var(--sombra)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--${c})" stroke="var(--borde-fuerte)" stroke-width="3"/></g>`).join('')}</svg>`;
+      if (!reducido) gsap.from(capa.querySelectorAll('.b'), { y: -400, duration: .7, stagger: .12, ease: 'bounce.out' });
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

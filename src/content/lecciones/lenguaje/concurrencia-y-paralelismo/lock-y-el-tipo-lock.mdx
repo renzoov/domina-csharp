@@ -1,0 +1,43 @@
+---
+titulo: '`lock` y el tipo `Lock`'
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: lock-y-el-tipo-lock
+minutos: 8
+resumen: 'Exclusión mutua con lock: solo un hilo a la vez dentro del bloque, el tipo System.Threading.Lock de .NET 9, qué objeto usar como candado, y las reglas para no convertir el lock en un problema.'
+intro: 'La forma más directa de evitar una condición de carrera: que solo un hilo a la vez pueda ejecutar el código que toca el dato compartido. Eso es un <code>lock</code>, o <b>exclusión mutua</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Nota titulo="Ejemplos con hilos reales">
+  Este sitio ejecuta C# en tu navegador con WebAssembly, que usa un solo hilo. Los ejemplos que dependen de varios hilos muestran la salida de una ejecución real en .NET y no tienen botón de editar.
+</Nota>
+
+<Ejemplo id="19/lock" fijo />
+
+`lock (candado) { … }`: un hilo que llega al bloque toma el candado. Si otro ya lo tiene, **espera** a que lo suelte. Al salir del bloque (incluso con una excepción), el candado se libera. Así, `contador++` nunca se intercala, y el resultado es exacto.
+
+<Nuevo version=".NET 9 y C# 13" titulo="El tipo Lock">
+  Antes, el candado era cualquier objeto: `private readonly object candado = new();`. Desde .NET 9 existe `System.Threading.Lock`, un tipo hecho para esto: más rápido, y el compilador lo reconoce en `lock` y genera código optimizado. Para código nuevo, usa `Lock`.
+</Nuevo>
+
+<Nota titulo="Reglas para el lock" tipo="cuidado">
+  - El candado debe ser **privado**: nunca `lock (this)` ni `lock (typeof(X))`, porque otro código podría tomarlo también.
+  - Dentro del bloque, **lo mínimo**: nada de esperar la red o el disco con el candado tomado.
+  - No se puede usar `await` dentro de un `lock`: el método podría retomarse en otro hilo. Para código asíncrono, `SemaphoreSlim` (próxima lección).
+  - Un `lock` hace que los hilos esperen: con demasiada contención, el programa paralelo se vuelve secuencial.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="lk-this"
+    pregunta="¿Por qué no se recomienda <code>lock (this)</code>?"
+    opciones={['No compila', 'Porque cualquier código con una referencia al objeto puede tomar el mismo candado y causar esperas o deadlocks', 'Porque es más lento', 'Porque <code>this</code> puede ser null']}
+    correcta={1}
+    explicacion="El candado debe ser un detalle interno. Con un campo privado, solo tu clase puede tomarlo."
+  />
+</Ejercicios>

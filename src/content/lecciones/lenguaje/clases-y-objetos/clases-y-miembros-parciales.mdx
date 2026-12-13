@@ -1,0 +1,38 @@
+---
+titulo: Clases y miembros parciales
+linea: lenguaje
+seccion: clases-y-objetos
+tema: clases-y-miembros-parciales
+minutos: 6
+resumen: 'Repartir una clase en varias partes con partial: para qué sirve (código generado por herramientas), métodos y propiedades parciales, y cuándo no usarlo.'
+intro: 'Hay herramientas que escriben código por ti: diseñadores de ventanas, generadores de código, el propio compilador. Si escribieran en el mismo archivo que tú, cada vez que regeneran borrarían tus cambios. <code>partial</code> permite que una clase viva en varios archivos.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="6/parcial" />
+
+Las dos declaraciones `partial class Factura` son **la misma clase**: el compilador las une. Normalmente están en archivos distintos, como `Factura.cs` y `Factura.g.cs` (la `g` de «generado»).
+
+Un **miembro parcial** se declara en una parte y se implementa en otra: la parte generada dice «existe un método `Impuesto`» y tú escribes cómo funciona.
+
+<Nuevo version="C# 13" titulo="Propiedades parciales">
+  Hasta C# 12 solo los métodos podían ser parciales. Desde C# 13 también las propiedades y, desde C# 14, los constructores y los eventos. Lo aprovechan los generadores de código, como el de expresiones regulares de .NET (`[GeneratedRegex]`).
+</Nuevo>
+
+<Nota titulo="No es para ordenar clases grandes">
+  Si una clase tuya es tan grande que quieres partirla en archivos, el problema es la clase: probablemente hace demasiadas cosas y debería ser varias. `partial` es, sobre todo, para convivir con código generado.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="par-uso"
+    pregunta="¿Cuál es el uso principal de <code>partial</code>?"
+    opciones={['Hacer clases más rápidas', 'Separar el código que escribe una herramienta del que escribes tú, en la misma clase', 'Heredar de dos clases', 'Ocultar miembros']}
+    correcta={1}
+    explicacion="La herramienta regenera su archivo cuando quiere, y tu archivo no se toca."
+  />
+</Ejercicios>

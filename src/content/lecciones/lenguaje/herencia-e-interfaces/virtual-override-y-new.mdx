@@ -1,0 +1,65 @@
+---
+titulo: '`virtual`, `override` y `new`'
+linea: lenguaje
+seccion: herencia-e-interfaces
+tema: virtual-override-y-new
+minutos: 11
+resumen: 'El polimorfismo: métodos virtual que cada clase derivada redefine con override, llamar a la versión de la base con base, y la diferencia con ocultar un método con new.'
+intro: 'Tienes una lista de figuras: círculos, rectángulos, triángulos. Quieres el área de cada una sin preguntar de qué tipo es. El <b>polimorfismo</b> lo permite: cada clase redefine el método a su manera, y C# llama a la versión correcta según el objeto real.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## `virtual` y `override`
+
+<Ejemplo id="7/virtual" />
+
+- `virtual` en la clase base dice: «las derivadas pueden redefinir este método».
+- `override` en la derivada lo redefine.
+- Al llamar `f.Area()`, se ejecuta la versión **del objeto real**, no la del tipo de la variable. El bucle trata a todas como `Figura`, y cada una responde con su propia fórmula.
+
+Eso es el polimorfismo: el mismo llamado, distinto comportamiento según el objeto. Agregar un `Triangulo` no obliga a cambiar el bucle.
+
+## Extender con `base`
+
+<Ejemplo id="7/override-base" />
+
+Dentro de un `override`, `base.Enviar(…)` llama a la versión de la clase base. Sirve para **agregar** comportamiento en lugar de reemplazarlo.
+
+## `new`: ocultar, no redefinir
+
+<Ejemplo id="7/new-ocultar" />
+
+`Sonido` es `virtual` y `Gato` lo redefine: las dos variables dan «Miau». `Describir` no es virtual, y `Gato` declara **otro** método con el mismo nombre usando `new`: eso es **ocultar**. Entonces, cuál se ejecuta depende del tipo de la **variable**: por `Animal` se llama al de `Animal`.
+
+<Nota titulo="Casi nunca uses new" tipo="cuidado">
+  Ocultar un método hace que el mismo objeto se comporte distinto según cómo lo mires: una fuente de errores difíciles de encontrar. `new` existe para casos raros, como cuando una librería que usas agrega a su clase base un método con el mismo nombre que uno tuyo. Si no escribes ni `override` ni `new`, el compilador avisa (CS0108).
+</Nota>
+
+<BajoElCapo titulo="La tabla de métodos virtuales" mas="/por-dentro/el-clr/como-se-llama-a-un-metodo" masTitulo="Cómo se llama a un método">
+  Cada tipo tiene en su MethodTable una tabla con la dirección de cada método virtual. Una derivada copia la tabla de su base y reemplaza las entradas que redefine. Llamar a un método virtual es leer la dirección en la tabla del objeto real y saltar a ella: una indirección más que una llamada normal. Cuando el JIT puede saber el tipo exacto (por ejemplo, con clases `sealed`), la convierte en una llamada directa: eso se llama **desvirtualización**.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="virt-predice"
+    ejemplo="7/new-ocultar"
+    explicacion="<code>Sonido</code> es virtual y está redefinido: los dos dicen «Miau». <code>Describir</code> está oculto con <code>new</code>: por la variable <code>Animal</code> se llama al de <code>Animal</code>, y por la variable <code>Gato</code>, al de <code>Gato</code>."
+    pistas={['Con <code>override</code> manda el objeto real; con <code>new</code>, el tipo de la variable.']}
+  />
+  <Opciones
+    id="virt-req"
+    pregunta="¿Qué hace falta para que una clase derivada pueda redefinir un método con <code>override</code>?"
+    opciones={['Nada', 'Que el método de la base sea <code>virtual</code> (o <code>abstract</code>)', 'Que el método sea <code>static</code>', 'Que la clase base sea <code>sealed</code>']}
+    correcta={1}
+    explicacion="En C#, los métodos no son virtuales por defecto (a diferencia de Java). La base decide qué se puede redefinir."
+  />
+</Ejercicios>

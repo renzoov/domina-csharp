@@ -1,0 +1,53 @@
+---
+titulo: Clases abstractas y selladas
+linea: lenguaje
+seccion: herencia-e-interfaces
+tema: clases-abstractas-y-selladas
+minutos: 9
+resumen: 'Clases abstract, que no se pueden instanciar y obligan a las derivadas a implementar sus métodos abstractos; el patrón de método plantilla; y clases sealed, que no se pueden heredar.'
+intro: 'Un «pago» genérico no existe: todo pago es con tarjeta, transferencia o efectivo. Pero todos se validan y se registran igual. Una clase <b>abstracta</b> escribe la parte común y deja un hueco que cada tipo de pago tiene que llenar.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="7/abstracta" />
+
+- `abstract class Pago`: no se pueden crear objetos de ella, solo de sus derivadas.
+- `protected abstract void Cobrar();`: un método **sin cuerpo**. Toda clase derivada (que no sea abstracta) está obligada a implementarlo con `override`.
+- `Procesar` es normal: define los pasos y llama a `Cobrar` en el medio. Cada derivada pone su parte, y el orden de los pasos queda garantizado. Esto se conoce como el **método plantilla**.
+- `protected`: `Cobrar` solo lo ven `Pago` y sus derivadas; desde afuera solo existe `Procesar`.
+
+<Ejemplo id="7/abstracta-error" />
+
+## `sealed`: hasta aquí
+
+`sealed class PagoTarjeta` no se puede heredar:
+
+<Ejemplo id="7/sellada-error" />
+
+Sellar una clase dice «esta clase no está diseñada para extenderse». Es buena idea sellar por defecto las clases que no piensas heredar: es más fácil quitar un `sealed` después que soportar herencias que nunca previste. Además, el JIT puede optimizar mejor las llamadas a una clase sellada.
+
+<Ejercicios>
+  <Detective
+    id="abs-detective"
+    ejemplo="7/abstracta-error"
+    pregunta="¿Por qué no compila?"
+    opciones={['Porque falta un constructor', 'Porque no se puede crear un objeto de una clase abstracta', 'Porque <code>Cobrar</code> no tiene cuerpo', 'Porque falta <code>override</code>']}
+    correcta={1}
+    explicacion="Una clase abstracta está incompleta a propósito. Hay que crear una derivada que implemente <code>Cobrar</code> y usar esa."
+  />
+  <Laboratorio
+    id="abs-lab"
+    ejemplo="7/lab-animales"
+    enunciado="Escribe las clases <code>Perro</code>, <code>Gato</code> y <code>Vaca</code>: cada una hereda de <code>Animal</code> e implementa <code>Sonido()</code>."
+    explicacion="Cada derivada pasa el nombre a la base y redefine el método abstracto: <code>class Perro(string nombre) : Animal(nombre) { public override string Sonido() =&gt; &quot;guau&quot;; }</code>."
+    pistas={['Con constructor primario: <code>class Perro(string nombre) : Animal(nombre)</code>.', 'El método abstracto se implementa con <code>public override string Sonido()</code>.']}
+  />
+</Ejercicios>

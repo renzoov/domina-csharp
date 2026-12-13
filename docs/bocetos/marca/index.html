@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-csharp · logo, favicon y fondos (paleta A)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=Inter:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Paleta A: azul marino y oro. */
+  :root {
+    --fondo: #07101f; --superficie: #0c1830; --superficie-2: #13223f; --borde: rgba(122, 167, 255, .13); --borde-fuerte: rgba(122, 167, 255, .28);
+    --texto: #e8eefb; --texto-2: #a9b8d6; --texto-3: #6c7ea3;
+    --acento: #f2c14e; --sobre-acento: #1d1400; --l2: #5fb8ff; --l3: #c3a6ff; --chip: #0a0f1a; --chip-borde: #34507e; --pin: #c9a75a;
+    --pista: rgba(242, 193, 78, .16); --rejilla: rgba(122, 167, 255, .07); --grano: .05;
+  }
+  [data-tema="claro"] {
+    --fondo: #eef2fa; --superficie: #ffffff; --superficie-2: #dde5f3; --borde: rgba(30, 58, 120, .13); --borde-fuerte: rgba(30, 58, 120, .28);
+    --texto: #0f1b33; --texto-2: #3a4a6b; --texto-3: #6b7a99;
+    --acento: #a8740a; --sobre-acento: #ffffff; --l2: #1d5fc2; --l3: #6a46cf; --chip: #14213d; --chip-borde: #14213d; --pin: #a8740a;
+    --pista: rgba(168, 116, 10, .18); --rejilla: rgba(30, 58, 120, .07); --grano: .035;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 'Inter', sans-serif; background: var(--fondo); color: var(--texto); transition: background .3s, color .3s; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 28px 80px; }
+  a { color: var(--l2); }
+  h1, h2, h3 { font-family: 'Oxanium', sans-serif; margin: 0; }
+  h1 { font-size: 2.2rem; }
+  h2 { font-size: 1.6rem; margin: 54px 0 6px; }
+  .intro, .nota { color: var(--texto-2); max-width: 78ch; }
+  .cabeza { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .tema { font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--borde-fuerte); background: var(--superficie); color: var(--texto); cursor: pointer; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; margin-top: 18px; }
+  .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+  .tarjeta .info { padding: 14px 16px 16px; }
+  .tarjeta h3 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+  .tarjeta h3 span { font-family: 'Fira Code', monospace; font-size: .75rem; padding: 1px 7px; border-radius: 4px; background: var(--acento); color: var(--sobre-acento); }
+  .tarjeta p { margin: 6px 0 0; color: var(--texto-2); font-size: .92rem; }
+
+  /* Logos */
+  .escenario { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--borde); }
+  .escenario > div { display: grid; place-items: center; padding: 26px 10px; }
+  .escenario .grande svg { width: 104px; height: 104px; }
+  .escenario .chico { background: var(--superficie-2); flex-direction: column; gap: 14px; }
+  .marca { display: flex; align-items: center; gap: 11px; }
+  .marca svg { width: 40px; height: 40px; flex: none; }
+  .marca b { font-family: 'Oxanium', sans-serif; font-size: 1.32rem; line-height: 1.1; display: block; }
+  .marca b i { font-style: normal; color: var(--acento); }
+  .marca small { display: block; font-family: 'Fira Code', monospace; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); margin-top: 2px; }
+  .mini { display: flex; gap: 12px; align-items: end; }
+  .mini svg { display: block; }
+
+  /* Favicon */
+  .pestanas { display: grid; gap: 14px; margin-top: 18px; }
+  .navegador { border-radius: 10px; overflow: hidden; border: 1px solid var(--borde); }
+  .barra-tabs { display: flex; gap: 2px; padding: 8px 8px 0; background: #1f2023; }
+  .navegador.claro .barra-tabs { background: #dfe1e5; }
+  .tab { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px 12px; border-radius: 8px 8px 0 0; font-size: .8rem; color: #c8c8c8; }
+  .navegador.claro .tab { color: #3c4043; }
+  .tab.activa { background: #35363a; color: #fff; }
+  .navegador.claro .tab.activa { background: #ffffff; color: #202124; }
+  .tab svg { width: 16px; height: 16px; flex: none; }
+  .etiqueta-nav { padding: 6px 12px; font-size: .78rem; color: var(--texto-3); background: var(--superficie); }
+  .tamanos { display: flex; gap: 22px; align-items: end; padding: 16px; flex-wrap: wrap; }
+  .tamanos figure { margin: 0; text-align: center; font: .72rem 'Fira Code', monospace; color: var(--texto-3); }
+  .tamanos figure > div { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 10px; background: var(--superficie-2); margin-bottom: 6px; }
+  .tamanos .app { border-radius: 18px; }
+
+  /* Fondos */
+  .fondo-demo { position: relative; height: 260px; overflow: hidden; background: var(--fondo); border-bottom: 1px solid var(--borde); isolation: isolate; }
+  .fondo-demo .capa { position: absolute; inset: 0; z-index: -1; }
+  .fondo-demo .falso { position: absolute; inset: 0; display: grid; grid-template-columns: 92px 1fr; }
+  .fondo-demo .falso .lat { border-right: 1px solid var(--borde); background: color-mix(in srgb, var(--fondo) 70%, transparent); padding: 12px 10px; display: grid; align-content: start; gap: 7px; }
+  .fondo-demo .falso .lat i { height: 6px; border-radius: 3px; background: var(--borde-fuerte); }
+  .fondo-demo .falso .lat i:nth-child(3) { background: var(--acento); }
+  .fondo-demo .falso .cont { padding: 26px 22px; }
+  .fondo-demo .falso .cont b { display: block; font-family: 'Oxanium', sans-serif; font-size: 1.35rem; line-height: 1.15; max-width: 12ch; }
+  .fondo-demo .falso .cont b em { font-style: normal; color: var(--acento); }
+  .fondo-demo .falso .cont span { display: block; width: 62%; height: 7px; border-radius: 4px; background: var(--borde-fuerte); margin-top: 12px; }
+  .fondo-demo .falso .cont span + span { width: 48%; }
+  .fondo-demo .falso .cont .btn { display: inline-block; margin-top: 16px; width: 90px; height: 24px; border-radius: 5px; background: var(--acento); }
+
+  .f1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: var(--grano); }
+  .f2 { background-image: linear-gradient(var(--rejilla) 1px, transparent 1px), linear-gradient(90deg, var(--rejilla) 1px, transparent 1px), linear-gradient(var(--rejilla) 1px, transparent 1px), linear-gradient(90deg, var(--rejilla) 1px, transparent 1px); background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+  .f2::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in srgb, var(--rejilla) 50%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--rejilla) 50%, transparent) 1px, transparent 1px); background-size: 24px 24px; }
+  .f4 { background-image: radial-gradient(circle, var(--borde-fuerte) 1.6px, transparent 2px); background-size: 22px 22px; mask-image: linear-gradient(115deg, transparent 35%, #000 85%); -webkit-mask-image: linear-gradient(115deg, transparent 35%, #000 85%); }
+  .f6 { background: radial-gradient(60% 70% at 95% 0%, color-mix(in srgb, var(--l2) 22%, transparent), transparent 70%), radial-gradient(45% 55% at 70% 110%, color-mix(in srgb, var(--acento) 16%, transparent), transparent 70%); }
+  .pulso { stroke-dasharray: 16 600; animation: pulso 3.2s linear infinite; }
+  @keyframes pulso { to { stroke-dashoffset: -616; } }
+  @media (prefers-reduced-motion: reduce) { .pulso { animation: none; stroke-dasharray: none; opacity: .4; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="cabeza">
+    <div>
+      <p style="margin:0 0 6px"><a href="../placa/index.html">‹ Volver a las paletas</a></p>
+      <h1>Logo, favicon y fondos · Paleta A</h1>
+    </div>
+    <button class="tema" type="button">☀ Ver en claro</button>
+  </div>
+  <p class="intro">Todo en azul marino y oro, con el diseño de placa de circuito. Cambia a modo claro con el botón para verlo en las dos versiones. Cada opción tiene un número para que me digas cuál prefieres, por ejemplo «logo 2, favicon 2 y fondo 3».</p>
+
+  <h2>Logo</h2>
+  <p class="nota">A la izquierda el símbolo en grande y a la derecha cómo se ve en la barra lateral, con el nombre. Abajo, a 32, 24 y 16 píxeles, para ver si se sigue entendiendo en chico.</p>
+  <div class="rejilla" id="logos"></div>
+
+  <h2>Favicon</h2>
+  <p class="nota">El ícono de la pestaña del navegador. Se simplifica respecto al logo porque a 16 píxeles los detalles finos se pierden. Así se vería entre otras pestañas, con el navegador en oscuro y en claro, y en los tamaños que se generan (pestaña, acceso directo y app en el celular).</p>
+  <div class="rejilla" id="favicons"></div>
+
+  <h2>Fondos</h2>
+  <p class="nota">El fondo va detrás de todo el sitio: tiene que dar personalidad sin estorbar la lectura. Cada muestra lleva una maqueta del lateral y de un titular encima para juzgar el contraste.</p>
+  <div class="rejilla" id="fondos"></div>
+</main>
+
+<script>
+  // ---------- Logos ----------
+  const LOGOS = [
+    ['Chip con pulso', 'El chip del boceto con un núcleo dorado. Directo y reconocible: «el código por dentro de la máquina».',
+      `<rect x="9" y="9" width="22" height="22" rx="3" fill="var(--chip)" stroke="var(--chip-borde)" stroke-width="2"/>
+       <path d="M14 9V4 M20 9V4 M26 9V4 M14 31v5 M20 31v5 M26 31v5 M9 14H4 M9 20H4 M9 26H4 M31 14h5 M31 20h5 M31 26h5" stroke="var(--pin)" stroke-width="2" stroke-linecap="round"/>
+       <circle cx="20" cy="20" r="4.5" fill="var(--acento)"/>`],
+    ['Chip con C#', 'El mismo chip, pero con «C#» grabado en el centro. Dice de qué trata el sitio sin leer el nombre.',
+      `<rect x="7" y="7" width="26" height="26" rx="3" fill="var(--chip)" stroke="var(--chip-borde)" stroke-width="2"/>
+       <path d="M13 7V3 M20 7V3 M27 7V3 M13 33v4 M20 33v4 M27 33v4 M7 13H3 M7 20H3 M7 27H3 M33 13h4 M33 20h4 M33 27h4" stroke="var(--pin)" stroke-width="2" stroke-linecap="round"/>
+       <text x="20" y="24.5" text-anchor="middle" font-family="Oxanium, sans-serif" font-weight="700" font-size="12" fill="var(--acento)">C#</text>`],
+    ['Almohadilla #', 'El signo # dibujado con cuatro pistas de cobre que terminan en puntos de soldadura.',
+      `<path d="M15 5 V35 M25 5 V35 M5 15 H35 M5 25 H35" stroke="var(--acento)" stroke-width="3" stroke-linecap="round"/>
+       <g fill="var(--fondo)" stroke="var(--acento)" stroke-width="2.2"><circle cx="15" cy="5" r="3"/><circle cx="25" cy="35" r="3"/><circle cx="5" cy="25" r="3"/><circle cx="35" cy="15" r="3"/></g>
+       <rect x="15" y="15" width="10" height="10" fill="var(--l2)"/>`],
+    ['C de pista', 'Una «C» trazada como pista de placa, con un pulso que llega al núcleo. Más abstracto y elegante.',
+      `<path d="M31 9 L25 4 H13 L5 12 V28 L13 36 H25 L31 31" fill="none" stroke="var(--acento)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+       <path d="M31 20 H22" stroke="var(--l2)" stroke-width="3" stroke-linecap="round"/>
+       <circle cx="31" cy="9" r="3" fill="var(--fondo)" stroke="var(--acento)" stroke-width="2.2"/><circle cx="31" cy="31" r="3" fill="var(--fondo)" stroke="var(--acento)" stroke-width="2.2"/>
+       <circle cx="18" cy="20" r="4" fill="var(--l2)"/>`],
+    ['Llaves y núcleo', 'Las llaves { } de C# abrazando un chip diminuto: el código envolviendo la máquina.',
+      `<path d="M13 5 H10 Q7 5 7 8 V16 Q7 20 3 20 Q7 20 7 24 V32 Q7 35 10 35 H13 M27 5 H30 Q33 5 33 8 V16 Q33 20 37 20 Q33 20 33 24 V32 Q33 35 30 35 H27" fill="none" stroke="var(--acento)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+       <rect x="14" y="14" width="12" height="12" rx="2" fill="var(--chip)" stroke="var(--l2)" stroke-width="2"/>
+       <path d="M17 14v-3 M20 14v-3 M23 14v-3 M17 26v3 M20 26v3 M23 26v3" stroke="var(--l2)" stroke-width="1.6" stroke-linecap="round"/>`],
+    ['Vía', 'Una vía de placa: el punto por donde la señal pasa de una capa a otra, como el código pasa de C# a IL y a la CPU.',
+      `<circle cx="20" cy="20" r="16" fill="none" stroke="var(--chip-borde)" stroke-width="2"/>
+       <circle cx="20" cy="20" r="10" fill="var(--chip)" stroke="var(--acento)" stroke-width="3"/>
+       <circle cx="20" cy="20" r="3.6" fill="var(--acento)"/>
+       <path d="M30 20 H38 M20 4 V0 M8.7 31.3 L4 36" stroke="var(--l2)" stroke-width="2.4" stroke-linecap="round"/>`],
+  ];
+  const svg = (contenido, tam) => `<svg viewBox="0 0 40 40" width="${tam}" height="${tam}" aria-hidden="true">${contenido}</svg>`;
+  document.getElementById('logos').innerHTML = LOGOS.map(([nombre, texto, s], i) => `
+    <article class="tarjeta">
+      <div class="escenario">
+        <div class="grande">${svg(s, 104)}</div>
+        <div class="chico" style="display:flex">
+          <div class="marca">${svg(s, 40)}<span><b>domina<i>.</i>csharp</b><small>Tu código, chip por chip</small></span></div>
+          <div class="mini">${svg(s, 32)}${svg(s, 24)}${svg(s, 16)}</div>
+        </div>
+      </div>
+      <div class="info"><h3><span>${i + 1}</span>${nombre}</h3><p>${texto}</p></div>
+    </article>`).join('');
+
+  // ---------- Favicons ----------
+  // Versiones simplificadas, con fondo propio para que se vean igual sobre pestañas oscuras o claras.
+  const FAVICONS = [
+    ['Chip dorado', 'Cuadro marino con un chip de borde dorado y núcleo. Se lee bien a 16 px.',
+      `<rect width="40" height="40" rx="9" fill="#0c1830"/><rect x="11" y="11" width="18" height="18" rx="2" fill="none" stroke="#f2c14e" stroke-width="3"/>
+       <path d="M16 11V6 M24 11V6 M16 29v5 M24 29v5 M11 16H6 M11 24H6 M29 16h5 M29 24h5" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="3.5" fill="#5fb8ff"/>`],
+    ['C# sobre marino', 'Solo «C#» en dorado sobre azul marino. El más legible en chico, pero el menos distintivo.',
+      `<rect width="40" height="40" rx="9" fill="#0c1830"/><text x="20" y="27.5" text-anchor="middle" font-family="Oxanium, sans-serif" font-weight="700" font-size="19" fill="#f2c14e">C#</text>`],
+    ['Almohadilla #', 'El # de pistas, más grueso para que no se pierda.',
+      `<rect width="40" height="40" rx="9" fill="#0c1830"/><path d="M15 7 V33 M25 7 V33 M7 15 H33 M7 25 H33" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><rect x="15" y="15" width="10" height="10" fill="#5fb8ff"/>`],
+    ['Vía', 'La vía con su anillo dorado. Muy simple, funciona como punto de color en la barra de pestañas.',
+      `<rect width="40" height="40" rx="20" fill="#0c1830"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f2c14e" stroke-width="4.5"/><circle cx="20" cy="20" r="4.5" fill="#5fb8ff"/>`],
+  ];
+  const otras = [['#5f6368', 'Bandeja de entrada'], ['#2da44e', 'GitHub · repositorio']];
+  const pestanas = (s, claro) => `
+    <div class="navegador ${claro ? 'claro' : ''}"><div class="barra-tabs">
+      <div class="tab activa">${svg(s, 16)}<span style="overflow:hidden;text-overflow:ellipsis">domina-csharp · Lección</span></div>
+      ${otras.map(([c, t]) => `<div class="tab"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="${c}"/></svg><span style="overflow:hidden;text-overflow:ellipsis">${t}</span></div>`).join('')}
+    </div></div>`;
+  document.getElementById('favicons').innerHTML = FAVICONS.map(([nombre, texto, s], i) => `
+    <article class="tarjeta">
+      <div style="padding:14px 14px 0;display:grid;gap:8px">${pestanas(s, false)}${pestanas(s, true)}</div>
+      <div class="tamanos">
+        <figure><div>${svg(s, 16)}</div>16 px</figure>
+        <figure><div>${svg(s, 32)}</div>32 px</figure>
+        <figure><div class="app">${svg(s, 60)}</div>app</figure>
+      </div>
+      <div class="info"><h3><span>${i + 1}</span>${nombre}</h3><p>${texto}</p></div>
+    </article>`).join('');
+
+  // ---------- Fondos ----------
+  const trazas = (pulso) => {
+    let d = '';
+    for (let i = 0; i < 7; i++) { const y = 20 + i * 34; d += `M${560 + i * 14},${y} H${700 - i * 4} L${722 - i * 4},${y + 22} H900 `; }
+    return `<svg width="100%" height="100%" viewBox="0 0 900 260" preserveAspectRatio="xMaxYMid slice"><path d="${d}" fill="none" stroke="var(--pista)" stroke-width="2.5"/>${pulso ? `<path class="pulso" d="${d}" fill="none" stroke="var(--acento)" stroke-width="2.5"/>` : ''}</svg>`;
+  };
+  const diagonales = () => {
+    let d = '';
+    for (let i = -6; i < 14; i++) { const x = i * 70; d += `M${x},0 V60 L${x + 60},120 V200 L${x + 20},240 V260 `; }
+    return `<svg width="100%" height="100%" viewBox="0 0 900 260" preserveAspectRatio="xMidYMid slice"><path d="${d}" fill="none" stroke="var(--rejilla)" stroke-width="2"/>
+      ${Array.from({ length: 14 }, (_, i) => `<circle cx="${i * 70 + 60}" cy="120" r="3.5" fill="var(--fondo)" stroke="var(--pista)" stroke-width="1.5"/>`).join('')}</svg>`;
+  };
+  const FONDOS = [
+    ['Liso con grano', 'Color sólido con un ruido casi invisible que le quita lo plano. El más tranquilo para leer mucho.', '<div class="capa f1"></div>'],
+    ['Cuadrícula de placa', 'Una rejilla fina como la de un diseño de PCB, con líneas mayores cada cinco cuadros.', '<div class="capa f2"></div>'],
+    ['Pistas con pulso', 'Pistas de cobre que entran por el borde derecho y un pulso de luz que las recorre. Es el fondo del boceto 03.', `<div class="capa">${trazas(true)}</div>`],
+    ['Puntos de soldadura', 'Una trama de puntos que aparece de a poco hacia la derecha, como la zona de componentes de una placa.', '<div class="capa f4"></div>'],
+    ['Pistas a 45°', 'Pistas tenues con quiebres a 45 grados por todo el fondo, con vías en el medio. Más textura, más presencia.', `<div class="capa">${diagonales()}</div>`],
+    ['Halos azul y oro', 'Dos manchas de luz muy suaves, azul arriba y dorada abajo. Da profundidad sin dibujos.', '<div class="capa f6"></div>'],
+  ];
+  const falso = `<div class="falso"><div class="lat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cont"><b>C# hasta <em>el último transistor</em></b><span></span><span></span><i class="btn"></i></div></div>`;
+  document.getElementById('fondos').innerHTML = FONDOS.map(([nombre, texto, capa], i) => `
+    <article class="tarjeta"><div class="fondo-demo">${capa}${falso}</div>
+      <div class="info"><h3><span>${i + 1}</span>${nombre}</h3><p>${texto}</p></div></article>`).join('');
+
+  // ---------- Tema ----------
+  const raiz = document.documentElement;
+  const boton = document.querySelector('.tema');
+  const inicial = new URLSearchParams(location.search).get('tema');
+  if (inicial) raiz.dataset.tema = inicial;
+  const pintar = () => { boton.textContent = raiz.dataset.tema === 'claro' ? '☾ Ver en oscuro' : '☀ Ver en claro'; };
+  boton.addEventListener('click', () => { raiz.dataset.tema = raiz.dataset.tema === 'claro' ? 'oscuro' : 'claro'; pintar(); });
+  pintar();
+</script>
+</body>
+</html>

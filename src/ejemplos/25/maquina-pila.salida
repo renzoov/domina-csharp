@@ -1,0 +1,10 @@
+ldc  3   pila: [3]
+ldc  4   pila: [3, 4]
+add      pila: [7]
+ldc  10  pila: [7, 10]
+mul      pila: [70]
+dup      pila: [70, 70]
+ldc  5   pila: [70, 70, 5]
+sub      pila: [70, 65]
+add      pila: [135]
+ret → 135

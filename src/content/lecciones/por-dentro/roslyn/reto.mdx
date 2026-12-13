@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: Roslyn'
+linea: por-dentro
+seccion: roslyn
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 24: las fases del compilador, tokens y trivia, el árbol de sintaxis, la semántica, el lowering y la emisión.'
+intro: 'Cada error que ves al compilar viene de una fase concreta. Estos casos piden ubicarlos.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Opciones
+    id="reto24-fase1"
+    pregunta="<code>int x = 10</code> (sin punto y coma) da CS1002: «Se esperaba ;». ¿Qué fase lo detecta?"
+    opciones={['Léxico', 'Sintaxis', 'Semántica', 'Emisión']}
+    correcta={1}
+    explicacion="Los tokens son válidos; lo que falla es la gramática: después de una declaración se espera un <code>;</code>."
+  />
+  <Opciones
+    id="reto24-fase2"
+    pregunta="<code>Console.WriteLin(&quot;hola&quot;);</code> da CS0117: «Console no contiene una definición para WriteLin». ¿Qué fase?"
+    opciones={['Léxico', 'Sintaxis', 'Semántica', 'Lowering']}
+    correcta={2}
+    explicacion="La sintaxis es correcta; al buscar el símbolo <code>WriteLin</code> en <code>Console</code>, no existe."
+  />
+  <Opciones
+    id="reto24-fase3"
+    pregunta="¿En qué fase una lambda que captura una variable se convierte en una clase con un campo?"
+    opciones={['Léxico', 'Semántica', 'Lowering', 'En el JIT']}
+    correcta={2}
+    explicacion="El lowering reescribe las closures, los iteradores y los métodos async en clases y máquinas de estados."
+  />
+</Ejercicios>

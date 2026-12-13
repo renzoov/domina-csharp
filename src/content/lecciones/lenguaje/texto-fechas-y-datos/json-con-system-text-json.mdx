@@ -1,0 +1,62 @@
+---
+titulo: JSON con `System.Text.Json`
+linea: lenguaje
+seccion: texto-fechas-y-datos
+tema: json-con-system-text-json
+minutos: 10
+resumen: 'Convertir objetos a JSON y de vuelta con JsonSerializer, opciones de nombres e indentación, leer JSON sin clases con JsonDocument y JsonNode, y uniones en JSON (C# 15).'
+intro: 'JSON es el formato en el que hablan casi todas las APIs y muchos archivos de configuración. <code>System.Text.Json</code>, incluido en .NET, convierte tus objetos a JSON (<b>serializar</b>) y el JSON a objetos (<b>deserializar</b>).'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Serializar y deserializar
+
+<Ejemplo id="15/json" />
+
+- `JsonSerializer.Serialize(objeto)` recorre las propiedades públicas y escribe el JSON. Funciona con records, listas, diccionarios y enums.
+- `JsonSerializer.Deserialize<T>(json)` crea el objeto. Con records, usa el constructor.
+- `JsonSerializerOptions` ajusta el resultado: `WriteIndented` para que se lea bien, `PropertyNamingPolicy.CamelCase` para los nombres al estilo JavaScript (`numero` en vez de `Numero`).
+- Los enums se escriben como número (`"estado": 1`). Con `JsonStringEnumConverter`, como texto.
+
+Los caracteres que no son ASCII se escriben escapados (`Café`). Es JSON válido y se lee igual; si quieres verlos tal cual, se puede cambiar el `Encoder` de las opciones.
+
+## JSON sin clases
+
+<Ejemplo id="15/json-nodo" />
+
+- **`JsonDocument`**: lectura rápida, de solo lectura. Navegas con `GetProperty` y lees con `GetString`, `GetInt32`.
+- **`JsonNode`**: un árbol que se puede **modificar**, con indexadores: `nodo["altitud"] = 3400`.
+
+Útiles cuando solo necesitas un par de datos de un JSON grande, o cuando su forma varía.
+
+## Uniones en JSON
+
+<Ejemplo id="15/json-union" />
+
+<Nuevo version=".NET 11" titulo="Uniones en System.Text.Json">
+  Una unión se serializa como el valor de su caso, sin envoltorio. Al deserializar, se elige el caso según el tipo de valor JSON: un número va a `int`, un texto a `string`. Si dos casos se escriben igual (dos records, que son objetos JSON), la deserialización es ambigua y hay que darle un clasificador propio que decida.
+</Nuevo>
+
+<Nota titulo="Rendimiento y AOT">
+  Por defecto, `JsonSerializer` usa reflexión para descubrir las propiedades. Con `[JsonSerializable]` y un `JsonSerializerContext`, un generador de código prepara la serialización al compilar: más rápido al arrancar y compatible con Native AOT.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="json-predice"
+    ejemplo="15/json-union"
+    explicacion="Cada caso se escribe como su valor: los números sin comillas y el código como texto. Al leer, el tipo de cada valor JSON decide el caso."
+  />
+  <Opciones
+    id="json-cual"
+    pregunta="Solo necesitas leer el campo <code>&quot;total&quot;</code> de una respuesta JSON enorme. ¿Qué conviene?"
+    opciones={['Crear clases para toda la respuesta', '<code>JsonDocument</code> y <code>GetProperty(&quot;total&quot;)</code>', 'Buscar «total» con <code>IndexOf</code>', 'Una expresión regular']}
+    correcta={1}
+    explicacion="<code>JsonDocument</code> lee el JSON correctamente sin obligarte a modelar todo. Buscar texto a mano falla con espacios, comillas escapadas o un «total» anidado."
+  />
+</Ejercicios>

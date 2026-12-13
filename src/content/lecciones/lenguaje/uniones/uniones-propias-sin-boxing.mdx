@@ -1,0 +1,53 @@
+---
+titulo: 'Uniones propias con `[Union]`, sin boxing'
+linea: lenguaje
+seccion: uniones
+tema: uniones-propias-sin-boxing
+minutos: 10
+resumen: 'Escribir a mano un tipo que el compilador trate como unión: el atributo [Union], la interfaz IUnion, un constructor por caso, Value, y HasValue y TryGetValue para leer sin boxing.'
+intro: 'La palabra clave <code>union</code> genera un struct que guarda el contenido como <code>object?</code>: los casos que son tipos por valor sufren boxing. Si eso importa, puedes escribir el tipo a mano. Mientras cumpla un patrón, el compilador lo trata como cualquier unión.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="10/union-propia" />
+
+Para que el compilador trate un tipo como unión, necesita:
+
+1. El atributo `[Union]` (de `System.Runtime.CompilerServices`) y la interfaz `IUnion`.
+2. Un **constructor público por caso**, con un solo parámetro: el tipo del caso. Así funcionan las conversiones implícitas (`EnteroOBooleano v = 5;`).
+3. Una propiedad pública `Value` de tipo `object?`.
+
+Con eso ya funcionan las conversiones y el `switch`. Para leer **sin boxing**, se agregan dos miembros opcionales:
+
+- `HasValue`: `true` si hay algún caso.
+- `TryGetValue(out T)`: uno por caso, que devuelve el valor sin pasar por `object`.
+
+En el ejemplo, cada caso se guarda en su propio campo tipado, más un byte que dice cuál está en uso. Los `TryGetValue` no hacen boxing; `Value`, sí, porque tiene que devolver `object?`.
+
+<Nota titulo="Solo cuando hace falta">
+  Escribir una unión a mano es más código y más fácil de hacer mal: los miembros tienen que comportarse igual que `Value`. Úsalo en código donde mediste que el boxing importa (un bucle caliente, una librería de alto rendimiento). Para todo lo demás, `union` en una línea.
+</Nota>
+
+<BajoElCapo titulo="El compilador usa TryGetValue si existe">
+  Cuando un tipo tiene los miembros sin boxing, el compilador los prefiere al traducir un `switch` o un `is`: un patrón `int n` se convierte en una llamada a `TryGetValue(out int n)` en lugar de leer `Value` y desempaquetar. Así, el mismo `switch` sobre una unión propia no asigna memoria.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="propia-predice2"
+    ejemplo="10/union-propia"
+    explicacion="Cada valor del arreglo se convierte con el constructor de su tipo. <code>TryGetValue(out int)</code> da <code>true</code> solo para los enteros, y el resto cae en el de <code>bool</code>. El <code>switch</code> funciona igual que con una unión declarada con <code>union</code>."
+  />
+  <Opciones
+    id="propia-req"
+    pregunta="¿Qué miembros son obligatorios para que un tipo marcado con <code>[Union]</code> funcione como unión?"
+    opciones={['Solo <code>TryGetValue</code>', 'Un constructor público de un parámetro por cada caso y una propiedad <code>Value</code>', 'Un método <code>Match</code>', '<code>Equals</code> y <code>GetHashCode</code>']}
+    correcta={1}
+    explicacion="Constructores y <code>Value</code> forman el patrón básico. <code>HasValue</code> y <code>TryGetValue</code> son opcionales, para evitar el boxing."
+  />
+</Ejercicios>

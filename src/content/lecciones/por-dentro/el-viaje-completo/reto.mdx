@@ -1,0 +1,45 @@
+---
+titulo: 'Reto de la sección: El viaje completo'
+linea: por-dentro
+seccion: el-viaje-completo
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto de la sección 23: el viaje de C# a la CPU, el hardware que hay debajo y las formas de ejecutar un programa.'
+intro: 'Ya tienes el mapa completo: de tu archivo al IL, del IL al código máquina y del código máquina a la CPU. Estos casos piden ubicar cada problema en su parada del viaje.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Opciones
+    id="reto23-donde"
+    pregunta="Un programa da error CS0103 («el nombre no existe»). ¿En qué parada del viaje se detectó?"
+    opciones={['En Roslyn, al compilar a IL', 'En el JIT', 'En la CPU', 'En el recolector de basura']}
+    correcta={0}
+    explicacion="Los errores CS son del compilador de C#: el programa ni siquiera llegó a convertirse en IL."
+  />
+  <Opciones
+    id="reto23-mac"
+    pregunta="Compilaste <code>App.dll</code> en una PC con Windows e Intel. ¿Funciona con <code>dotnet App.dll</code> en un Mac con procesador Arm?"
+    opciones={['No: hay que recompilar en el Mac', 'Sí: el <code>.dll</code> tiene IL, y el JIT del Mac lo traduce a código Arm', 'Solo si se publicó con Native AOT', 'Solo con un emulador']}
+    correcta={1}
+    explicacion="Esa es la gracia del IL: no depende del procesador. (Con Native AOT pasa lo contrario: el ejecutable sí es de una sola plataforma.)"
+  />
+  <Ordena
+    id="reto23-memoria"
+    pregunta="Ordena de la más rápida a la más lenta."
+    elementos={['Registros', 'Caché L1', 'Caché L3', 'RAM', 'SSD']}
+    explicacion="Cuanto más cerca del núcleo, más chica y más rápida. Entre un registro y un SSD hay unas cinco órdenes de magnitud."
+  />
+  <Escribe
+    id="reto23-bytes"
+    pregunta="¿Cuántos bytes ocupa un <code>long</code> de C#? (escribe solo el número)"
+    respuestas={['8']}
+    ejemplo="Un número"
+    pistas={['Un <code>int</code> ocupa 4 bytes (32 bits).', 'Un <code>long</code> tiene 64 bits.']}
+    explicacion="64 bits = 8 bytes. Lo mismo que ocupa una dirección de memoria en un proceso de 64 bits."
+  />
+</Ejercicios>

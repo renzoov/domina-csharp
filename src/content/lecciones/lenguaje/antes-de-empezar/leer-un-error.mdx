@@ -1,0 +1,120 @@
+---
+titulo: Cómo leer un error del compilador
+linea: lenguaje
+seccion: antes-de-empezar
+tema: leer-un-error
+minutos: 11
+resumen: 'Las partes de un error de compilación (posición, código CS y mensaje), los cinco errores más comunes al empezar, la diferencia con las advertencias y con las excepciones, y un método para arreglarlos.'
+intro: 'Vas a ver muchísimos errores, y está bien: el compilador es un revisor incansable que encuentra problemas antes de que tu programa llegue a ejecutarse. La diferencia entre frustrarse y avanzar rápido está en saber leer lo que dice.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Las tres partes de un error
+
+<Ejemplo id="0/error-nombre" />
+
+Un error de compilación siempre tiene la misma forma:
+
+1. **Dónde**: `(2,19)` es línea 2, columna 19. En una terminal verás también el archivo: `Program.cs(2,19)`.
+2. **Qué código tiene**: `error CS0103`. Cada error del compilador de C# tiene un número fijo. Si buscas «CS0103» encuentras su explicación, y muchas personas que ya lo resolvieron.
+3. **Qué pasó**: el mensaje, en el idioma de tu SDK. Aquí: no existe nada llamado `Edad`.
+
+¿Por qué, si la variable está en la línea 1? Porque se llama `edad`, con minúscula. **C# distingue mayúsculas de minúsculas**: `edad`, `Edad` y `EDAD` son tres nombres distintos.
+
+## Los cinco errores que más vas a ver
+
+| Código | Mensaje (resumido) | Causa típica |
+|---|---|---|
+| CS1002 | Se esperaba `;` | Falta el punto y coma al final de una instrucción |
+| CS0103 | El nombre no existe en el contexto actual | Un nombre mal escrito, con otras mayúsculas, o usado fuera de donde existe |
+| CS0029 | No se puede convertir implícitamente el tipo | Guardar un valor de un tipo en una variable de otro |
+| CS0165 | Uso de la variable local no asignada | Leer una variable antes de darle un valor |
+| CS1513 | Se esperaba `}` | Una llave que se abrió y no se cerró |
+
+Dos de ellos, en acción:
+
+<Ejemplo id="0/error-tipo" />
+
+`"treinta"` es un texto (`string`) y `edad` es un número entero (`int`). C# no convierte uno en el otro por su cuenta.
+
+<Ejemplo id="0/error-sin-asignar" />
+
+`puntos` se declaró, pero nunca recibió un valor. El compilador no te deja leer algo que no sabe qué contiene.
+
+## Empieza siempre por el primero
+
+Cuando hay varios errores, arregla **el primero** y vuelve a compilar. A veces un error confunde al compilador y provoca otros que no son reales, o esconde los que vienen después:
+
+<Ejemplo id="0/error-varios" />
+
+Hay tres problemas (falta un `;`, `25` no es un texto y `totl` está mal escrito), pero el compilador reporta dos. Al faltar el `;`, leyó las líneas 1 y 2 como si fueran una sola instrucción, y por eso pide una coma. Cuando agregues el punto y coma, aparecerá el error de la línea 2.
+
+<Analogia titulo="Un corrector que lee de corrido">
+  El compilador es como alguien que revisa tu texto en voz alta. Si falta un punto, sigue leyendo la oración siguiente como si fuera parte de la anterior, y lo que dice después ya no tiene sentido.
+  <Fragment slot="rompe">
+    Una persona adivina lo que quisiste decir; el compilador no adivina nunca. Prefiere detenerse antes que generar un programa que haga otra cosa.
+  </Fragment>
+</Analogia>
+
+## Advertencias: compila, pero algo huele mal
+
+No todo lo que marca el compilador es un error. Las **advertencias** (*warnings*, con códigos como CS0219 o CS8600) no impiden compilar, pero señalan algo sospechoso:
+
+<Ejemplo id="0/advertencia" />
+
+`sinUsar` recibe un valor que nadie lee: el compilador avisa con CS0219. Abre el editor y pasa el mouse sobre lo subrayado para ver el mensaje. Tómate las advertencias en serio: muchas son errores que todavía no explotaron.
+
+## Errores que aparecen al ejecutar
+
+Hay problemas que el compilador no puede ver, porque dependen de los valores que hay durante la ejecución. Esos aparecen como **excepciones**:
+
+<Ejemplo id="0/excepcion" />
+
+Este programa compila perfectamente, pero el arreglo tiene tres notas (posiciones 0, 1 y 2) y se pide la posición 3. Al llegar a esa línea, el programa se detiene con una `IndexOutOfRangeException`. Las líneas anteriores sí se ejecutaron; las siguientes, no. Las excepciones tienen su propia sección, la [5](/lenguaje#errores-y-excepciones).
+
+<Nota titulo="Un método para cualquier error">
+  1) Lee el mensaje completo, despacio. 2) Ve a la línea y columna que indica. 3) Mira también la línea anterior: muchas veces el problema empezó ahí. 4) Arregla solo el primer error y vuelve a compilar. 5) Si no lo entiendes, busca el código CS####.
+</Nota>
+
+<BajoElCapo titulo="¿Cómo sabe Roslyn la línea y la columna?" mas="/por-dentro/el-viaje-completo/de-program-cs-a-la-cpu">
+  Roslyn trabaja en etapas: primero parte el texto en *tokens* (palabras, números, símbolos), después arma un árbol de sintaxis y al final analiza el significado (qué es cada nombre y de qué tipo). Cada nodo del árbol recuerda en qué posición del texto empieza y termina, así que cualquier etapa puede reportar el lugar exacto. Los errores de sintaxis (CS1002, CS1513) salen de la segunda etapa; los de significado (CS0103, CS0029), de la tercera.
+</BajoElCapo>
+
+<Ejercicios>
+  <Detective
+    id="err-mayusculas"
+    ejemplo="0/error-nombre"
+    pregunta="¿Por qué falla este programa?"
+    opciones={['Falta un punto y coma', 'La variable se declaró como <code>edad</code> y se usa como <code>Edad</code>', '<code>Console.WriteLine</code> no puede escribir números', 'Falta <code>using System;</code>']}
+    correcta={1}
+    explicacion="C# distingue mayúsculas de minúsculas: <code>Edad</code> es otro nombre, y ese no existe."
+  />
+  <Opciones
+    id="err-primero"
+    pregunta="El compilador te muestra 12 errores. ¿Qué haces primero?"
+    opciones={['Arreglar el último, que suele ser el más grave', 'Borrar el archivo y empezar de nuevo', 'Arreglar el primero y volver a compilar', 'Desactivar los errores en el proyecto']}
+    correcta={2}
+    explicacion="Un solo error (por ejemplo, un <code>;</code> que falta) puede provocar varios más. Arreglar el primero muchas veces hace desaparecer otros."
+  />
+  <Opciones
+    id="err-excepcion"
+    pregunta="¿Cuál es la diferencia entre un error de compilación y una excepción?"
+    opciones={['Ninguna, son dos nombres para lo mismo', 'El error de compilación impide generar el programa; la excepción ocurre mientras el programa se ejecuta', 'Las excepciones solo pasan en Linux', 'Los errores de compilación se pueden ignorar']}
+    correcta={1}
+    explicacion="Con un error de compilación no hay programa que ejecutar. Una excepción aparece durante la ejecución, cuando algo sale mal con los valores reales."
+  />
+  <Laboratorio
+    id="err-lab"
+    ejemplo="0/lab-arreglar"
+    enunciado="Este programa tiene tres errores. Arréglalos sin cambiar lo que escribe."
+    explicacion="Faltaba el <code>;</code> de la línea 2, <code>15</code> va sin comillas porque <code>version</code> es un <code>int</code>, y la variable se llama <code>lenguaje</code>, con minúscula."
+    pistas={['Empieza por el primer error que marca el editor.', 'Un <code>int</code> guarda números: <code>15</code>, no <code>&quot;15&quot;</code>.', 'Compara cómo se declaró la variable con cómo se usa en la última línea.']}
+  />
+</Ejercicios>

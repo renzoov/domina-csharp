@@ -1,0 +1,4 @@
+25: 300 meses
+abc: error, no es un número
+-3: error, edad fuera de rango (-3)
+200: error, edad fuera de rango (200)

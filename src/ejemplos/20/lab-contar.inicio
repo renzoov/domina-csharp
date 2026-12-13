@@ -1,0 +1,7 @@
+string csv = "12,7,30,5,18,22,9";
+
+// Suma los números SIN Split ni Substring: recorre el texto como ReadOnlySpan<char>
+// buscando las comas con IndexOf, y usa int.Parse sobre cada pedazo.
+int suma = 0;
+
+Console.WriteLine(suma);

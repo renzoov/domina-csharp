@@ -1,0 +1,67 @@
+---
+titulo: Opcionales, con nombre y `params`
+linea: lenguaje
+seccion: metodos
+tema: opcionales-y-params
+minutos: 9
+resumen: 'Parámetros con valor por defecto, argumentos con nombre para saltar o reordenar, y params para recibir cualquier cantidad de argumentos, incluidas las colecciones de C# 13.'
+intro: 'Muchos métodos tienen parámetros que casi siempre llevan el mismo valor, o reciben una cantidad variable de datos. En vez de escribir cinco versiones del mismo método, C# te deja darles valores por defecto y aceptar listas de argumentos.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Parámetros opcionales
+
+<Ejemplo id="3/opcionales" />
+
+`string saludo = "Hola"` le da un **valor por defecto** al parámetro: si la llamada no lo incluye, se usa ese. Los parámetros opcionales van **al final** de la lista, después de los obligatorios, y su valor por defecto tiene que ser una constante.
+
+## Argumentos con nombre
+
+En la tercera llamada, `signos: 3` dice a qué parámetro va el valor. Así puedes saltarte un opcional (`saludo` queda en `"Hola"`) o escribir los argumentos en otro orden, como en la cuarta. También sirve solo para aclarar: `Crear(activo: true)` se entiende mejor que `Crear(true)`.
+
+<Nota titulo="Cuidado al cambiar un valor por defecto">
+  El valor por defecto se copia en cada llamada al compilar. Si es una librería y cambias el valor, los programas que ya la usaban siguen con el viejo hasta que se recompilan, igual que con `const`.
+</Nota>
+
+## `params`: cualquier cantidad de argumentos
+
+<Ejemplo id="3/params" />
+
+Con `params int[] numeros`, el método acepta cero, uno o muchos enteros separados por comas, y los recibe en un arreglo. También puedes pasarle directamente un arreglo. `params` tiene que ser el **último** parámetro, y solo puede haber uno.
+
+Así funciona, por ejemplo, `string.Join(", ", "a", "b", "c")`.
+
+## `params` con otras colecciones
+
+<Ejemplo id="3/params-coleccion" />
+
+<Nuevo version="C# 13" titulo="params con colecciones">
+  Hasta C# 12, `params` solo aceptaba arreglos, y cada llamada creaba un arreglo nuevo en el heap. Desde C# 13 también acepta `List<T>`, `IEnumerable<T>`, `Span<T>` y `ReadOnlySpan<T>`, entre otras. Con `ReadOnlySpan<T>`, los argumentos pueden vivir en la pila y la llamada no reserva memoria del heap.
+</Nuevo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="opc-predice"
+    ejemplo="3/opcionales"
+    explicacion="Sin argumentos opcionales se usan los valores por defecto (&quot;Hola&quot; y un signo). Con nombre se puede dar solo <code>signos</code>, o reordenar: <code>signos: 0</code> no agrega ningún signo."
+  />
+  <Opciones
+    id="opc-orden"
+    pregunta="¿Cuál de estas declaraciones no compila?"
+    opciones={['<code>void A(int x, int y = 0)</code>', '<code>void B(int x = 0, int y)</code>', '<code>void C(params int[] xs)</code>', '<code>void D(string s, params int[] xs)</code>']}
+    correcta={1}
+    explicacion="Los parámetros opcionales van al final. Un obligatorio (<code>y</code>) no puede ir después de uno opcional."
+  />
+  <Opciones
+    id="opc-params"
+    pregunta="Con <code>double Promedio(params int[] numeros)</code>, ¿cuál de estas llamadas es válida?"
+    opciones={['<code>Promedio()</code>', '<code>Promedio(4, 7, 9)</code>', '<code>Promedio([4, 7, 9])</code>', 'Las tres']}
+    correcta={3}
+    explicacion="<code>params</code> acepta ninguno, varios argumentos sueltos, o directamente un arreglo."
+  />
+</Ejercicios>

@@ -1,0 +1,82 @@
+# domina-csharp: decisiones
+
+Acordadas el 2026-12-12 en una sesión de preguntas y respuestas (grill-me, una pregunta a la vez). El temario está en [`temario.md`](temario.md).
+
+## Producto
+
+- Curso de C# en español, de la serie domina-*. Dos ejes: **el lenguaje a fondo** (de cero a C# 15) y **qué pasa por dentro** (Roslyn, ensamblados, IL, CLR, JIT y GC). Más una sección de **historia de .NET**.
+- **Público:** desde cero, con atajos opcionales del tipo «¿Ya programas? Salta a…» para quien viene de otro lenguaje.
+- **Fuera de alcance:** ASP.NET Core MVC, Blazor, Minimal API y controladores, ADO.NET y EF Core. Irán en un sitio aparte, **domina-net**. Aquí solo aparece el mapa «¿Qué puedo construir con C#?», que enlaza a domina-net en Web, APIs y Datos.
+- Los libros de `F:\MATERIAL DE ESTUDIO\LIBROS\Libros\BackEnd_Microsoft\C#` orientan el orden y la cobertura. **Nunca se copia su contenido.** Lo nuevo (C# 15 y .NET 11) se escribe desde la documentación oficial y se verifica con el SDK.
+
+## Estructura
+
+- **Línea 1 · El lenguaje** (secciones 0 a 22), **Línea 2 · Por dentro** (23 a 28) y **Línea 3 · Historia** (29), más el mapa final.
+- «Por dentro» es una línea propia y completa. Las lecciones del lenguaje traen recuadros **«Bajo el capó»** que adelantan el tema y enlazan a ella, y la lección «El viaje completo» aparece temprano.
+- La sección 22, «Escribir buen C#», queda reducida a convenciones, analizadores y `.editorconfig`, xUnit y las prácticas de *Effective C#*. **SOLID y la inyección de dependencias enlazan a domina-patrones.**
+
+## Lecciones y ejercicios
+
+- Varios ejemplos ejecutables por lección, con insignia de versión (C# 8 a C# 15) en las novedades.
+- **Código en español** con las convenciones de .NET (PascalCase, prefijo `I` y sufijo `Async`). En el texto se traduce lo que tiene una traducción natural (recolector de basura, hilo) y se deja en inglés lo que nadie traduce (*boxing*, JIT, IL, *pattern matching*). La primera aparición de cada término enlaza al glosario con sus dos nombres.
+- **Formatos de ejercicio:** Laboratorio (pruebas con el compilador real), Predice la salida, Ordena la salida, Detective (errores `CS####` reales y stack traces), Sé el CLR, Autoevaluación y un **Reto** al cerrar cada sección.
+
+## Motor de C# en el navegador
+
+- Roslyn y el runtime de .NET 11 en WebAssembly, dentro de un Web Worker (prueba de concepto en `/prueba-compilador`). Se generan con `npm run compilador`.
+- **Las salidas de los ejemplos se precalculan al compilar el sitio**, y la compilación falla si un ejemplo no compila o si su salida no coincide con la de la lección.
+- El motor se descarga cuando el alumno edita un ejemplo o abre un Laboratorio. Se precarga en segundo plano solo con buena conexión y sin ahorro de datos. La meta es recortarlo a unos 5–6 MB con brotli.
+- **Editor:** CodeMirror 6 (modo `clike`, C#), con los diagnósticos de Roslyn en vivo: subrayado y mensaje en español. Sin autocompletado por ahora.
+
+## Páginas
+
+Glosario, Mi progreso (con exportar e importar), buscador (Pagefind), Novedades por versión (C# 8–15 y .NET 5–11), Errores del compilador, **Rayos C#** (editor libre con las pestañas Salida, Árbol de sintaxis e IL; el IL lo desensambla el propio motor con `System.Reflection.Metadata`, que Roslyn ya trae: no hizo falta ILSpy ni descargar nada más) y el mapa «¿Qué puedo construir con C#?».
+
+## Proyectos
+
+Después de la fase 1: proyectos guiados en el navegador (varios archivos y pruebas por paso) y proyectos descargables en `.zip` con su solución y pruebas xUnit, para resolver con `dotnet test`.
+
+## Fases
+
+- **Fase 1, corte vertical:** la infraestructura, las secciones 0 a 3, «El viaje completo» y «Memoria y recolector de basura» con sus animaciones GSAP, y la línea de tiempo de la historia.
+- Después se completa en orden.
+
+## Diseño
+
+- 10 bocetos en `docs/bocetos/`, cada uno con una metáfora distinta. Todos tienen **modo claro y oscuro**: siguen `prefers-color-scheme` y tienen un botón para cambiar.
+- Se puede usar el violeta como guiño, pero **nada del logo ni de la marca oficial de Microsoft ni de .NET**.
+- GSAP solo donde una animación explica más que un texto.
+- El logo, el favicon y los fondos se deciden después de elegir un boceto.
+
+## Publicación
+
+`https://domina-csharp.pages.dev` en Cloudflare Pages. El código va bajo MIT (`LICENSE`) y el contenido bajo CC BY 4.0 (`LICENSE-CONTENIDO.md`), con créditos de terceros para Roslyn y el runtime de .NET (MIT, .NET Foundation).
+
+## Implementación (fase 1, diciembre de 2026)
+
+- **Diseño elegido:** boceto 03 «placa de circuito», paleta A (azul marino y dorado), logo 2 (chip con C#), favicon 1, fondo 3 (pistas con pulso, tenue) y tipografía Oxanium, Inter y Fira Code. Sin hero: el menú de la línea siempre a la izquierda.
+- **Sin ligaduras en el código:** Fira Code dibujaría `<=` como `≤` y `0x` como `0×`. Quien aprende tiene que ver lo que escribe, así que se desactivan en todo lo monoespaciado, incluidos los textos de los SVG.
+- **Ejemplos verificados:** cada `<Ejemplo>` sale de `src/ejemplos/<carpeta>/<id>.cs` con su `.salida` real, generada por `npm run ejemplos` con el SDK de .NET 11. El build falla si un ejemplo cambió y no se volvió a verificar (`--comprobar`). Opcionales: `.entrada` (stdin, se ve en la salida como en una terminal) e `.inicio` (código inicial de un laboratorio).
+- **Ejemplos que dependen del GC** (generaciones, `WeakReference`, bytes asignados) llevan `fijo`: en WebAssembly corre el GC de Mono y la salida sería distinta.
+- **Tipos de ejercicio:** los de domina-web (Opciones, Escribe, Ordena, Detective) más `PrediceSalida` (escribir la salida de un ejemplo) y `Laboratorio` (escribir código y ejecutarlo en el motor hasta que la salida coincida).
+- **Animaciones GSAP:** `ViajeCodigo` (de Program.cs a la CPU), `CicloCpu` (buscar, decodificar, ejecutar con registros reales), `RecolectorGc` (asignar, marcar, compactar, promover) y, para la historia, `Cronologia` (hitos que aparecen al bajar) y `MapaEras` (las ramas de .NET en el tiempo). Todas respetan `prefers-reduced-motion` y en móvil se desplazan en horizontal.
+- **Temario completo, enlaces solo a lo publicado:** el menú, el glosario y la página de progreso muestran todo el temario, pero las lecciones que aún no existen aparecen como «en camino», sin enlace.
+- **Retos:** cada sección termina en `tema: reto` con `<Ejercicios enLinea>`, mezclando ejercicios de toda la sección.
+- **Reportes:** cada lección enlaza al formulario `1-error-leccion.yml` del repo `renzoov/domina-csharp`, con la página ya completada.
+
+## Implementación (después de la fase 1)
+
+- **Temario completo:** las 30 secciones de las tres líneas están publicadas, cada una con su reto.
+- **Referencias del motor:** a las del principio se sumaron `System.Linq.Expressions`, `System.Linq.Queryable`, `System.Linq.Parallel`, `Microsoft.CSharp` (para `dynamic`), `System.Reflection.Primitives`, `System.Reflection.Emit`, `System.Reflection.Metadata` y `System.Runtime.Loader`. Se agregan en `REFERENCIAS` de `herramientas/compilador.mjs`, y el verificador usa la misma lista (`public/compilador/refs.json`).
+- **`allowUnsafe`** está activado en los dos motores, para las lecciones de punteros. En un proyecto real hace falta `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>`.
+- **Ejemplos `fijo` además de los del GC:** los que usan hilos reales, muestran IDs de hilos o dependen de tiempos (el WebAssembly del sitio tiene un solo hilo), los que miden asignaciones y los que leen detalles de CoreCLR (MethodTable, ensamblados cargados, arranque, JIT).
+- **Lo que el motor del navegador no puede ejecutar va en bloques de código, no en `<Ejemplo>`:** los generadores de código (`[GeneratedRegex]`, `[JsonSerializable]`, `[LibraryImport]`), un `StackOverflow` (mata al verificador y al worker), BenchmarkDotNet y P/Invoke. Las salidas de esos bloques salieron de ejecuciones reales con el SDK 11.0.101.
+- **Datos reales en «Por dentro»:** los tamaños de `bin/`, el `runtimeconfig.json` y el `deps.json`, la salida de `DOTNET_JitDisasm` y `DOTNET_JitDisasmSummary` y los tiempos de arranque (normal, ReadyToRun y Native AOT) son de pruebas en Windows 10 x64, y la lección dice dónde se midieron.
+- **El verificador compila en Debug:** el IL que muestran los ejemplos tiene `nop` y variables de más, y las lecciones lo aclaran.
+- **Runtime Async** se activa con `<Features>runtime-async=on</Features>` (o `#:property Features=runtime-async=on`). Medido: una traza después de un `await` pasó de 12 a 9 frames.
+- **Indexadores de extensión:** un indexador propio del tipo tiene prioridad, así que uno de extensión sobre `string` no se usa nunca (CS1501). La lección lo enseña con un error real y usa tipos sin indexador.
+- **Novedades por versión** es una lista curada a mano en `src/pages/novedades.astro`; cada novedad enlaza solo si la lección la trata de verdad.
+- **Errores del compilador** muestra cada mensaje en español (como lo ve el editor, que carga los recursos `es` de Roslyn) y en inglés. Los dos se obtuvieron compilando el ejemplo de cada error con Roslyn 5.
+- **Rayos C#** (`/rayos`): `Compilador.Rayos` devuelve el árbol de sintaxis (claves cortas, hasta 4000 nodos) y el IL desensamblado por `motor/Compilador/Rayos.cs`. El código se guarda en `localStorage`.
+- **Animaciones por pasos con `AnimPasos`** (`src/components/AnimPasos.astro`): cada animación es un SVG con piezas `data-k` y una lista de pasos que dice qué cambia de cada pieza (posición, opacidad, estado, texto, atributos). Los cambios se acumulan, así que se puede ir y volver; respeta `prefers-reduced-motion` y se maneja con las flechas del teclado. Con esta base están, en `src/components/anim/`: pila y heap, boxing, la máquina de estados de `async`, Runtime Async antes y después, LINQ diferido, del texto al árbol de sintaxis, la pila de evaluación del IL, del precode al código máquina y la compilación por niveles.
+- **Precarga del motor** (`src/scripts/precarga.ts`): en las páginas con un ejemplo editable, cuando la página ya cargó y el navegador está ocioso, se bajan a la caché HTTP los archivos que pide el runtime (la lista sale del JSON de arranque que trae `dotnet.js`, más `refs/`). No se arranca el runtime. No corre con ahorro de datos ni en 2G/3G, y se detiene si el motor arranca. Medido con la red limitada a 40 Mbps: el editor pasó de 20,5 s a 4,7 s hasta estar listo, con 213 de 220 archivos desde la caché.

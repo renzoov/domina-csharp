@@ -1,0 +1,67 @@
+---
+titulo: Contexto de sincronización
+linea: lenguaje
+seccion: asincronia
+tema: contexto-de-sincronizacion
+minutos: 8
+resumen: 'Dónde se retoma un método después de un await: SynchronizationContext en aplicaciones de escritorio, el thread pool en consola y ASP.NET Core, ConfigureAwait(false) en librerías, y el deadlock clásico de .Result.'
+intro: 'Cuando un <code>await</code> termina, el método se retoma… ¿en qué hilo? En una app de consola, da igual. En una app de escritorio, importa mucho: solo el hilo de la interfaz puede tocar los botones.'
+---
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+`await` captura el **contexto de sincronización** actual (`SynchronizationContext.Current`) y, al terminar, retoma el método **en ese contexto**:
+
+| Dónde corre | Contexto | Se retoma en |
+|---|---|---|
+| WinForms, WPF, MAUI | El del hilo de la interfaz | El hilo de la interfaz: puedes tocar los controles |
+| Consola, ASP.NET Core, servicios | Ninguno (`null`) | Cualquier hilo del *thread pool* |
+
+Así, en una app de escritorio esto funciona sin hacer nada especial:
+
+```csharp
+async void Descargar_Click(object sender, EventArgs e)
+{
+    etiqueta.Text = "Descargando…";
+    string datos = await http.GetStringAsync(url);   // la interfaz no se congela
+    etiqueta.Text = datos;                            // de vuelta en el hilo de la interfaz
+}
+```
+
+## `ConfigureAwait(false)`
+
+`await tarea.ConfigureAwait(false)` dice «no hace falta volver al contexto: retómame en cualquier hilo». Es un poco más rápido y evita depender del contexto.
+
+- **En librerías** (código que no sabe dónde se usará): `ConfigureAwait(false)` en cada `await` es la práctica recomendada.
+- **En código de aplicación**: no hace falta. En consola y ASP.NET Core no hay contexto, y en escritorio quieres volver al hilo de la interfaz.
+
+## El deadlock clásico
+
+```csharp
+// En un botón de WinForms o WPF:
+string datos = ObtenerAsync().Result;   // se congela para siempre
+```
+
+`.Result` bloquea el hilo de la interfaz esperando la tarea. La tarea, al terminar su `await`, quiere retomarse en… el hilo de la interfaz, que está bloqueado. Ninguno puede avanzar. La solución no es `ConfigureAwait`: es usar `await` en lugar de `.Result` en todo el camino («async de punta a punta»).
+
+<Nota titulo="Por qué no hay ejemplo ejecutable">
+  Este tema depende de una interfaz gráfica o de un contexto propio. En una app de consola, y en el compilador de este sitio, `SynchronizationContext.Current` es `null` y todos los `await` se retoman igual.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="cs-donde"
+    pregunta="En una app de consola, ¿en qué hilo se retoma un método después de un <code>await</code> que tuvo que esperar?"
+    opciones={['Siempre en el hilo principal', 'En un hilo del thread pool, porque no hay contexto de sincronización', 'En un hilo nuevo creado para eso', 'En el hilo de la interfaz']}
+    correcta={1}
+    explicacion="Sin contexto, la continuación la ejecuta el thread pool."
+  />
+  <Opciones
+    id="cs-lib"
+    pregunta="Escribes una librería de NuGet con métodos asíncronos. ¿Qué conviene?"
+    opciones={['Usar <code>.Result</code> para simplificar', 'Usar <code>ConfigureAwait(false)</code> en los <code>await</code> internos', 'Usar <code>async void</code>', 'Crear un <code>Thread</code> por llamada']}
+    correcta={1}
+    explicacion="La librería no necesita volver al contexto de quien la llama, y así evita contribuir a deadlocks."
+  />
+</Ejercicios>

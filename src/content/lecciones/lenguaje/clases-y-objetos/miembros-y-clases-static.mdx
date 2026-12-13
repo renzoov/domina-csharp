@@ -1,0 +1,55 @@
+---
+titulo: Miembros y clases `static`
+linea: lenguaje
+seccion: clases-y-objetos
+tema: miembros-y-clases-static
+minutos: 8
+resumen: 'Lo que pertenece a la clase y no a cada objeto: campos, propiedades y métodos static, constantes, clases static de utilidades, y por qué un método static no puede usar los campos de instancia.'
+intro: 'Cada <code>Ticket</code> tiene su número, pero ¿quién lleva la cuenta de cuántos tickets se emitieron? No es un dato de ningún ticket en particular: es de la clase. Para eso existen los miembros <code>static</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejemplo id="6/static" />
+
+- `Emitidos` es `static`: hay **una sola** para toda la clase, compartida por todos los tickets. Se accede con el nombre de la clase: `Ticket.Emitidos`.
+- `Numero` no es `static`: cada ticket tiene el suyo. Es un miembro **de instancia**.
+- `Conversor` es una **clase `static`**: no se pueden crear objetos de ella y todos sus miembros son `static`. Es la forma de agrupar funciones de utilidad, como `Math` o `Console`.
+- `const` es siempre `static`: un valor fijo que pertenece a la clase.
+
+## Lo estático no ve lo de instancia
+
+<Ejemplo id="6/static-error" />
+
+Un método `static` no tiene un objeto detrás: ¿el `Numero` de **qué** ticket mostraría? Por eso no puede usar campos ni métodos de instancia sin un objeto concreto. Al revés sí se puede: un método de instancia puede usar los miembros `static`.
+
+<Nota titulo="Cuidado con el estado static" tipo="cuidado">
+  Un campo `static` que cambia es, en la práctica, una variable global: cualquier parte del programa puede modificarlo, y con varios hilos hay que protegerlo. Además, todo lo que referencie vive hasta que termina el programa (es una raíz para el GC). Úsalo para constantes y utilidades sin estado; para lo demás, prefiere objetos.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="static-predice"
+    ejemplo="6/static"
+    explicacion="Cada constructor incrementa el contador compartido y guarda el valor en su propio <code>Numero</code>: 1, 2 y 3. El contador termina en 3."
+  />
+  <Detective
+    id="static-detective"
+    ejemplo="6/static-error"
+    pregunta="¿Por qué no compila?"
+    opciones={['Porque <code>Numero</code> es público', 'Porque un método <code>static</code> no tiene un objeto, y <code>Numero</code> pertenece a cada objeto', 'Porque falta <code>return</code>', 'Porque las clases no pueden tener métodos <code>static</code>']}
+    correcta={1}
+    explicacion="Las soluciones: quitar <code>static</code> del método, o pasarle un <code>Ticket</code> como parámetro y escribir <code>t.Numero</code>."
+  />
+  <Opciones
+    id="static-math"
+    pregunta="¿Por qué escribes <code>Math.Sqrt(9)</code> y no <code>new Math().Sqrt(9)</code>?"
+    opciones={['Porque <code>Math</code> es una clase <code>static</code>: sus métodos se llaman con el nombre de la clase', 'Porque <code>Sqrt</code> es una propiedad', 'Por costumbre: las dos formas funcionan', 'Porque <code>Math</code> es un <code>struct</code>']}
+    correcta={0}
+    explicacion="<code>Math</code> es <code>static</code>: no se pueden crear objetos de ella, y una raíz cuadrada no necesita ningún estado."
+  />
+</Ejercicios>

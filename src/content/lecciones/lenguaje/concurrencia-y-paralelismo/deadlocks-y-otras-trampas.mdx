@@ -1,0 +1,50 @@
+---
+titulo: Deadlocks y otras trampas
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: deadlocks-y-otras-trampas
+minutos: 8
+resumen: 'Cuando los hilos se traban: el deadlock de dos candados tomados en distinto orden, cómo evitarlo, el deadlock de .Result con async, y otras trampas: livelock, inanición y variables que el compilador cachea.'
+intro: 'Sincronizar evita las condiciones de carrera, pero trae su propio problema: hilos que se esperan entre sí para siempre. El programa no falla ni avanza; simplemente se queda quieto.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Nota titulo="Ejemplos con hilos reales">
+  Este sitio ejecuta C# en tu navegador con WebAssembly, que usa un solo hilo. Los ejemplos que dependen de varios hilos muestran la salida de una ejecución real en .NET y no tienen botón de editar.
+</Nota>
+
+## El deadlock
+
+<Ejemplo id="19/deadlock" fijo />
+
+El hilo 1 toma `a` y quiere `b`. El hilo 2 toma `b` y quiere `a`. Cada uno espera al otro: ninguno avanza nunca. (El ejemplo usa un tiempo límite para poder mostrarlo; un programa real se quedaría colgado.)
+
+## La solución: siempre el mismo orden
+
+<Ejemplo id="19/deadlock-orden" fijo />
+
+Si todos toman los candados **en el mismo orden**, el ciclo no puede formarse. Otras defensas: usar un solo candado, no llamar a código desconocido con un candado tomado, o `Monitor.TryEnter` con tiempo límite.
+
+## Otras trampas
+
+- **Deadlock con async**: `.Result` o `.Wait()` sobre una tarea que necesita el hilo que estás bloqueando (sección 18). Solución: `await` de punta a punta.
+- **Livelock**: los hilos no están bloqueados, pero se ceden el paso eternamente, como dos personas que se esquivan en un pasillo hacia el mismo lado.
+- **Inanición**: un hilo nunca consigue el recurso porque otros siempre llegan antes.
+- **Variables cacheadas**: un bucle `while (!detener)` en un hilo puede no ver nunca el cambio hecho por otro, porque el JIT guardó `detener` en un registro. Se evita con `Volatile.Read`, un `lock`, o mejor, con un `CancellationToken`.
+
+<Nota titulo="La mejor defensa">
+  La mayoría de estos problemas desaparecen si no compartes estado mutable: tareas que reciben datos, devuelven resultados y se comunican por canales. Menos candados, menos formas de trabarse.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="dl-orden"
+    pregunta="Dos hilos necesitan los candados <code>a</code> y <code>b</code>. ¿Qué regla evita el deadlock?"
+    opciones={['Tomarlos en cualquier orden', 'Que todos los tomen siempre en el mismo orden', 'Usar <code>Thread.Sleep</code> entre uno y otro', 'Tomar solo uno']}
+    correcta={1}
+    explicacion="Con un orden fijo, ningún hilo puede tener el segundo candado mientras espera el primero."
+  />
+</Ejercicios>

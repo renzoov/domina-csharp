@@ -1,0 +1,15 @@
+var cuadrados = new Cache<int, long>();
+Console.WriteLine(cuadrados.Obtener(12, n => (long)n * n));
+Console.WriteLine(cuadrados.Obtener(12, n => (long)n * n));
+Console.WriteLine(cuadrados.Obtener(5, n => (long)n * n));
+Console.WriteLine($"Calculados: {cuadrados.Calculados}");
+
+class Cache<TClave, TValor> where TClave : notnull
+{
+    public int Calculados { get; private set; }
+
+    public TValor Obtener(TClave clave, Func<TClave, TValor> calcular)
+    {
+        return calcular(clave);
+    }
+}

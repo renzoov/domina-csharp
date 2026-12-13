@@ -1,0 +1,50 @@
+---
+titulo: '`Interlocked`, `Monitor` y `SemaphoreSlim`'
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: interlocked-monitor-y-semaphoreslim
+minutos: 9
+resumen: 'Más herramientas de sincronización: Interlocked para operaciones atómicas sin candado, Monitor (lo que hay detrás de lock), y SemaphoreSlim para limitar cuántos entran a la vez, también con async.'
+intro: '<code>lock</code> resuelve la mayoría de los casos, pero no todos. Para un simple contador, un candado es demasiado. Para limitar a 3 las descargas simultáneas, un candado (que deja pasar a uno solo) no sirve.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Interlocked: operaciones atómicas
+
+<Ejemplo id="19/interlocked" />
+
+`Interlocked` hace operaciones simples de forma **atómica**, con una sola instrucción del procesador: nadie puede meterse en medio.
+
+- `Increment`, `Decrement`, `Add`: para contadores.
+- `Exchange`: escribir y devolver el valor anterior.
+- `CompareExchange(ref x, nuevo, esperado)`: «si `x` vale `esperado`, ponle `nuevo`». Es la base de los algoritmos sin candados, como el máximo del ejemplo: se reintenta hasta que nadie haya cambiado el valor en medio.
+
+Es mucho más rápido que un `lock`, pero solo sirve para una variable a la vez.
+
+## Monitor
+
+`lock` es azúcar sintáctico de `Monitor.Enter` y `Monitor.Exit` dentro de un `try`/`finally` (con el tipo `Lock`, usa su propio mecanismo). `Monitor` también permite `TryEnter` con un tiempo límite y `Wait`/`Pulse` para que los hilos se avisen, aunque hoy, para eso, conviene un `Channel`.
+
+## SemaphoreSlim: limitar la cantidad
+
+<Ejemplo id="19/semaforo" />
+
+Un semáforo tiene una cantidad de **permisos**. `WaitAsync()` toma uno (o espera si no quedan) y `Release()` lo devuelve. Con 2 permisos, nunca hay más de 2 descargas a la vez. Con 1 permiso, funciona como un `lock` que **sí** admite `await` adentro.
+
+<Ejercicios>
+  <PrediceSalida
+    id="ims-predice"
+    ejemplo="19/semaforo"
+    explicacion="El semáforo tiene 2 permisos: las 6 tareas entran de a dos, así que el máximo de descargas simultáneas es 2."
+  />
+  <Opciones
+    id="ims-cual"
+    pregunta="Necesitas un candado alrededor de código que hace <code>await</code>. ¿Qué usas?"
+    opciones={['<code>lock</code>', '<code>SemaphoreSlim(1)</code> con <code>await WaitAsync()</code> y <code>Release()</code> en un <code>finally</code>', '<code>Interlocked</code>', 'Nada']}
+    correcta={1}
+    explicacion="<code>lock</code> no admite <code>await</code> dentro. Un semáforo de un permiso sí."
+  />
+</Ejercicios>

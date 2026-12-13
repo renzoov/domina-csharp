@@ -1,0 +1,13 @@
+---
+// Bajo el capó: plegable con lo que pasa por dentro (Roslyn, IL, CLR, JIT, GC). Saltárselo no deja
+// huecos; si hay una lección de la línea «Por dentro» que lo explica, `mas` enlaza a ella.
+interface Props { titulo: string; mas?: string; masTitulo?: string }
+const { titulo, mas, masTitulo = 'Lo verás a fondo en «Por dentro»' } = Astro.props;
+import { getCollection } from 'astro:content';
+// Solo se enlaza si la lección ya está publicada; si no, se anuncia sin enlace
+const publicada = mas ? (await getCollection('lecciones')).some((x) => `/${x.data.linea}/${x.data.seccion}/${x.data.tema}` === mas) : false;
+---
+<details class="recuadro capo">
+  <summary class="r-titulo"><span class="r-tipo">Bajo el capó</span> {titulo}</summary>
+  <div class="r-cuerpo"><slot />{mas && <p class="r-mas">{publicada ? <a href={mas}>{masTitulo} ›</a> : <span>{masTitulo} (lección en camino)</span>}</p>}</div>
+</details>

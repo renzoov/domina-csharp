@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Delegados, lambdas y eventos'
+linea: lenguaje
+seccion: delegados-lambdas-y-eventos
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto de la sección 12: delegados, Func y Action, lambdas, closures, eventos y expression trees.'
+intro: 'Pasar funciones de un lado a otro es una de las herramientas más poderosas de C#, y la base de LINQ. Estos casos piden seguir qué variable ve cada lambda.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto12-predice"
+    ejemplo="retos/r12-predice"
+    explicacion="Las dos lambdas capturan la misma variable <code>total</code>. El delegado multicast las ejecuta a las dos en cada llamada: suma y después duplica. Al final, <code>mostrar</code> lee el valor actual."
+    pistas={['Un delegado con <code>+=</code> ejecuta todos sus métodos en orden.', 'Las lambdas capturan la variable, no su valor.']}
+  />
+  <Opciones
+    id="reto12-tipo"
+    pregunta="¿Qué tipo tiene la lambda <code>(string s) =&gt; Console.WriteLine(s)</code>?"
+    opciones={['<code>Func&lt;string&gt;</code>', '<code>Action&lt;string&gt;</code>', '<code>Func&lt;string, void&gt;</code>', '<code>Predicate&lt;string&gt;</code>']}
+    correcta={1}
+    explicacion="Recibe un <code>string</code> y no devuelve nada: <code>Action&lt;string&gt;</code>. <code>Func&lt;string, void&gt;</code> no existe."
+  />
+  <Laboratorio
+    id="reto12-lab"
+    ejemplo="retos/r12-boton"
+    enunciado="Completa la clase <code>Boton</code>: un evento <code>Clic</code> de tipo <code>Action&lt;int&gt;</code> y un método <code>Presionar()</code> que cuente los clics y dispare el evento con el número de clic."
+    explicacion="El evento se declara con <code>event</code> y se dispara con <code>?.Invoke</code> desde dentro de la clase. El contador es un campo privado."
+    pistas={['<code>public event Action&lt;int&gt;? Clic;</code>', '<code>Clic?.Invoke(++clics);</code>']}
+  />
+</Ejercicios>

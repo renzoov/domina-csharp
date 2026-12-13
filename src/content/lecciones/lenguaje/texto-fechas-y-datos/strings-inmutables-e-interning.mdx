@@ -1,0 +1,57 @@
+---
+titulo: Strings inmutables e interning
+linea: lenguaje
+seccion: texto-fechas-y-datos
+tema: strings-inmutables-e-interning
+minutos: 8
+resumen: 'Por qué un string nunca cambia, qué hacen en realidad += y ToUpper, cómo se comparten los literales (interning), y el costo de concatenar en un bucle.'
+intro: 'Has usado <code>string</code> desde la primera lección. Tiene una propiedad que sorprende al principio: <b>nunca cambia</b>. Cada operación que parece modificarlo crea uno nuevo.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="15/inmutable" />
+
+- `a += " mundo"` no cambia el texto de `a`: crea un `string` nuevo y hace que `a` apunte a él. `b` sigue apuntando al original.
+- `ToUpper()`, `Replace()`, `Trim()`, `Substring()`… **devuelven** un string nuevo. Si no guardas el resultado, se pierde: `s.ToUpper();` solo no hace nada útil.
+
+¿Por qué inmutable? Porque así un string se puede compartir sin miedo: entre variables, entre hilos o como clave de un diccionario. Nadie puede cambiarlo por debajo.
+
+## Interning: los literales se comparten
+
+<Ejemplo id="15/interning" />
+
+`==` entre strings compara el **contenido**. Pero `ReferenceEquals` muestra algo más: los literales iguales del código son el **mismo objeto**. El runtime guarda una tabla de literales (el *intern pool*) y reutiliza cada uno. Un string creado mientras el programa corre no está en la tabla, salvo que lo agregues con `string.Intern`.
+
+## El costo de concatenar en un bucle
+
+<Ejemplo id="15/concatenar-bucle" fijo />
+
+Cada `s += "x"` copia todo el texto anterior a un string nuevo: 1 carácter, después 2, después 3… Mil vueltas copian medio millón de caracteres. `StringBuilder`, en la próxima lección, evita esas copias.
+
+<Nota titulo="No es para siempre">
+  Para unir unos pocos textos, `+` o la interpolación están perfectos: el compilador los convierte en una sola operación. El problema aparece solo en bucles.
+</Nota>
+
+<BajoElCapo titulo="Un string en memoria" mas="/por-dentro/el-clr/un-objeto-en-memoria" masTitulo="Un objeto en memoria">
+  Un `string` es un objeto en el heap con el encabezado de todo objeto, un campo con el largo y los caracteres en UTF-16 (2 bytes cada uno), uno tras otro. Por eso `s.Length` es instantáneo y `s[i]` es acceso directo.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="si-predice"
+    ejemplo="15/inmutable"
+    explicacion="<code>+=</code> crea un string nuevo para <code>a</code>; <code>b</code> conserva el original. <code>ToUpper</code> devuelve otro string y <code>s</code> no cambia."
+  />
+  <Opciones
+    id="si-toupper"
+    pregunta="¿Qué escribe <code>string s = &quot;hola&quot;; s.ToUpper(); Console.WriteLine(s);</code>?"
+    opciones={['HOLA', 'hola', 'Error de compilación', 'Nada']}
+    correcta={1}
+    explicacion="<code>ToUpper</code> devuelve un string nuevo que nadie guardó. <code>s</code> sigue siendo «hola»."
+  />
+</Ejercicios>

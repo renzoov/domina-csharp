@@ -1,0 +1,7 @@
+7     → entero positivo
+-3    → entero negativo
+0     → cero
+      → texto vacío
+C#    → texto «C#»
+2.5   → decimal 2.5
+True  → otra cosa

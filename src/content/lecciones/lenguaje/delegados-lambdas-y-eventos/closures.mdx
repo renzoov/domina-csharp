@@ -1,0 +1,53 @@
+---
+titulo: Closures
+linea: lenguaje
+seccion: delegados-lambdas-y-eventos
+tema: closures
+minutos: 9
+resumen: 'Lambdas que capturan variables de afuera y las mantienen vivas: un contador con estado, la trampa del for, y lo que genera el compilador por dentro.'
+intro: 'Una lambda puede usar variables del método donde se escribió. Lo sorprendente es que las sigue usando después de que ese método terminó. Esa lambda junto con las variables que captura se llama <b>closure</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="12/closure" />
+
+`cuenta` es una variable local de `CrearContador`. Normalmente desaparecería al terminar el método. Pero la lambda la **captura**: la variable sigue viva mientras la lambda exista, y cada llamada la incrementa. Cada `CrearContador()` crea una `cuenta` nueva, así que `otro` empieza de cero.
+
+Lo importante: la lambda captura **la variable**, no su valor en ese momento.
+
+## La trampa del `for`
+
+<Ejemplo id="12/closure-trampa" />
+
+- En un `for`, hay **una sola** `i` para todas las vueltas. Las tres lambdas capturan la misma variable, y cuando se ejecutan, el bucle ya terminó con `i` en 3.
+- En un `foreach`, cada vuelta tiene **su propia** variable (desde C# 5), así que cada lambda captura una distinta.
+- La solución en un `for` es copiar el valor a una variable declarada dentro del bucle.
+
+<Nota titulo="Capturar tiene costo" tipo="cuidado">
+  Una lambda que captura variables obliga a crear un objeto en el heap para guardarlas, y mantiene vivo todo lo que referencian: si captura `this`, mantiene vivo el objeto entero. Una lambda de larga vida (guardada en un evento o un campo estático) que captura de más es una fuente clásica de fugas de memoria.
+</Nota>
+
+<BajoElCapo titulo="La clase que escribe el compilador">
+  El compilador convierte las variables capturadas en campos de una clase oculta (con un nombre como `<>c__DisplayClass0_0`) y la lambda en un método de esa clase. `cuenta` deja de ser una variable local: es un campo de un objeto en el heap, y tanto el método como la lambda usan ese mismo campo. Las lambdas que no capturan nada se guardan en caché y no asignan memoria.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="clo-predice"
+    ejemplo="12/closure-trampa"
+    explicacion="Con <code>for</code>, las tres lambdas ven la misma <code>i</code>, que terminó en 3. Con <code>foreach</code>, cada vuelta tiene su variable. Con la copia, cada lambda captura una variable distinta."
+    pistas={['La lambda se ejecuta después de que el bucle terminó.', '¿Cuántas variables <code>i</code> hay en un <code>for</code>?']}
+  />
+  <Opciones
+    id="clo-que"
+    pregunta="¿Qué captura una lambda que usa una variable local de afuera?"
+    opciones={['Una copia del valor en el momento de crearla', 'La variable misma: si cambia después, la lambda ve el cambio', 'Nada: no se puede', 'Solo si la variable es <code>static</code>']}
+    correcta={1}
+    explicacion="Captura la variable. Por eso el contador sigue sumando y por eso el <code>for</code> da tres veces 3."
+  />
+</Ejercicios>

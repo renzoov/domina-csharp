@@ -1,0 +1,17 @@
+15
+0,2,4,6
+listo
+Tipos que el compilador agregó dentro de Program:
+  <<<Main>$>g__EsperarAsync|0_2>d
+    campos: <>1__state, <>t__builder, <>u__1
+    implementa: IAsyncStateMachine
+  <<<Main>$>g__Pares|0_1>d
+    campos: <>1__state, <>2__current, <>l__initialThreadId, hasta, <>3__hasta, <i>5__1
+    implementa: IEnumerable`1, IEnumerable, IEnumerator`1
+  <<Main>$>d__0
+    campos: <>1__state, <>t__builder, args, <>8__1, <multiplicar>5__2, <>s__3, <>s__4, <t>5__5, <campos>5__6, <interfaces>5__7, <>u__1
+    implementa: IAsyncStateMachine
+  <>c
+    campos: 
+  <>c__DisplayClass0_0
+    campos: factor

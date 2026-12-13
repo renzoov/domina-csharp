@@ -1,0 +1,110 @@
+---
+// Errores del compilador: los diagnósticos más frecuentes, con el mensaje real de Roslyn (en español, como
+// lo muestra el editor del sitio, y en inglés), un ejemplo que lo provoca, qué significa y cómo se arregla. Los mensajes se
+// obtuvieron compilando cada ejemplo con Roslyn 5.
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import Apoyo from '../components/Apoyo.astro';
+import { LINEAS, tituloHtml } from '../data/temario';
+
+interface Diag { id: string; adv?: boolean; es: string; msg: string; codigo: string; que: string; arreglo: string; r?: string }
+interface Grupo { titulo: string; texto: string; diags: Diag[] }
+
+const L = (s: string) => `/lenguaje/${s}`;
+
+const GRUPOS: Grupo[] = [
+  { titulo: 'Sintaxis', texto: 'El texto no tiene la forma de un programa en C#. El compilador ni siquiera llegó a ver qué significa.', diags: [
+    { id: 'CS1002', es: "Se esperaba ;", msg: '; expected', codigo: 'Console.WriteLine(1)\nConsole.WriteLine(2);', que: 'Falta el punto y coma al final de una instrucción.', arreglo: 'Agrega `;`. El error se marca al final de la línea anterior a donde lo notaste.', r: L('antes-de-empezar/leer-un-error') },
+    { id: 'CS1513', es: "Se esperaba }", msg: '} expected', codigo: 'if (true) {\n    Console.WriteLine(1);', que: 'Una llave se abrió y no se cerró.', arreglo: 'Busca la `{` sin pareja. Un editor que resalta las llaves emparejadas ayuda mucho.', r: L('control-de-flujo/bloques-y-ambito') },
+    { id: 'CS1525', es: "El término de expresión ';' no es válido", msg: "Invalid expression term ';'", codigo: 'int n = ;', que: 'Se esperaba un valor y apareció otra cosa.', arreglo: 'Completa la expresión: falta un valor, un operando o un argumento.' },
+    { id: 'CS8803', es: "Las instrucciones de nivel superior deben preceder a las declaraciones de espacio de nombres y de tipos.", msg: 'Top-level statements must precede namespace and type declarations.', codigo: 'class A {}\nConsole.WriteLine(1);', que: 'Con instrucciones de nivel superior, el código suelto va primero y los tipos después.', arreglo: 'Mueve las clases, records y demás tipos al final del archivo, o a otro archivo.', r: L('antes-de-empezar/tu-primer-programa') },
+  ] },
+  { titulo: 'Nombres', texto: 'El compilador no encuentra lo que nombraste, o lo encuentra dos veces.', diags: [
+    { id: 'CS0103', es: "El nombre 'total' no existe en el contexto actual", msg: "The name 'total' does not exist in the current context", codigo: 'Console.WriteLine(total);', que: 'Ese nombre no está declarado donde lo usas.', arreglo: 'Revisa cómo se escribe (C# distingue mayúsculas) y si la variable se declaró dentro de un bloque que ya terminó.', r: L('control-de-flujo/bloques-y-ambito') },
+    { id: 'CS0246', es: "El nombre del tipo o del espacio de nombres 'Lista<>' no se encontró (¿falta una directiva using o una referencia de ensamblado?)", msg: "The type or namespace name 'Lista<>' could not be found (are you missing a using directive or an assembly reference?)", codigo: 'var l = new Lista<int>();', que: 'No existe un tipo con ese nombre a la vista.', arreglo: 'Corrige el nombre (`List<int>`), agrega el `using` del espacio de nombres o la referencia al paquete.', r: L('antes-de-empezar/proyectos-y-la-cli') },
+    { id: 'CS1061', es: "\"string\" no contiene una definición para \"Largo\" ni un método de extensión accesible \"Largo\" que acepte un primer argumento del tipo \"string\" (¿falta alguna directiva using o una referencia de ensamblado?)", msg: "'string' does not contain a definition for 'Largo' and no accessible extension method 'Largo' accepting a first argument of type 'string' could be found (are you missing a using directive or an assembly reference?)", codigo: 'string s = "hola";\nConsole.WriteLine(s.Largo);', que: 'El tipo no tiene ese miembro.', arreglo: 'Usa el nombre real (`s.Length`). Si es un método de extensión, falta su `using`.', r: L('extensiones/metodos-de-extension') },
+    { id: 'CS0128', es: "Una variable o función local denominada 'n' ya se ha definido en este ámbito", msg: "A local variable or function named 'n' is already defined in this scope", codigo: 'int n = 1;\nint n = 2;', que: 'Declaraste dos veces el mismo nombre en el mismo bloque.', arreglo: 'Quita el tipo de la segunda línea para asignar (`n = 2;`), o usa otro nombre.', r: L('fundamentos/variables-y-tipos') },
+    { id: 'CS0136', es: "Una variable local o un parámetro denominados 'n' no se pueden declarar en este ámbito porque ese nombre se está usando en un ámbito local envolvente para definir una variable local o un parámetro", msg: "A local or parameter named 'n' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter", codigo: 'int n = 1;\nfor (int i = 0; i < 2; i++) { int n = i; }', que: 'Un bloque interno no puede declarar un nombre que ya usa un bloque que lo contiene.', arreglo: 'Cambia el nombre de la variable interna.', r: L('control-de-flujo/bloques-y-ambito') },
+    { id: 'CS0101', es: "El espacio de nombres '<global namespace>' ya contiene una definición para 'A'", msg: "The namespace '<global namespace>' already contains a definition for 'A'", codigo: 'class A {}\nclass A {}', que: 'Hay dos tipos con el mismo nombre en el mismo espacio de nombres.', arreglo: 'Renombra uno, o usa `partial` si querías repartir una clase en dos partes.', r: L('clases-y-objetos/clases-y-miembros-parciales') },
+  ] },
+  { titulo: 'Tipos y conversiones', texto: 'Los valores no encajan con lo que se espera de ellos.', diags: [
+    { id: 'CS0029', es: "No se puede convertir implícitamente el tipo 'string' en 'int'", msg: "Cannot implicitly convert type 'string' to 'int'", codigo: 'int n = "5";', que: 'No hay conversión automática entre esos tipos.', arreglo: 'Convierte de forma explícita: `int.Parse("5")` o mejor `int.TryParse`.', r: L('fundamentos/conversiones') },
+    { id: 'CS0266', es: "No se puede convertir implícitamente el tipo 'double' en 'int'. Ya existe una conversión explícita (compruebe si le falta una conversión)", msg: "Cannot implicitly convert type 'double' to 'int'. An explicit conversion exists (are you missing a cast?)", codigo: 'double d = 3.7;\nint n = d;', que: 'La conversión existe, pero puede perder información, así que tienes que pedirla.', arreglo: 'Un cast `(int)d` (trunca a 3) o `(int)Math.Round(d)` si quieres redondear.', r: L('fundamentos/conversiones') },
+    { id: 'CS0019', es: "El operador '>' no se puede aplicar a operandos del tipo 'string' y 'bool'", msg: "Operator '>' cannot be applied to operands of type 'string' and 'bool'", codigo: 'bool b = "a" + 1 > true;', que: 'Ese operador no está definido para esos tipos.', arreglo: 'Revisa los tipos de cada lado; a veces faltan paréntesis o una conversión.', r: L('fundamentos/booleanos-y-operadores') },
+    { id: 'CS0021', es: "No se puede aplicar la indización con [] a una expresión del tipo 'int'", msg: "Cannot apply indexing with [] to an expression of type 'int'", codigo: 'int n = 5;\nConsole.WriteLine(n[0]);', que: 'Usaste `[]` sobre algo que no es una colección ni tiene indexador.', arreglo: 'Indexa la colección, no el elemento. Para los dígitos de un número, conviértelo a texto primero.', r: L('clases-y-objetos/indexadores-y-clases-anidadas') },
+    { id: 'CS0165', es: "Uso de la variable local no asignada 'n'", msg: "Use of unassigned local variable 'n'", codigo: 'int n;\nConsole.WriteLine(n);', que: 'Lees una variable antes de darle un valor en todos los caminos posibles.', arreglo: 'Inicialízala al declararla, o asegúrate de que todas las ramas le asignen algo.', r: L('fundamentos/variables-y-tipos') },
+  ] },
+  { titulo: 'Métodos', texto: 'Llamadas y definiciones de métodos que no cierran.', diags: [
+    { id: 'CS1503', es: "Argumento 1: no se puede convertir de 'int' a 'string'", msg: "Argument 1: cannot convert from 'int' to 'string'", codigo: 'static void Saludar(string nombre) {}\nSaludar(42);', que: 'Un argumento no es del tipo que pide el parámetro.', arreglo: 'Pasa un valor del tipo correcto, o conviértelo (`42.ToString()`).', r: L('metodos/parametros') },
+    { id: 'CS0161', es: "'Doble(int)': no todas las rutas de acceso de código devuelven un valor", msg: "'Doble(int)': not all code paths return a value", codigo: 'static int Doble(int x)\n{\n    if (x > 0) return x * 2;\n}', que: 'Hay un camino por el que el método termina sin `return`.', arreglo: 'Agrega un `return` al final, o un `else`, o lanza una excepción en el caso que no debería pasar.', r: L('metodos/declarar-y-llamar') },
+    { id: 'CS7036', es: "No se ha dado ningún argumento que corresponda al parámetro requerido \"x\" de \"Punto.Punto(int, int)\"", msg: "There is no argument given that corresponds to the required parameter 'x' of 'Punto.Punto(int, int)'", codigo: 'var p = new Punto();\nclass Punto(int x, int y);', que: 'Llamaste a un método o constructor sin un argumento obligatorio.', arreglo: 'Pásale los argumentos (`new Punto(1, 2)`), o dale valores por defecto a los parámetros.', r: L('metodos/opcionales-y-params') },
+    { id: 'CS0120', es: "Se requiere una referencia de objeto para el campo, método o propiedad 'X.Contar()' no estáticos", msg: "An object reference is required for the non-static field, method, or property 'X.Contar()'", codigo: 'class X\n{\n    void Contar() {}\n    static void M() { Contar(); }\n}', que: 'Desde un método `static` llamaste a un miembro de instancia, que necesita un objeto.', arreglo: 'Crea un objeto (`new X().Contar()`) o marca el miembro como `static`.', r: L('clases-y-objetos/miembros-y-clases-static') },
+    { id: 'CS4033', es: "El operador 'await' solo se puede usar dentro de un método asincrónico. Puede marcar este método con el modificador 'async' y cambiar su tipo de valor devuelto a 'Task'.", msg: "The 'await' operator can only be used within an async method. Consider marking this method with the 'async' modifier and changing its return type to 'Task'.", codigo: 'static void M() { await Task.Delay(1); }', que: 'Usaste `await` en un método que no es `async`.', arreglo: 'Marca el método `async` y que devuelva `Task` (o `Task<T>`).', r: L('asincronia/async-y-await') },
+  ] },
+  { titulo: 'Clases e interfaces', texto: 'Errores de acceso, herencia e implementación.', diags: [
+    { id: 'CS0122', es: "'Caja.secreto' no es accesible debido a su nivel de protección", msg: "'Caja.secreto' is inaccessible due to its protection level", codigo: 'var c = new Caja();\nc.secreto = 1;\nclass Caja { int secreto; }', que: 'El miembro es privado (lo es por defecto) y lo usas desde fuera de su clase.', arreglo: 'Expón una propiedad o un método `public`, en lugar de abrir el campo.', r: L('clases-y-objetos/modificadores-de-acceso') },
+    { id: 'CS0200', es: "No se puede asignar a la propiedad o el indizador 'P.Nombre' porque es de solo lectura", msg: "Property or indexer 'P.Nombre' cannot be assigned to -- it is read only", codigo: 'class P { public string Nombre { get; } = ""; }\n// ...\np.Nombre = "x";', que: 'La propiedad solo tiene `get`.', arreglo: 'Asígnala en el constructor, agrégale `init` o `set` si de verdad debe cambiar.', r: L('clases-y-objetos/campos-propiedades-y-field') },
+    { id: 'CS0535', es: "'Perro' no implementa el miembro de interfaz 'IAnimal.Hablar()'", msg: "'Perro' does not implement interface member 'IAnimal.Hablar()'", codigo: 'class Perro : IAnimal { }\ninterface IAnimal { void Hablar(); }', que: 'La clase promete una interfaz y le falta un miembro.', arreglo: 'Implementa el miembro con la misma firma. El editor suele ofrecer generarlo.', r: L('herencia-e-interfaces/interfaces') },
+    { id: 'CS0115', es: "'D.Hablar()': no se encontró ningún miembro adecuado para invalidar", msg: "'D.Hablar()': no suitable method found to override", codigo: 'class B { }\nclass D : B { public override string Hablar() => ""; }', que: 'Usaste `override`, pero la clase base no tiene un método `virtual` o `abstract` con esa firma.', arreglo: 'Revisa el nombre y los parámetros, o declara el método `virtual` en la base.', r: L('herencia-e-interfaces/virtual-override-y-new') },
+  ] },
+  { titulo: 'Advertencias frecuentes', texto: 'No impiden compilar, pero señalan algo sospechoso. Muchas son errores que todavía no explotaron.', diags: [
+    { id: 'CS8600', adv: true, es: "Se va a convertir un literal nulo o un posible valor nulo en un tipo que no acepta valores NULL", msg: 'Converting null literal or possible null value to non-nullable type.', codigo: 'string s = null;', que: 'Guardas `null` (o algo que puede serlo) en una variable que declaraste que nunca es nula.', arreglo: 'Declárala anulable (`string?`) o dale un valor real.', r: L('valor-y-referencia/referencias-anulables') },
+    { id: 'CS8602', adv: true, es: "Desreferencia de una referencia posiblemente NULL.", msg: 'Dereference of a possibly null reference.', codigo: 'string? s = Console.ReadLine();\nConsole.WriteLine(s.Length);', que: 'Usas un miembro de algo que puede ser `null`: al ejecutar podría lanzar `NullReferenceException`.', arreglo: 'Comprueba antes (`if (s is not null)`), usa `?.` o `??`.', r: L('valor-y-referencia/null-y-sus-operadores') },
+    { id: 'CS8618', adv: true, es: "El elemento propiedad \"Nombre\" que no acepta valores NULL debe contener un valor distinto de NULL al salir del constructor. Considere la posibilidad de agregar el modificador \"required'\"o declarar el propiedad como un valor que acepta valores NULL.", msg: "Non-nullable property 'Nombre' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.", codigo: 'class Cliente { public string Nombre { get; set; } }', que: 'Una propiedad no anulable puede quedar en `null` después de crear el objeto.', arreglo: 'Márcala `required`, inicialízala o asígnala en el constructor.', r: L('clases-y-objetos/constructores-init-y-required') },
+    { id: 'CS8509', adv: true, es: "La expresión switch no controla todos los valores posibles de su tipo de entrada (no es exhaustivo). Por ejemplo, el patrón \"0\" no está incluido.", msg: "The switch expression does not handle all possible values of its input type (it is not exhaustive). For example, the pattern '0' is not covered.", codigo: 'string s = n switch { 1 => "uno", 2 => "dos" };', que: 'Hay valores que ningún caso cubre: si llegan, se lanza una excepción.', arreglo: 'Agrega los casos que faltan o un descarte `_ => ...`. Con uniones y `closed`, cubrir todos los casos basta.', r: L('pattern-matching/switch-exhaustivo') },
+    { id: 'CS0219', adv: true, es: "La variable 'sinUso' está asignada pero su valor nunca se usa", msg: "The variable 'sinUso' is assigned but its value is never used", codigo: 'int sinUso = 3;', que: 'Una variable recibe un valor que nadie lee.', arreglo: 'Bórrala, o úsala: a veces delata que usaste otra variable por error.', r: L('antes-de-empezar/leer-un-error') },
+    { id: 'CS0162', adv: true, es: "Se detectó código inaccesible", msg: 'Unreachable code detected', codigo: 'return;\nConsole.WriteLine("nunca");', que: 'Hay código después de un `return`, `throw` o `break` que nunca se ejecuta.', arreglo: 'Bórralo, o revisa si el `return` está donde debía.' },
+  ] },
+];
+const anclaDe = (id: string) => id.toLowerCase();
+---
+<Base titulo="Errores del compilador · domina.csharp" descripcion="Los errores y advertencias más frecuentes del compilador de C#: el mensaje real, qué significa y cómo arreglarlo.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/errores" />
+  <Apoyo titulo="Errores del compilador" texto="Los errores y advertencias con los que te vas a cruzar más seguido. Cada mensaje es el real de Roslyn: en español, como lo muestra el editor de este sitio, y en inglés, como lo verás en muchas herramientas y al buscarlo en internet. Debajo, qué significa y cómo se arregla. Busca el código (CS0103) con Ctrl+F.">
+    <nav class="saltos" aria-label="Ir a un código">
+      {GRUPOS.flatMap((g) => g.diags).map((d) => <a href={`#${anclaDe(d.id)}`} class:list={{ adv: d.adv }}>{d.id}</a>)}
+    </nav>
+    {GRUPOS.map((g) => (
+      <section class="grupo">
+        <h2>{g.titulo}</h2>
+        <p class="texto">{g.texto}</p>
+        {g.diags.map((d) => (
+          <article class:list={['diag', { adv: d.adv }]} id={anclaDe(d.id)}>
+            <header>
+              <span class="id">{d.id}</span>
+              <span class="tipo">{d.adv ? 'advertencia' : 'error'}</span>
+            </header>
+            <p class="msg"><span class="idioma">es</span><code>{d.es}</code></p>
+            <p class="msg"><span class="idioma">en</span><code>{d.msg}</code></p>
+            <pre class="codigo"><code>{d.codigo}</code></pre>
+            <p><b>Qué significa.</b> <span set:html={tituloHtml(d.que)} /></p>
+            <p><b>Cómo se arregla.</b> <span set:html={tituloHtml(d.arreglo)} />{d.r && <> <a href={d.r}>Ver la lección →</a></>}</p>
+          </article>
+        ))}
+      </section>
+    ))}
+  </Apoyo>
+</Base>
+
+<style>
+  .saltos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; max-width: 1000px; }
+  .saltos a { font: 500 .78rem var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-2); text-decoration: none; }
+  .saltos a.adv { border-style: dashed; }
+  .saltos a:hover { border-color: var(--acento); color: var(--acento); }
+  .grupo { margin-bottom: 32px; max-width: 860px; }
+  .grupo h2 { margin: 0 0 4px; }
+  .texto { color: var(--texto-2); margin: 0 0 14px; }
+  .diag { padding: 14px 18px; margin-bottom: 12px; border-radius: var(--radio); border: 1px solid var(--borde); border-left: 3px solid var(--mal); background: var(--superficie); scroll-margin-top: 80px; }
+  .diag.adv { border-left-color: var(--acento); }
+  .diag header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .id { font: 700 1rem var(--mono); color: var(--texto); }
+  .tipo { font: 500 .72rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mal); }
+  .diag.adv .tipo { color: var(--acento); }
+  .msg { margin: 0 0 4px; display: flex; gap: 8px; align-items: baseline; }
+  .msg + .codigo { margin-top: 8px; }
+  .idioma { font: 600 .66rem var(--mono); text-transform: uppercase; color: var(--texto-3); border: 1px solid var(--borde); border-radius: 3px; padding: 0 4px; flex: none; }
+  .msg code { font-size: .85rem; color: var(--texto-2); background: none; padding: 0; }
+  .codigo { margin: 0 0 10px; padding: 10px 14px; border-radius: 8px; background: var(--codigo-fondo); border: 1px solid var(--borde); overflow-x: auto; font: 400 .85rem/1.5 var(--mono); }
+  .diag p { margin: 6px 0; color: var(--texto-2); font-size: .93rem; }
+  .diag p b { color: var(--texto); }
+</style>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placa E · Grafito y lima · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=Inter:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Placa de circuito: cada programa es un chip y el código corre por pistas de cobre. */
+  :root {
+    --fondo: #111214; --superficie: #191b1e; --superficie-2: #222529; --hundido: rgba(0,0,0,.3);
+    --borde: rgba(212,255,79, .13); --borde-fuerte: rgba(212,255,79, .28);
+    --texto: #f1f3ee; --texto-2: #b3b8ad; --texto-3: #777d72;
+    --l1: #c6f432; --l2: #4fd1ff; --l3: #c3a6ff; --acento: #c6f432; --sobre-acento: #152000;
+    --ok: #4fd1ff; --mal: #ff7b72; --c-analogia: #4fd1ff; --c-capo: #c3a6ff; --c-nuevo: #c6f432;
+    --fuente-titulo: 'Oxanium', sans-serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'Fira Code', monospace;
+    --radio: 6px; --radio-chico: 4px;
+    --mapa-fondo: #141518; --mapa-enlace: rgba(198,244,50, .5); --mapa-nodo: #0a0b0c; --mapa-nodo-borde: #3a3f45;
+    --mapa-paquete: #e4ff8a; --sobre-paquete: #152000;
+    --codigo-fondo: #0b0c0d; --k: #c6f432; --t: #4fd1ff; --s: #c6f432; --n: #ffb070; --c: #777d72; --m: #c3a6ff;
+    --pista: rgba(198,244,50, .15); --pin: #9aa08f; --led: #c6f432; --icono: #f1f3ee;
+  }
+  [data-tema="claro"] {
+    --fondo: #f3f4f0; --superficie: #ffffff; --superficie-2: #e3e6dc; --hundido: rgba(40,50,20,.05);
+    --borde: rgba(44,51,32, .13); --borde-fuerte: rgba(44,51,32, .28);
+    --texto: #14170f; --texto-2: #41473a; --texto-3: #71786a;
+    --l1: #4d7a00; --l2: #0a78a8; --l3: #5f44cc; --acento: #4d7a00; --sobre-acento: #ffffff;
+    --ok: #0a78a8; --mal: #c0392b; --c-analogia: #0a78a8; --c-capo: #5f44cc; --c-nuevo: #4d7a00;
+    --fuente-titulo: 'Oxanium', sans-serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'Fira Code', monospace;
+    --radio: 6px; --radio-chico: 4px;
+    --mapa-fondo: #e9ece3; --mapa-enlace: rgba(77,122,0, .5); --mapa-nodo: #15180f; --mapa-nodo-borde: #15180f;
+    --mapa-paquete: #4d7a00; --sobre-paquete: #ffffff;
+    --codigo-fondo: #fafbf7; --k: #4d7a00; --t: #0a78a8; --s: #4d7a00; --n: #c2410c; --c: #71786a; --m: #5f44cc;
+    --pista: rgba(77,122,0, .15); --pin: #8a917e; --led: #84cc16; --icono: #f3f4f0;
+  }
+  .enlace { stroke-width: 4; stroke-linejoin: round; }
+  .ruta { stroke: var(--mapa-paquete); stroke-width: 4; stroke-linejoin: round; }
+  .nodo-icono, [data-tema="claro"] .nodo-icono { fill: var(--icono); }
+  .nodo.activo .nodo-icono { fill: var(--mapa-paquete); }
+  .pin { stroke: var(--pin); stroke-width: 3; }
+  .pista { fill: none; stroke: var(--pista); stroke-width: 3; }
+  .via { fill: var(--mapa-fondo); stroke: var(--pista); stroke-width: 2; }
+  .led { fill: var(--led); }
+  .muesca { fill: none; stroke: var(--mapa-nodo-borde); stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'serpiente', trazo: 'codo', nodo: 'caja', radioNodo: 3, paquete: 'cuadro', lema: 'Tu código, chip por chip',
+    titular: 'C# hasta <em>el último transistor</em>',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3" fill="none" stroke="var(--texto)" stroke-width="2.2"/>
+      <path d="M14 9 V3 M20 9 V3 M26 9 V3 M14 31 V37 M20 31 V37 M26 31 V37 M9 14 H3 M9 26 H3 M31 14 H37 M31 26 H37" stroke="var(--acento)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="4" fill="var(--acento)"/></svg>`,
+    despues({ svg, pos, el, gsap, reducido, ORDEN, capaFondo }) {
+      const pistas = ['M0,40 H120 L140,20 H330', 'M0,330 H90 L110,310 H260', 'M800,40 H760 L740,20 H600', 'M800,330 H740 L720,350 H560', 'M380,360 V320 L400,300 V200 H560'];
+      for (const d of pistas) el('path', { class: 'pista', d }, capaFondo);
+      for (const [x, y] of [[330, 20], [260, 310], [600, 20], [560, 350], [560, 200], [120, 40]]) el('circle', { class: 'via', cx: x, cy: y, r: 5 }, capaFondo);
+      for (const k of ORDEN) {
+        const g = svg.querySelector(`.nodo-${k}`);
+        const pins = el('g', {}, null);
+        for (let i = -3; i <= 3; i++) {
+          el('line', { class: 'pin', x1: i * 10, x2: i * 10, y1: -26, y2: -32 }, pins);
+          el('line', { class: 'pin', x1: i * 10, x2: i * 10, y1: 26, y2: 32 }, pins);
+        }
+        g.insertBefore(pins, g.firstChild);
+        el('path', { class: 'muesca', d: 'M-38,-6 A6,6 0 0 1 -38,6' }, g);
+        const led = el('circle', { class: 'led', cx: 30, cy: -18, r: 2.6 }, g);
+        if (!reducido) gsap.to(led, { opacity: .2, duration: .4 + Math.random(), yoyo: true, repeat: -1 });
+      }
+    },
+    portada({ capa, gsap, reducido }) {
+      let d = '';
+      for (let i = 0; i < 9; i++) { const y = 40 + i * 52; d += `M${700 + i * 18},${y} H${980 - i * 6} L${1010 - i * 6},${y + 30} H1240 `; }
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMid slice">
+        <path d="${d}" fill="none" stroke="var(--pista)" stroke-width="3"/><path class="pulso" d="${d}" fill="none" stroke="var(--acento)" stroke-width="3" stroke-dasharray="14 500"/></svg>`;
+      if (!reducido) gsap.to(capa.querySelector('.pulso'), { strokeDashoffset: -514, duration: 3, repeat: -1, ease: 'none' });
+    },
+  };
+</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>

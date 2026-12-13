@@ -1,0 +1,45 @@
+---
+titulo: '`ref struct` y `scoped`'
+linea: lenguaje
+seccion: alto-rendimiento
+tema: ref-struct-y-scoped
+minutos: 8
+resumen: 'Tus propios tipos que viven solo en la pila: ref struct para contener Spans, las reglas de seguridad de referencias que impiden devolver memoria de la pila, y scoped para prometer que un parámetro no escapa.'
+intro: '<code>Span&lt;T&gt;</code> no es magia: es un <code>ref struct</code>, y tú también puedes escribirlos. Junto con <code>scoped</code>, permiten construir tipos muy rápidos que el compilador garantiza seguros.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## `ref struct`
+
+<Ejemplo id="20/ref-struct" />
+
+Un `ref struct` tiene las mismas reglas que `Span<T>`: solo vive en la pila. A cambio, puede tener campos `Span<T>`. Aquí, `Escritor` arma texto sobre un búfer de la pila sin asignar nada en el heap. .NET usa este patrón en `ValueStringBuilder` y en el JSON (`Utf8JsonReader`).
+
+Desde C# 13, un `ref struct` puede implementar interfaces y usarse como argumento genérico con la restricción `allows ref struct`.
+
+## Seguridad de referencias
+
+<Ejemplo id="20/scoped" />
+
+El compilador sigue a dónde puede «escapar» cada span. Devolver un span sobre `stackalloc` es un error: esa memoria desaparece al salir del método. Estas reglas son las que hacen que `Span<T>` sea seguro sin que el runtime revise nada.
+
+**`scoped`** en un parámetro promete que el método no lo guarda ni lo devuelve. Así, quien llama puede pasarle memoria de la pila sin restricciones.
+
+<Nota titulo="Seguridad de memoria en C# 15 (preview)">
+  C# 15 trae, como vista previa, un modelo más amplio de seguridad de memoria: declarar punteros sin `unsafe`, marcar solo las expresiones peligrosas con `unsafe(…)`, y `safe` en métodos `extern`. Es parte del trabajo de .NET para que el código inseguro sea más pequeño y fácil de revisar.
+</Nota>
+
+<Ejercicios>
+  <Detective
+    id="rs-detective"
+    ejemplo="20/scoped"
+    pregunta="¿Qué problema detecta el compilador en <code>Devolver</code>?"
+    opciones={['Que el span está vacío', 'Que devuelve un span sobre memoria de la pila, que deja de existir al salir del método', 'Que falta <code>scoped</code>', 'Que <code>stackalloc</code> no existe']}
+    correcta={1}
+    explicacion="La memoria de <code>stackalloc</code> es del marco del método. Devolver una ventana sobre ella dejaría al llamador mirando memoria inválida."
+  />
+</Ejercicios>

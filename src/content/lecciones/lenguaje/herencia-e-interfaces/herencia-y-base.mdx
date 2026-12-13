@@ -1,0 +1,63 @@
+---
+titulo: Herencia y `base`
+linea: lenguaje
+seccion: herencia-e-interfaces
+tema: herencia-y-base
+minutos: 10
+resumen: 'Una clase que extiende a otra: hereda sus miembros y agrega los suyos. La relación «es un», llamar al constructor de la clase base con base, y por qué una variable de la clase base puede guardar un objeto derivado.'
+intro: 'Un gerente es un empleado: tiene nombre y sueldo como cualquier otro, y además dirige un equipo. En vez de copiar todo el código de <code>Empleado</code>, <code>Gerente</code> puede <b>heredar</b> de él y agregar solo lo que tiene de distinto.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="7/herencia" />
+
+`class Gerente : Empleado` dice que `Gerente` **hereda** de `Empleado`: tiene todo lo que tiene un empleado (`Nombre`, `Sueldo`, `Presentarse`) más lo que agrega (`Equipo`). `Empleado` es la clase **base** y `Gerente`, la **derivada**.
+
+El constructor de `Gerente` llama al de `Empleado` con `: base(nombre, sueldo)`: primero se construye la parte de empleado y después la de gerente. Si la clase base no tiene un constructor sin parámetros, llamar a `base(…)` es obligatorio.
+
+## «Es un»
+
+<Ejemplo id="7/es-un" />
+
+Como un gerente **es un** empleado, una variable `Empleado` puede guardar un `Gerente`. Pero el compilador solo deja usar lo que conoce del tipo de la variable: `e.Equipo` no compila, aunque el objeto lo tenga. Para usarlo, hay que preguntar con `is` y obtener una variable del tipo derivado.
+
+Con constructores primarios, la llamada a la base va en la misma declaración: `class Gerente(…) : Empleado(nombre, sueldo)`.
+
+<Analogia titulo="Una plantilla con agregados">
+  Heredar es como tomar el formulario de «empleado» y abrocharle una hoja extra con los datos de gerente: todo lo del formulario original sigue ahí.
+  <Fragment slot="rompe">
+    La hoja abrochada no puede tachar nada del formulario. Una clase derivada tampoco puede quitar miembros de la base: si `Empleado` tiene `Presentarse`, todo gerente lo tiene. Si te encuentras queriendo «des-heredar» algo, la herencia no era la relación correcta.
+  </Fragment>
+</Analogia>
+
+<Nota titulo="Una sola clase base">
+  En C#, una clase hereda de **una sola** clase (no hay herencia múltiple de clases). Para que un tipo cumpla varios contratos están las interfaces, que verás en esta sección. Y si no declaras base, la clase hereda de `object`.
+</Nota>
+
+<Nota titulo="Herencia con moderación" tipo="cuidado">
+  La herencia acopla mucho: cualquier cambio en la base afecta a todas las derivadas. Úsala cuando la relación «es un» sea verdadera y estable. Para reutilizar código sin esa relación, es mejor que un objeto **tenga** a otro (composición). Lo verás a fondo en domina-patrones.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="her-predice"
+    ejemplo="7/herencia"
+    explicacion="Los dos se presentan con el método heredado de <code>Empleado</code>, y el gerente además tiene <code>Equipo</code>."
+  />
+  <Opciones
+    id="her-var"
+    pregunta="Con <code>Empleado e = new Gerente(…);</code>, ¿por qué <code>e.Equipo</code> no compila?"
+    opciones={['Porque el objeto no tiene <code>Equipo</code>', 'Porque el compilador solo deja usar lo que tiene el tipo de la variable, <code>Empleado</code>', 'Porque <code>Equipo</code> es privado', 'Porque falta <code>base</code>']}
+    correcta={1}
+    explicacion="El objeto sí es un <code>Gerente</code>, pero la variable es <code>Empleado</code>. Hay que comprobarlo con <code>is Gerente g</code> para usar <code>g.Equipo</code>."
+  />
+</Ejercicios>

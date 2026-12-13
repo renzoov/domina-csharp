@@ -1,0 +1,49 @@
+---
+titulo: '`switch` exhaustivo sobre uniones'
+linea: lenguaje
+seccion: uniones
+tema: switch-exhaustivo-sobre-uniones
+minutos: 8
+resumen: 'Por qué un switch sobre una unión no necesita _, la advertencia CS8509 cuando falta un caso, la unión por defecto con Value null, y por qué conviene un brazo null en vez de un _.'
+intro: 'La gran ventaja de una unión aparece el día que agregas un caso nuevo. Con una jerarquía abierta, el <code>_</code> se tragaba el caso en silencio. Con una unión, el compilador te lleva de la mano a cada <code>switch</code> que hay que actualizar.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Falta un caso
+
+<Ejemplo id="10/union-falta-caso" />
+
+Se agregó `Ave` a la unión pero el `switch` no la maneja. El compilador avisa con **CS8509**: «the pattern 'Ave' is not covered» (ábrelo en el editor para verlo subrayado). Si se ignora la advertencia y llega un ave, se lanza `SwitchExpressionException`.
+
+## La unión vacía
+
+<Ejemplo id="10/union-default" />
+
+Una unión es un struct, así que tiene un valor por defecto: `default`, con `Value` en `null`. Puede aparecer en un arreglo recién creado o en un campo que nadie inicializó. Un brazo `null => …` lo maneja.
+
+<Nota titulo="null sí, _ no">
+  Para cerrar un `switch` sobre una unión, escribe `null => …` en lugar de `_ => …`. Un `_` también atraparía los casos que agregues mañana, y el compilador ya no podría avisarte. El `null` cubre solo la unión vacía.
+</Nota>
+
+<Ejercicios>
+  <Detective
+    id="exu-detective"
+    ejemplo="10/union-falta-caso"
+    pregunta="¿Qué cambio arregla el programa sin perder la ayuda del compilador para el futuro?"
+    opciones={['Agregar <code>_ =&gt; &quot;otro&quot;</code>', 'Agregar <code>Ave a =&gt; a.Nombre</code>', 'Quitar <code>Ave</code> de la unión', 'Envolver el <code>switch</code> en un <code>try</code>']}
+    correcta={1}
+    explicacion="Manejar el caso nuevo de forma explícita mantiene el <code>switch</code> exhaustivo. Con <code>_</code>, el próximo caso que agregues pasaría sin aviso."
+  />
+  <Laboratorio
+    id="exu-lab"
+    ejemplo="10/lab-pago"
+    enunciado="Escribe un <code>switch</code> exhaustivo, sin <code>_</code>, que describa cada método de pago."
+    explicacion="Un brazo por caso de la unión, cada uno con su variable, y un brazo <code>null</code> para la unión vacía."
+    pistas={['<code>Tarjeta t =&gt; $&quot;Tarjeta …{t.Ultimos} en {t.Cuotas} cuotas&quot;</code>', 'Formato del monto: <code>{e.Monto:F2}</code>.']}
+  />
+</Ejercicios>

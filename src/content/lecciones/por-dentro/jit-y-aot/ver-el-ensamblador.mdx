@@ -1,0 +1,93 @@
+---
+titulo: Ver el ensamblador
+linea: por-dentro
+seccion: jit-y-aot
+tema: ver-el-ensamblador
+minutos: 9
+resumen: 'Mirar el código máquina que genera el JIT con DOTNET_JitDisasm: el mismo método en Tier0 y en Tier1, cómo leer las instrucciones x64 básicas, y otras herramientas (SharpLab, DisassemblyDiagnoser de BenchmarkDotNet).'
+intro: 'Desde .NET 7, el JIT de cualquier instalación puede mostrar el código máquina que genera. No hace falta nada especial: una variable de entorno. Es la forma definitiva de responder «¿qué hace realmente el procesador con mi código?».'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Cómo
+
+```bash
+# En PowerShell: $env:DOTNET_JitDisasm="Sumar"
+DOTNET_JitDisasm="Sumar" dotnet run -c Release
+```
+
+El JIT escribe en la consola el ensamblador de cada método cuyo nombre coincida, cada vez que lo compila. `DOTNET_JitDisasmSummary=1` lista todos los métodos compilados y en qué nivel, y `DOTNET_JitStdOutFile` lo manda a un archivo.
+
+## `Sumar` en Tier0
+
+```text
+; Assembly listing for method Matematica:Sumar(int,int):int (Tier0)
+; Tier0 code
+; rbp based frame
+; compiling with minopt
+
+       push     rbp
+       mov      rbp, rsp
+       mov      dword ptr [rbp+0x10], ecx    ; guardar a en la pila
+       mov      dword ptr [rbp+0x18], edx    ; guardar b en la pila
+       mov      eax, dword ptr [rbp+0x10]    ; leer a
+       add      eax, dword ptr [rbp+0x18]    ; sumarle b
+       pop      rbp
+       ret
+; Total bytes of code 18
+```
+
+Es una traducción casi literal del IL: arma un marco de pila, guarda los argumentos en memoria y los vuelve a leer. No es inteligente, pero se genera en microsegundos.
+
+## `Sumar` en Tier1
+
+```text
+; Assembly listing for method Matematica:Sumar(int,int):int (Tier1)
+; optimized code
+
+       lea      eax, [rcx+rdx]
+       ret
+; Total bytes of code 4
+```
+
+Dos instrucciones. En Windows x64, los dos primeros argumentos llegan en los registros `rcx` y `rdx`, y el resultado se devuelve en `eax`. `lea` («cargar dirección efectiva») calcula `rcx + rdx` en una sola instrucción, sin tocar memoria.
+
+## Lo básico de x64
+
+| Instrucción | Significa |
+|---|---|
+| `mov a, b` | Copiar b en a |
+| `add`, `sub`, `imul`, `inc`, `dec` | Aritmética |
+| `lea a, [x+y*4+8]` | Calcular una dirección (o una suma) sin tocar memoria |
+| `cmp a, b` + `jl`, `jg`, `jae`, `jne` | Comparar y saltar según el resultado |
+| `call`, `ret` | Llamar y volver |
+| `push`, `pop` | Apilar y desapilar en la pila del procesador |
+| `dword ptr [rax+0x08]` | Los 4 bytes en la dirección rax + 8 (por ejemplo, el `Length` de un arreglo) |
+
+<BajoElCapo titulo="Otras herramientas">
+  [SharpLab](https://sharplab.io) muestra el ensamblador de lo que escribas, en el navegador. BenchmarkDotNet tiene `[DisassemblyDiagnoser]`, que agrega el ensamblador de cada método medido al informe. Y Visual Studio muestra el código máquina en la ventana *Disassembly* al depurar.
+</BajoElCapo>
+
+<Nota titulo="No se puede ver aquí">
+  En el navegador no hay JIT de CoreCLR (corre Mono sobre WebAssembly), así que estas salidas son de una ejecución real con el SDK 11.0.101 en Windows x64.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="asm-rcx"
+    pregunta="En Windows x64, ¿dónde llegan los dos primeros argumentos enteros de un método?"
+    opciones={['En la pila', 'En los registros <code>rcx</code> y <code>rdx</code>', 'En <code>eax</code>', 'En el heap']}
+    correcta={1}
+    explicacion="Es la convención de llamada de Windows x64. En Linux y macOS son <code>rdi</code> y <code>rsi</code>."
+  />
+  <Opciones
+    id="asm-tier0"
+    pregunta="¿Por qué el código Tier0 de <code>Sumar</code> guarda los argumentos en la pila para volver a leerlos enseguida?"
+    opciones={['Es un error del JIT', 'Porque Tier0 traduce el IL casi literalmente, sin optimizar, para compilar lo más rápido posible', 'Porque el procesador lo exige', 'Para el GC']}
+    correcta={1}
+    explicacion="Esa traducción directa también facilita depurar: cada variable tiene su lugar en memoria."
+  />
+</Ejercicios>

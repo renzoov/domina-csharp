@@ -1,0 +1,67 @@
+---
+titulo: Los modos del GC
+linea: por-dentro
+seccion: memoria-y-gc
+tema: modos-del-gc
+minutos: 9
+resumen: 'GC de estación de trabajo y de servidor, la recolección en segundo plano, DATAS y los modos de latencia: cómo se configura el recolector según el tipo de programa.'
+intro: 'No es lo mismo una aplicación de escritorio, que tiene que responder al instante a un clic, que un servidor web con 64 núcleos atendiendo miles de peticiones. El GC de .NET tiene varios modos de trabajo, y elegir bien puede cambiar mucho el rendimiento.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="28/modo-gc" fijo />
+
+## Estación de trabajo o servidor
+
+- **GC de estación de trabajo** (*workstation*), el de un programa de consola o de escritorio: un solo heap, y la recolección corre en el hilo que la provocó. Gasta poca memoria y no acapara la CPU.
+- **GC de servidor**, el que usa ASP.NET Core por defecto: un heap y un hilo de recolección **por núcleo**, que trabajan en paralelo. Recolecta mucho más rápido, a cambio de usar más memoria y todos los núcleos durante la pausa.
+
+Se elige en el archivo del proyecto:
+
+```xml
+<PropertyGroup>
+  <ServerGarbageCollector>true</ServerGarbageCollector>
+</PropertyGroup>
+```
+
+## En segundo plano
+
+Una recolección de la generación 2 puede tardar: hay que marcar todos los objetos vivos del programa. Para no congelarlo, el GC hace la mayor parte del marcado de la generación 2 **en segundo plano**, en un hilo propio, mientras tu código sigue corriendo. Durante ese tiempo, las generaciones 0 y 1 se siguen recolectando normalmente. Está activado por defecto en los dos modos.
+
+<Nuevo version=".NET 9" titulo="DATAS">
+  El GC de servidor clásico reservaba memoria pensando en usar todos los núcleos, aunque la aplicación tuviera poca carga: en un contenedor chico, eso era desperdicio. **DATAS** (*Dynamic Adaptation To Application Sizes*) ajusta la cantidad de heaps según la carga real: empieza con pocos y agrega más si hace falta. Está activado por defecto con el GC de servidor desde .NET 9.
+</Nuevo>
+
+## Modos de latencia
+
+`GCSettings.LatencyMode` permite pedirle al GC que evite las recolecciones bloqueantes de la generación 2 durante un rato. `SustainedLowLatency` es el más usado: para una aplicación que no puede tener pausas largas mientras hace algo crítico. `GC.TryStartNoGCRegion` va más lejos: pide que no haya **ninguna** recolección mientras se asigne menos de cierta cantidad de memoria.
+
+<Nota titulo="Primero, medir">
+  Antes de tocar la configuración del GC, mide. `dotnet-counters monitor` muestra en vivo la tasa de asignación, las recolecciones por generación y el porcentaje de tiempo en el GC. Casi siempre, la mejor optimización es asignar menos, no cambiar de modo.
+</Nota>
+
+<BajoElCapo titulo="El GC es un solo archivo enorme">
+  El código del recolector de CoreCLR vive en buena parte en un solo archivo de C++, `gc.cpp`, de más de 50 000 líneas: es famoso entre quienes leen el código de .NET. Desde .NET 7 se puede cargar un GC distinto como una librería aparte (*standalone GC*), y así se probó el cambio a regiones antes de activarlo para todos.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="modo-servidor"
+    pregunta="Un servidor web en una máquina de 32 núcleos atiende miles de peticiones por segundo. ¿Qué GC conviene?"
+    opciones={['Estación de trabajo, sin segundo plano', 'Servidor: un heap y un hilo de recolección por núcleo', 'Ninguno: hay que desactivar el GC', 'Llamar a <code>GC.Collect()</code> después de cada petición']}
+    correcta={1}
+    explicacion="Con el GC de servidor, las recolecciones se reparten entre todos los núcleos y terminan mucho antes. Es el que ASP.NET Core usa por defecto."
+  />
+  <Opciones
+    id="modo-fondo"
+    pregunta="¿Qué hace la recolección en segundo plano?"
+    opciones={['Recolecta la generación 0 en otro proceso', 'Marca la generación 2 en un hilo aparte mientras el programa sigue corriendo', 'Guarda la basura en el disco', 'Recolecta solo cuando el programa está inactivo']}
+    correcta={1}
+    explicacion="Así, una recolección completa no congela el programa durante todo el marcado. Las generaciones 0 y 1 se siguen recolectando de la forma normal."
+  />
+</Ejercicios>

@@ -1,0 +1,6 @@
+True
+x => ((x > 5) AndAlso (x < 10))
+AndAlso
+Izquierda: (x > 5)
+Derecha: (x < 10)
+False

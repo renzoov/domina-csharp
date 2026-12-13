@@ -1,0 +1,73 @@
+---
+titulo: Lanzar excepciones
+linea: lenguaje
+seccion: errores-y-excepciones
+tema: lanzar-excepciones
+minutos: 10
+resumen: 'Cuándo y cómo lanzar tus propias excepciones con throw: validar argumentos, los métodos ThrowIf, qué tipo usar en cada caso, envolver la causa original y relanzar sin perder la traza.'
+intro: 'Hasta ahora, las excepciones las lanzaba .NET. Pero tus métodos también tienen reglas: un monto no puede ser negativo, no se puede retirar más de lo que hay. Cuando alguien rompe una regla, tu método puede negarse a seguir lanzando una excepción.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## `throw`
+
+<Ejemplo id="5/lanzar" />
+
+`throw new TipoDeExcepcion("mensaje")` interrumpe el método y lanza la excepción hacia quien lo llamó. Es la forma de decir «no puedo hacer lo que me pediste».
+
+Al principio del método, antes de hacer nada, conviene **validar los argumentos**. .NET trae métodos estáticos para los casos típicos: `ArgumentOutOfRangeException.ThrowIfNegativeOrZero(monto)` revisa y lanza en una línea, con un mensaje que ya incluye el nombre del parámetro y el valor.
+
+<Ejemplo id="5/argumento-nulo" />
+
+`ArgumentNullException.ThrowIfNull` hace lo mismo con `null`. El nombre del parámetro lo obtiene solo, gracias a un atributo que le pide al compilador el texto de la expresión que pasaste.
+
+## ¿Qué tipo lanzo?
+
+| Situación | Excepción |
+|---|---|
+| Un argumento es `null` y no debería | `ArgumentNullException` |
+| Un argumento está fuera del rango válido | `ArgumentOutOfRangeException` |
+| Un argumento es inválido por otro motivo | `ArgumentException` |
+| El objeto no está en un estado que permita la operación | `InvalidOperationException` |
+| La operación no está implementada todavía | `NotImplementedException` |
+| La operación no tiene sentido para este tipo | `NotSupportedException` |
+
+Si ninguna describe bien tu caso, puedes crear la tuya (lección 4).
+
+## Envolver y relanzar
+
+<Ejemplo id="5/relanzar" />
+
+A veces atrapas una excepción de bajo nivel («no es un número») para lanzar otra que explique el problema en términos de tu programa («no se pudo procesar el pedido»). Pásale la original como segundo argumento: queda en `InnerException` y no se pierde la causa.
+
+Si solo quieres registrar el error y dejarlo seguir, usa `throw;` a secas dentro del `catch`: relanza la **misma** excepción, con su traza intacta.
+
+<Nota titulo="throw; y no throw e;" tipo="cuidado">
+  `throw e;` vuelve a lanzar la excepción como si naciera en esa línea: la traza original, que decía dónde ocurrió de verdad, se pierde. Dentro de un `catch`, para relanzar escribe siempre `throw;`.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="lanzar-predice"
+    ejemplo="5/relanzar"
+    explicacion="El <code>catch</code> interno escribe su mensaje y lanza una excepción nueva, que lleva la original en <code>InnerException</code>. El <code>catch</code> externo muestra las dos."
+  />
+  <Opciones
+    id="lanzar-tipo"
+    pregunta="Un método <code>Enviar()</code> de una conexión se llama antes de <code>Abrir()</code>. ¿Qué excepción conviene lanzar?"
+    opciones={['<code>ArgumentException</code>', '<code>InvalidOperationException</code>', '<code>NullReferenceException</code>', '<code>Exception</code>']}
+    correcta={1}
+    explicacion="No hay ningún argumento malo: es el objeto el que no está en el estado correcto para esa operación. Eso es <code>InvalidOperationException</code>."
+  />
+  <Opciones
+    id="lanzar-throw"
+    pregunta="Dentro de un <code>catch (Exception e)</code>, ¿cómo relanzas la excepción sin perder dónde ocurrió?"
+    opciones={['<code>throw e;</code>', '<code>throw;</code>', '<code>throw new Exception(e.Message);</code>', '<code>return e;</code>']}
+    correcta={1}
+    explicacion="<code>throw;</code> relanza la misma excepción con su traza original. <code>throw e;</code> la reinicia en esa línea."
+  />
+</Ejercicios>

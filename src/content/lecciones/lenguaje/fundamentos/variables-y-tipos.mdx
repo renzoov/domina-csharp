@@ -1,0 +1,109 @@
+---
+titulo: Variables y tipos
+linea: lenguaje
+seccion: fundamentos
+tema: variables-y-tipos
+minutos: 10
+resumen: 'Qué es una variable, cómo se declara y se asigna, los tipos básicos de C# (int, double, string, char, bool) y por qué el tipo de una variable no puede cambiar.'
+intro: 'Un programa trabaja con datos: una edad, un nombre, un precio, si un usuario aceptó o no. Para guardarlos y volver a usarlos les pones un nombre: eso es una <b>variable</b>. Y en C# cada variable tiene además un <b>tipo</b>, que dice qué clase de dato puede guardar.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Atajo from '../../../../components/Atajo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Atajo>
+  Si vienes de Java, casi todo es igual: `int`, `double`, `char`, `boolean` se llama `bool` y `String` se escribe `string`. Si vienes de Python o JavaScript, lo nuevo es que el tipo se fija al declarar y no cambia. Mira [`var` y `const`](/lenguaje/fundamentos/var-y-const) para escribir menos.
+</Atajo>
+
+## Declarar, asignar, volver a asignar
+
+<Ejemplo id="1/variables" />
+
+`int vidas = 3;` hace dos cosas a la vez:
+
+1. **Declara** una variable: le da un nombre (`vidas`) y un tipo (`int`, número entero).
+2. **La inicializa**: le guarda un primer valor (`3`).
+
+Después, `vidas = vidas - 1;` es una **asignación**: calcula lo de la derecha con el valor actual (3 − 1) y guarda el resultado en la variable. El `=` de C# no significa «es igual a», sino «guarda esto aquí». El valor anterior se pierde.
+
+<Analogia titulo="Una caja con etiqueta">
+  Una variable es como una caja con una etiqueta escrita: el nombre. Puedes mirar qué hay dentro o cambiar el contenido, pero la etiqueta sigue siendo la misma.
+  <Fragment slot="rompe">
+    Las cajas de C# también tienen una forma fija: el tipo. En una caja para enteros no entra un texto, aunque haya espacio. Y para ciertos tipos (los objetos, en la sección 8), la caja no guarda el dato en sí, sino la dirección de dónde está.
+  </Fragment>
+</Analogia>
+
+## Los tipos básicos
+
+<Ejemplo id="1/tipos-basicos" />
+
+| Tipo | Guarda | Ejemplos de valores |
+|---|---|---|
+| `int` | Números enteros | `0`, `-15`, `2026` |
+| `double` | Números con decimales | `1.75`, `-0.5`, `3.0` |
+| `string` | Texto, entre comillas dobles | `"Grace"`, `""` |
+| `char` | Un solo carácter, entre comillas simples | `'G'`, `'7'`, `'ñ'` |
+| `bool` | Verdadero o falso | `true`, `false` |
+
+Hay más (otros tamaños de enteros, `decimal` para dinero…): los verás en las próximas lecciones. `GetType()` te dice el nombre completo del tipo en .NET: `int` es en realidad `System.Int32`, y `int` es solo un alias corto que da el lenguaje.
+
+## El tipo no cambia
+
+C# tiene **tipado estático**: el tipo de cada variable se conoce al compilar y queda fijo. Intentar guardar otra cosa es un error:
+
+<Ejemplo id="1/tipo-fijo" />
+
+Parece una limitación, pero es una ventaja. El compilador detecta antes de ejecutar los errores que en otros lenguajes aparecen recién cuando el programa ya está funcionando, y el editor puede ayudarte mejor porque sabe qué es cada cosa.
+
+## Nombres de variables
+
+<Ejemplo id="1/nombres" />
+
+- Pueden tener letras (incluidas tildes y ñ), números y guiones bajos, pero no pueden empezar con un número.
+- Distinguen mayúsculas: `total` y `Total` son dos variables distintas.
+- No pueden ser palabras reservadas (`int`, `class`, `if`…), salvo que les pongas `@` delante, cosa que casi nunca conviene.
+- **Convención:** las variables locales se escriben en *camelCase*: la primera palabra en minúscula y las siguientes con mayúscula inicial (`totalDeVentas`, `fechaDeAlta`).
+
+<Nota titulo="Nombres que se entiendan solos">
+  `t`, `x2` o `dato` no dicen nada; `totalConIva`, `intentosRestantes` o `fechaDeEntrega` sí. Un buen nombre ahorra comentarios. En los ejemplos de este curso los nombres están en español, siguiendo las convenciones de .NET.
+</Nota>
+
+<BajoElCapo titulo="¿Dónde vive una variable?" mas="/por-dentro/memoria-y-gc/pila-y-heap">
+  Una variable local como `vidas` ocupa un lugar en la **pila** (*stack*) del hilo que ejecuta el método: 4 bytes para un `int`, 8 para un `double`. Cuando el método termina, ese espacio se libera solo. Un `string`, en cambio, vive en el **heap**, y la variable guarda solo una referencia que apunta a él. Esa diferencia, valor contra referencia, es el tema de la sección 8.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="var-tipo"
+    pregunta="¿Qué tipo usarías para guardar si un usuario aceptó los términos?"
+    opciones={['<code>int</code>', '<code>string</code>', '<code>bool</code>', '<code>char</code>']}
+    correcta={2}
+    explicacion="Aceptó o no aceptó: dos posibilidades, verdadero o falso. Eso es un <code>bool</code>."
+  />
+  <PrediceSalida
+    id="var-predice"
+    ejemplo="1/variables"
+    explicacion="Cada asignación reemplaza el valor anterior: 3, después 3 − 1 = 2, y después 10."
+  />
+  <Detective
+    id="var-detective"
+    ejemplo="1/tipo-fijo"
+    pregunta="¿Por qué no compila?"
+    opciones={['Porque falta <code>var</code>', 'Porque <code>cantidad</code> es un <code>int</code> y <code>&quot;cinco&quot;</code> es un texto', 'Porque no se puede asignar dos veces la misma variable', 'Porque <code>cantidad</code> es una palabra reservada']}
+    correcta={1}
+    explicacion="El tipo de una variable queda fijo al declararla. En un <code>int</code> solo entran números enteros."
+  />
+  <Opciones
+    id="var-nombre"
+    pregunta="¿Cuál de estos nombres de variable <b>no</b> es válido en C#?"
+    opciones={['<code>precioFinal</code>', '<code>_total</code>', '<code>2doIntento</code>', '<code>año</code>']}
+    correcta={2}
+    explicacion="Un nombre no puede empezar con un número. <code>segundoIntento</code> o <code>intento2</code> sí valen."
+  />
+</Ejercicios>

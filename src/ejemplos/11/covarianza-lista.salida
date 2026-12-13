@@ -1,0 +1,1 @@
+(2,24): error CS0029: No se puede convertir implícitamente el tipo 'System.Collections.Generic.List<string>' en 'System.Collections.Generic.List<object>'

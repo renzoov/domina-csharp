@@ -1,0 +1,56 @@
+---
+titulo: Recursión sin desbordar la pila
+linea: lenguaje
+seccion: estilo-funcional
+tema: recursion-sin-desbordar-la-pila
+minutos: 8
+resumen: 'Por qué la recursión profunda termina en StackOverflowException, por qué C# no hace optimización de llamadas de cola, y cómo convertir un recorrido recursivo en uno con una pila explícita.'
+intro: 'En lenguajes funcionales, la recursión reemplaza a los bucles. En C# hay un límite: cada llamada ocupa un lugar en la pila del hilo, y la pila es chica. Con unas decenas de miles de llamadas anidadas, el programa muere.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## El límite
+
+```csharp
+long SumarRecursivo(int n) => n == 0 ? 0 : n + SumarRecursivo(n - 1);
+
+Console.WriteLine(SumarRecursivo(1_000_000));
+// Stack overflow.
+// Repeated 19414 times:
+//    at Program.<<Main>$>g__SumarRecursivo|0_0(Int32)
+```
+
+Cada llamada guarda sus datos en la pila (sección 28), que suele medir 1 MB. Con un millón de llamadas anidadas, no alcanza. Y un `StackOverflowException` **no se puede capturar**: el proceso termina. (Por eso este ejemplo no tiene botón de ejecutar: cerraría el compilador del navegador.)
+
+<BajoElCapo titulo="Sin optimización de cola">
+  En `SumarRecursivo`, después de la llamada recursiva todavía falta sumar `n`: la llamada no es la última operación. Cuando sí lo es (*llamada de cola*), algunos lenguajes reutilizan el marco de la pila. El compilador de C# no lo garantiza; el JIT a veces lo hace en x64, pero no se puede contar con eso. F#, en cambio, sí lo hace.
+</BajoElCapo>
+
+## La solución: una pila propia
+
+<Ejemplo id="17/trampolin" />
+
+Una lista enlazada de 100 000 nodos (un árbol muy profundo) se recorre sin problemas con una `Stack<T>` explícita. La idea:
+
+1. Poner el nodo inicial en la pila.
+2. Mientras haya pendientes: sacar uno, procesarlo y poner sus hijos.
+
+Es la misma recursión, pero la «pila» está en el heap, donde hay espacio de sobra. Para datos extra (como la profundidad), se apilan tuplas.
+
+<Nota titulo="¿Cuándo preocuparse?">
+  La recursión está bien cuando la profundidad es chica y conocida: un árbol balanceado de un millón de nodos tiene 20 niveles. El riesgo aparece con estructuras que pueden ser muy profundas (listas enlazadas, árboles degenerados, datos de entrada de un usuario).
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="rec-capturar"
+    pregunta="¿Qué pasa si envuelves una recursión infinita en un <code>try { … } catch (StackOverflowException) { … }</code>?"
+    opciones={['Se captura y el programa sigue', 'Nada: un desbordamiento de pila no se puede capturar y el proceso termina', 'Error de compilación', 'Se repite el intento']}
+    correcta={1}
+    explicacion="Desde .NET 2.0, un desbordamiento de pila termina el proceso. La única defensa es no llegar a él."
+  />
+</Ejercicios>

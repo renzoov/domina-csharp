@@ -1,0 +1,8 @@
+(0,0) = 1
+Fila 0: hay un cero, paso a la siguiente fila
+(1,0) = 4
+(1,1) = 5
+Fila 1: hay un cero, paso a la siguiente fila
+(2,0) = 7
+Encontré el 8 en (2,1): termino todo
+Fin

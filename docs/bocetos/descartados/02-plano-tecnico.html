@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 02 · Plano técnico · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Plano técnico: cuadrícula, cotas y esquinas rectas. El viaje es el plano de una máquina. */
+  :root {
+    --fondo: #0a1b30; --superficie: #0e2340; --superficie-2: #14305a; --hundido: rgba(0, 0, 0, .25);
+    --borde: rgba(127, 214, 255, .16); --borde-fuerte: rgba(127, 214, 255, .34);
+    --texto: #e6f4ff; --texto-2: #a9c6de; --texto-3: #6f90ad;
+    --l1: #7fd6ff; --l2: #ffd27a; --l3: #c3a8ff; --acento: #7fd6ff; --sobre-acento: #041526;
+    --ok: #8ee6a8; --mal: #ff9aa8; --c-analogia: #ffd27a; --c-capo: #c3a8ff; --c-nuevo: #7fd6ff;
+    --fuente-titulo: 'Barlow Condensed', sans-serif; --fuente-texto: 'Barlow', sans-serif; --fuente-mono: 'JetBrains Mono', monospace;
+    --radio: 0; --radio-chico: 0; --titulo-espaciado: .02em;
+    --mapa-fondo: #0b2039; --mapa-enlace: rgba(127, 214, 255, .45); --mapa-nodo: #0e2647; --mapa-nodo-borde: #7fd6ff;
+    --mapa-paquete: #ffd27a; --sobre-paquete: #241600;
+    --codigo-fondo: #081628; --k: #7fd6ff; --t: #ffd27a; --s: #a5f0c5; --n: #ffb38a; --c: #5f82a2; --m: #c3a8ff;
+    --rejilla: rgba(127, 214, 255, .07);
+  }
+  [data-tema="claro"] {
+    --fondo: #f6f9fc; --superficie: #ffffff; --superficie-2: #e7f0f8; --hundido: rgba(20, 70, 130, .05);
+    --borde: rgba(20, 90, 160, .16); --borde-fuerte: rgba(20, 90, 160, .34);
+    --texto: #0b2440; --texto-2: #34526f; --texto-3: #6a849c;
+    --l1: #1361b3; --l2: #b26a00; --l3: #6b46d8; --acento: #1361b3; --sobre-acento: #ffffff;
+    --ok: #1f7a3d; --mal: #c0303f; --c-analogia: #b26a00; --c-capo: #6b46d8; --c-nuevo: #1361b3;
+    --mapa-fondo: #fbfdff; --mapa-enlace: rgba(19, 97, 179, .5); --mapa-nodo: #ffffff; --mapa-nodo-borde: #1361b3;
+    --mapa-paquete: #b26a00; --sobre-paquete: #ffffff;
+    --codigo-fondo: #f3f8fd; --k: #1361b3; --t: #9a5b00; --s: #18794e; --n: #c2410c; --c: #8aa0b5; --m: #6b46d8;
+    --rejilla: rgba(19, 97, 179, .07);
+  }
+  h1, h2, h3, .marca-nombre { text-transform: uppercase; }
+  body { background-image: linear-gradient(var(--rejilla) 1px, transparent 1px), linear-gradient(90deg, var(--rejilla) 1px, transparent 1px); background-size: 24px 24px; }
+  .mapa-caja { background-image: linear-gradient(var(--rejilla) 1px, transparent 1px), linear-gradient(90deg, var(--rejilla) 1px, transparent 1px); background-size: 20px 20px; }
+  .enlace { stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .ruta { stroke-width: 2.5; }
+  .nodo-forma { stroke-width: 1.5; }
+  .cota { stroke: var(--texto-3); stroke-width: 1; fill: none; }
+  .cota-texto { font: 600 11px var(--fuente-mono); fill: var(--texto-3); text-anchor: middle; }
+  .esquina { stroke: var(--acento); stroke-width: 2; fill: none; }
+  .linea-tarjeta, .ejercicio, .viaje, .recuadro { box-shadow: 4px 4px 0 var(--borde); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'zigzag', trazo: 'codo', nodo: 'caja', radioNodo: 0, paquete: 'rombo', lema: 'Planos de C# por dentro',
+    titular: 'C#, con <em>los planos</em> sobre la mesa',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" fill="none" stroke="var(--acento)" stroke-width="2"/>
+      <path d="M3 11 H37 M11 3 V37" stroke="var(--borde-fuerte)" stroke-width="1"/><path d="M16 17 L22 17 L22 31 M16 24 L28 24" fill="none" stroke="var(--texto)" stroke-width="2.4"/>
+      <path d="M26 6 l4 0 m-2 -2 l0 4" stroke="var(--acento)" stroke-width="1.6"/></svg>`,
+    despues({ svg, pos, el, gsap, reducido, ORDEN, capaFondo }) {
+      // Cota de punta a punta, como en un plano.
+      const x1 = pos.fuente[0] - 38, x2 = pos.cpu[0] + 38, y = 340;
+      el('path', { class: 'cota', d: `M${x1},${y - 8} V${y + 4} M${x2},${y - 8} V${y + 4} M${x1},${y} H${x2}` }, capaFondo);
+      el('path', { class: 'cota', d: `M${x1 + 8},${y - 4} L${x1},${y} L${x1 + 8},${y + 4} M${x2 - 8},${y - 4} L${x2},${y} L${x2 - 8},${y + 4}` }, capaFondo);
+      el('rect', { x: 340, y: y - 9, width: 120, height: 18, fill: 'var(--mapa-fondo)' }, capaFondo);
+      el('text', { class: 'cota-texto', x: 400, y: y + 4 }, capaFondo).textContent = 'DOS COMPILACIONES';
+      for (const [x, yy, sx, sy] of [[10, 10, 1, 1], [790, 10, -1, 1], [10, 350, 1, -1], [790, 350, -1, -1]]) {
+        el('path', { class: 'esquina', d: `M${x},${yy + 16 * sy} V${yy} H${x + 16 * sx}` }, capaFondo);
+      }
+      if (!reducido) gsap.to(svg.querySelectorAll('.enlace'), { strokeDashoffset: -22, duration: 1.2, repeat: -1, ease: 'none' });
+    },
+    portada({ capa }) {
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMid slice" style="opacity:.55">
+        <g fill="none" stroke="var(--borde-fuerte)" stroke-width="1.2">
+          <circle cx="1010" cy="250" r="170"/><circle cx="1010" cy="250" r="110" stroke-dasharray="4 6"/>
+          <path d="M800 250 H1220 M1010 40 V460"/><path d="M880 120 L1140 380 M880 380 L1140 120" stroke-dasharray="2 6"/>
+          <rect x="930" y="170" width="160" height="160"/></g>
+        <text x="1185" y="236" fill="var(--texto-3)" font-family="JetBrains Mono" font-size="12" text-anchor="end">Ø 340</text></svg>`;
+    },
+  };
+</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>

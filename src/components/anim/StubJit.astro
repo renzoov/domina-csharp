@@ -1,0 +1,60 @@
+---
+// Del stub al código máquina: la entrada del método en la MethodTable apunta primero a un precode que
+// llama al JIT; después de compilar, se actualiza para saltar directo al código generado.
+import AnimPasos from '../AnimPasos.astro';
+
+const pasos = [
+  { t: 'Al cargar el tipo', x: 'Cuando el runtime carga <code>Calculadora</code>, arma su <b>MethodTable</b> con una entrada por método. Ninguno está compilado: cada entrada apunta a un pequeño trozo de código nativo, el <b>precode</b>, que solo sabe decir «compílame».', e: { mt: { o: 1 }, slot: { o: 1 }, pre: { o: 1, d: 0.3 }, fsp: { o: 1, d: 0.3 } } },
+  { t: '1 · La primera llamada', x: '<code>Main</code> llama a <code>Sumar</code>. La llamada salta a la dirección que hay en la entrada del método… que es la del precode.', e: { fcall: { o: 1, s: 'on' }, slot: { s: 'on', d: 0.3 }, fsp: { s: 'on', d: 0.4 }, pre: { s: 'on', d: 0.6 } } },
+  { t: '2 · El precode llama al JIT', x: 'El precode le pasa el método al <b>JIT</b>, que lee su IL desde el ensamblado y lo compila a código máquina para este procesador. Solo esa primera llamada paga este costo.', e: { fcall: { s: '' }, slot: { s: '' }, fsp: { s: '' }, pre: { s: '' }, fpj: { o: 1, s: 'on' }, jit: { o: 1, s: 'on', d: 0.2 }, il: { o: 1, s: 'azul', d: 0.4 }, fij: { o: 1, s: 'on', d: 0.5 } } },
+  { t: '3 · El código máquina', x: 'El JIT deja el código x64 en memoria: para <code>Sumar</code>, apenas <code>lea eax, [rcx+rdx]</code> y <code>ret</code>. Se ejecuta, y <code>Main</code> recibe el resultado.', e: { fpj: { s: '' }, fij: { s: '' }, il: { s: '' }, jit: { s: '' }, fja: { o: 1, s: 'on' }, asm: { o: 1, s: 'on', d: 0.3 } } },
+  { t: '4 · Se actualiza la entrada', x: 'La entrada del método se <b>actualiza</b>: ahora apunta directo al código compilado. El precode ya no se usa.', e: { fja: { s: '' }, asm: { s: '' }, fsp: { o: 0.25, s: 'mal' }, pre: { o: 0.35 }, fsa: { o: 1, s: 'on' }, slot: { s: 'on' } } },
+  { t: '5 · Todas las demás llamadas', x: 'Desde la segunda llamada, <code>Main</code> salta a la entrada y de ahí directo al código máquina, sin pasar por el JIT. Eso es el <i>Just-In-Time</i>: compilar cada método justo antes de su primer uso, y una sola vez (salvo que la compilación por niveles decida mejorarlo).', e: { fsp: { o: 0 }, fcall: { s: 'on' }, asm: { s: 'ok', d: 0.4 }, jit: { o: 0.35 }, il: { o: 0.35 }, fpj: { o: 0.2 }, fij: { o: 0.2 }, fja: { o: 0.2 } } },
+];
+---
+<AnimPasos titulo="Del precode al código máquina" pasos={pasos} viewBox="0 0 800 300" etiqueta="Main a la izquierda; la MethodTable de Calculadora con la entrada de Sumar; a la derecha el precode, el JIT, el IL y el código máquina" ancho={660}>
+  <g>
+    <rect class="caja" x="20" y="114" width="130" height="56" rx="4" />
+    <text class="t" x="34" y="138">Main()</text>
+    <text class="t chico tenue" x="34" y="156">call Sumar</text>
+  </g>
+  <g data-k="mt" data-o="0">
+    <rect class="caja" x="196" y="54" width="210" height="170" rx="6" />
+    <text class="t chico tenue" x="210" y="76">MethodTable · Calculadora</text>
+    <rect class="caja" x="208" y="88" width="186" height="34" rx="3" />
+    <text class="t chico" x="220" y="110">ToString</text>
+    <rect class="caja" x="208" y="172" width="186" height="34" rx="3" />
+    <text class="t chico" x="220" y="194">Restar</text>
+  </g>
+  <g data-k="slot" data-o="0">
+    <rect class="caja" x="208" y="130" width="186" height="34" rx="3" />
+    <text class="t" x="220" y="152">Sumar</text>
+  </g>
+
+  <g data-k="pre" data-o="0">
+    <rect class="caja" x="470" y="26" width="160" height="56" rx="4" />
+    <text class="t" x="484" y="50">precode</text>
+    <text class="t chico tenue" x="484" y="68">«llamar al JIT»</text>
+  </g>
+  <g data-k="jit" data-o="0">
+    <rect class="caja" x="470" y="122" width="160" height="50" rx="4" />
+    <text class="t" x="484" y="152">JIT (RyuJIT)</text>
+  </g>
+  <g data-k="il" data-o="0">
+    <rect class="caja" x="664" y="122" width="120" height="50" rx="4" />
+    <text class="t" x="678" y="144">IL de</text>
+    <text class="t" x="678" y="162">Sumar</text>
+  </g>
+  <g data-k="asm" data-o="0">
+    <rect class="caja" x="470" y="218" width="314" height="58" rx="4" />
+    <text class="t chico tenue" x="484" y="238">código x64</text>
+    <text class="t" x="484" y="260">lea eax, [rcx+rdx] · ret</text>
+  </g>
+
+  <path class="flecha" data-k="fcall" data-o="0" d="M150,142 L204,147" />
+  <path class="flecha" data-k="fsp" data-o="0" d="M394,140 C430,140 430,54 466,54" />
+  <path class="flecha" data-k="fpj" data-o="0" d="M550,82 L550,118" />
+  <path class="flecha" data-k="fij" data-o="0" d="M664,147 L634,147" />
+  <path class="flecha" data-k="fja" data-o="0" d="M550,172 L550,214" />
+  <path class="flecha" data-k="fsa" data-o="0" d="M394,154 C436,154 430,247 466,247" />
+</AnimPasos>

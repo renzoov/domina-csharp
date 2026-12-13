@@ -1,0 +1,4 @@
+Count =  1 → Capacity = 4
+Count =  5 → Capacity = 8
+Count =  9 → Capacity = 16
+Count = 17 → Capacity = 32

@@ -1,0 +1,4 @@
+estado 0: total = 1, espero la primera tarea
+(el llamador sigue)
+estado 1: total = 11, espero la segunda
+estado 2: total = 111, terminé

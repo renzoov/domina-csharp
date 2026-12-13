@@ -1,0 +1,52 @@
+---
+titulo: Lo que heredas de `object`
+linea: lenguaje
+seccion: herencia-e-interfaces
+tema: lo-que-heredas-de-object
+minutos: 9
+resumen: 'Todos los tipos de .NET heredan de object: ToString, Equals, GetHashCode y GetType. Cuándo y cómo redefinirlos, y por qué Equals y GetHashCode van siempre juntos.'
+intro: 'Toda clase que escribes, aunque no lo diga, hereda de <code>object</code>. Por eso cualquier objeto tiene <code>ToString()</code> o <code>Equals()</code>. Redefinir bien esos métodos hace que tus clases funcionen como esperas en <code>WriteLine</code>, en comparaciones y en diccionarios.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="7/object" />
+
+| Método | Qué hace por defecto | Cuándo redefinirlo |
+|---|---|---|
+| `ToString()` | Devuelve el nombre del tipo | Casi siempre: para mostrar el objeto y depurar |
+| `Equals(object?)` | En clases, compara **referencias**: ¿es el mismo objeto? | Cuando dos objetos con los mismos datos deben considerarse iguales |
+| `GetHashCode()` | Un número basado en la identidad del objeto | **Siempre** que redefinas `Equals` |
+| `GetType()` | El tipo real del objeto en tiempo de ejecución | No se puede redefinir |
+
+En el ejemplo, `Equals` dice que dos puntos con las mismas coordenadas son iguales. Pero `==` sigue dando `False`: en una clase, `==` compara referencias salvo que también lo redefinas. Los **records** (sección 8) hacen todo esto por ti.
+
+<Nota titulo="Equals y GetHashCode, juntos" tipo="cuidado">
+  Un `Dictionary` o un `HashSet` usan primero `GetHashCode` para saber dónde buscar, y después `Equals`. Si dos objetos son iguales pero tienen distinto hash, el diccionario nunca los va a encontrar. Regla: objetos iguales, hash igual. `HashCode.Combine(…)` lo calcula bien a partir de los mismos campos que compara `Equals`.
+</Nota>
+
+<BajoElCapo titulo="El hash por defecto">
+  El `GetHashCode()` de `object` no depende de la dirección del objeto (el GC lo mueve): el runtime genera un número la primera vez que se lo piden y lo guarda en el encabezado del objeto, o en una tabla aparte si el encabezado ya está ocupado (por ejemplo, por un `lock`).
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="obj-predice2"
+    ejemplo="7/object"
+    explicacion="<code>ToString</code> y <code>Equals</code> están redefinidos, así que se ve «(1, 2)» y los puntos son iguales. <code>==</code> no está redefinido y compara referencias: son dos objetos. El hash coincide porque se calcula con los mismos datos. El 42 en un <code>object</code> sigue siendo un <code>System.Int32</code>."
+  />
+  <Opciones
+    id="obj-hash"
+    pregunta="Redefiniste <code>Equals</code> en tu clase <code>Producto</code>, pero no <code>GetHashCode</code>. ¿Qué puede fallar?"
+    opciones={['Nada', 'Un <code>HashSet&lt;Producto&gt;</code> o un diccionario pueden no encontrar productos iguales, o guardarlos repetidos', 'No compila', '<code>ToString</code> deja de funcionar']}
+    correcta={1}
+    explicacion="Las colecciones hash buscan primero por el hash. Dos productos «iguales» con distinto hash quedan en lugares distintos. El compilador avisa con una advertencia (CS0659)."
+  />
+</Ejercicios>

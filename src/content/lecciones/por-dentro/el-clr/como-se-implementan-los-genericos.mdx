@@ -1,0 +1,54 @@
+---
+titulo: Cómo se implementan los genéricos
+linea: por-dentro
+seccion: el-clr
+tema: como-se-implementan-los-genericos
+minutos: 8
+resumen: 'Genéricos reales en el runtime: una MethodTable por instanciación, campos estáticos por tipo, código especializado para cada tipo por valor y compartido para las referencias, y la comparación con el type erasure de Java.'
+intro: 'En la sección 11 del lenguaje viste que <code>List&lt;int&gt;</code> no hace boxing. Eso es posible porque, en .NET, los genéricos no son un truco del compilador: el runtime los conoce y crea un tipo de verdad para cada combinación.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="26/genericos" />
+
+- `List<int>` y `List<string>` son **tipos distintos**, cada uno con su MethodTable. Los dos vienen de la misma **definición genérica**, `List<>`.
+- Los **campos estáticos** son por instanciación: `Contador<int>` y `Contador<string>` tienen cada uno su `Valor`.
+- Se pueden crear instanciaciones al ejecutar con `MakeGenericType`: el runtime arma la MethodTable en ese momento.
+
+## El código: especializado o compartido
+
+El JIT tiene que generar código máquina para los métodos de `List<T>`. ¿Uno para todos los `T`?
+
+| `T` es | Código | Por qué |
+|---|---|---|
+| Un tipo por valor (`int`, `double`, un struct) | **Uno por tipo** | Cada uno tiene otro tamaño y otras instrucciones: sumar `int` no es sumar `double` |
+| Un tipo por referencia (`string`, `Cliente`) | **Compartido** | Todas las referencias miden 8 bytes y se copian igual |
+
+Así, `List<int>` guarda un `int[]` de verdad y sus métodos trabajan directamente con enteros: sin boxing, tan rápido como un código escrito a mano para `int`. Y `List<string>` y `List<Cliente>` comparten el mismo código máquina, sin multiplicar el tamaño del programa.
+
+<BajoElCapo titulo="El diccionario genérico">
+  El código compartido a veces necesita saber el `T` real: para `new T[]`, `typeof(T)` o `is T`. Lo obtiene de un **diccionario genérico**, una tabla con lo específico de cada instanciación, a la que accede a través de la MethodTable del objeto o de un parámetro oculto. Cuesta una lectura más de memoria.
+</BajoElCapo>
+
+## Comparación con Java
+
+Java implementa los genéricos con *type erasure*: el compilador comprueba los tipos, y después los borra. Al ejecutar, `List<Integer>` es una lista de `Object`, los números se empaquetan siempre, y `new T()` o `T.class` no existen. .NET eligió el camino más difícil (cambiar el runtime en .NET 2.0, en 2005), y gracias a eso hoy existen `Span<T>`, generic math y colecciones sin boxing.
+
+<Ejercicios>
+  <PrediceSalida
+    id="gen-clr-predice"
+    ejemplo="26/genericos"
+    explicacion="Las dos listas son tipos distintos con la misma definición genérica. Cada instanciación de <code>Contador</code> tiene su campo estático. <code>MakeGenericType</code> construye un diccionario de string a DateOnly."
+  />
+  <Opciones
+    id="gen-clr-codigo"
+    pregunta="¿Cuántas versiones del código máquina de <code>List&lt;T&gt;.Add</code> genera el JIT para <code>List&lt;int&gt;</code>, <code>List&lt;double&gt;</code>, <code>List&lt;string&gt;</code> y <code>List&lt;Cliente&gt;</code>?"
+    opciones={['1', '2', '3', '4']}
+    correcta={2}
+    explicacion="Una para int, una para double, y una compartida para las dos de referencia."
+  />
+</Ejercicios>

@@ -1,0 +1,5 @@
+Persona { Nombre = Ada, Apellido = Lovelace, Anio = 1815 }
+True
+False
+Persona { Nombre = Ada, Apellido = Lovelace, Anio = 1816 }
+Lovelace, Ada

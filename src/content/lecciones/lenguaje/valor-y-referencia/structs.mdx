@@ -1,0 +1,65 @@
+---
+titulo: Structs
+linea: lenguaje
+seccion: valor-y-referencia
+tema: structs
+minutos: 10
+resumen: 'Tus propios tipos por valor: cuándo conviene un struct en vez de una clase, readonly struct, record struct, el valor default, y la trampa de los structs mutables.'
+intro: 'Una coordenada, un color, un monto con su moneda: datos chicos que se tratan como un valor, igual que un número. Para esos casos, en vez de una clase, puedes declarar un <code>struct</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="8/struct" />
+
+- `readonly record struct` es la forma moderna: un tipo por valor, **inmutable**, con igualdad por contenido, `ToString` legible y `with` para crear una copia con cambios.
+- `default` de un struct tiene todos sus campos en cero. Un struct siempre existe: no puede ser `null`.
+
+## ¿Struct o clase?
+
+Un struct conviene cuando el tipo:
+
+- representa **un valor** (dos con los mismos datos son intercambiables),
+- es **chico** (como guía, hasta unos 16 bytes: dos `double`, cuatro `int`),
+- es **inmutable**,
+- y no necesita herencia (un struct no puede heredar ni ser heredado; sí implementar interfaces).
+
+En los demás casos, usa una clase.
+
+## La trampa del struct mutable
+
+<Ejemplo id="8/struct-mutable" />
+
+`puntos[0]` devuelve una **copia** del struct que está en la lista; cambiar `p` cambia la copia. En un arreglo, en cambio, `arreglo[0]` es el elemento mismo. Esta diferencia sorprende a todo el mundo, y es la razón principal para hacer los structs `readonly`: si no se pueden modificar, no hay trampa.
+
+<Nota titulo="Structs de .NET que ya usas">
+  `int`, `double`, `bool`, `DateTime`, `TimeSpan`, `Guid`, `decimal` y las tuplas son structs. Por eso no son `null` y se copian al asignar.
+</Nota>
+
+<BajoElCapo titulo="Por qué un struct puede ser más rápido">
+  Un arreglo de un millón de structs `Coordenada` es un solo bloque de 16 MB con los datos pegados, y el GC lo ve como un único objeto. Un arreglo de un millón de clases son un millón de objetos separados, cada uno con 16 bytes de encabezado, más el arreglo de referencias. Recorrer el primero es mucho más amigable con la caché, y no le da trabajo al GC.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="struct-predice"
+    ejemplo="8/struct-mutable"
+    explicacion="La lista devuelve una copia del struct, así que el cambio se pierde: sigue en 1. El arreglo da acceso al elemento mismo, y el cambio queda: 99."
+    pistas={['El indexador de una lista es un método que devuelve el valor: un struct se copia.']}
+  />
+  <Opciones
+    id="struct-elegir"
+    pregunta="¿Cuál de estos tipos es mejor candidato para un <code>struct</code>?"
+    opciones={['Un <code>Cliente</code> con nombre, dirección, historial de compras y preferencias', 'Un <code>Rango</code> con un inicio y un fin enteros, inmutable', 'Un <code>Formulario</code> con muchos campos que cambian', 'Una <code>Conexion</code> a una base de datos']}
+    correcta={1}
+    explicacion="Es chico (8 bytes), es un valor y no cambia. Los demás son grandes, cambian o tienen identidad propia."
+  />
+</Ejercicios>

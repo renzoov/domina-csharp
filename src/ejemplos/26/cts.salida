@@ -1,0 +1,9 @@
+True
+int → System.Int32, string → System.String, decimal → System.Decimal
+int hereda de ValueType, que hereda de Object
+¿int es tipo por valor? True; ¿string? False
+Int32      en System.Private.CoreLib
+String     en System.Private.CoreLib
+Double     en System.Private.CoreLib
+DateTime   en System.Private.CoreLib
+List`1     en System.Private.CoreLib

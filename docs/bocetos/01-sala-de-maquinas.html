@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 01 · Sala de máquinas · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Sala de máquinas: cada programa es un manómetro y el código viaja por tuberías de latón. */
+  :root {
+    --fondo: #111315; --superficie: #191c1f; --superficie-2: #22262a; --hundido: rgba(0, 0, 0, .35);
+    --borde: rgba(224, 168, 74, .13); --borde-fuerte: rgba(224, 168, 74, .28);
+    --texto: #ece7dc; --texto-2: #bdb5a6; --texto-3: #857d70;
+    --l1: #e0a84a; --l2: #6cc6b8; --l3: #b89cff; --acento: #e0a84a; --sobre-acento: #1d1204;
+    --ok: #8fd694; --mal: #ff8b77; --c-analogia: #6cc6b8; --c-capo: #b89cff; --c-nuevo: #e0a84a;
+    --fuente-titulo: 'Big Shoulders Display', sans-serif; --fuente-texto: 'IBM Plex Sans', sans-serif; --fuente-mono: 'IBM Plex Mono', monospace;
+    --radio: 4px; --radio-chico: 3px; --titulo-espaciado: .01em;
+    --mapa-fondo: #15181b; --mapa-enlace: rgba(224, 168, 74, .35); --mapa-nodo: #1e2226; --mapa-nodo-borde: #6b5a3b;
+    --mapa-paquete: #f3c977; --sobre-paquete: #1d1204;
+    --codigo-fondo: #0d0f11; --k: #e0a84a; --t: #6cc6b8; --s: #c8e29a; --n: #ff9f7a; --c: #7c7468; --m: #b89cff;
+  }
+  [data-tema="claro"] {
+    --fondo: #efece6; --superficie: #f8f6f2; --superficie-2: #e6e1d7; --hundido: rgba(80, 60, 20, .06);
+    --borde: rgba(120, 85, 30, .16); --borde-fuerte: rgba(120, 85, 30, .32);
+    --texto: #221d15; --texto-2: #4e463a; --texto-3: #81786a;
+    --l1: #a5620f; --l2: #1d7d70; --l3: #6a4bd1; --acento: #a5620f; --sobre-acento: #fff8ec;
+    --ok: #2c7a35; --mal: #b8392b; --c-analogia: #1d7d70; --c-capo: #6a4bd1; --c-nuevo: #a5620f;
+    --mapa-fondo: #f4f1ea; --mapa-enlace: rgba(165, 98, 15, .4); --mapa-nodo: #fffdf9; --mapa-nodo-borde: #b89a6a;
+    --mapa-paquete: #a5620f; --sobre-paquete: #fff8ec;
+    --codigo-fondo: #fbf9f5; --k: #a5620f; --t: #1d7d70; --s: #5a7a12; --n: #c2410c; --c: #9a9184; --m: #6a4bd1;
+  }
+  h1, .marca-nombre { text-transform: uppercase; }
+  .enlace { stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+  .ruta { stroke-width: 3; stroke-linejoin: round; }
+  .marca-tic { stroke: var(--mapa-nodo-borde); stroke-width: 1.5; }
+  .aguja { stroke: var(--acento); stroke-width: 2.4; stroke-linecap: round; }
+  .remache { fill: var(--mapa-nodo-borde); }
+  .engranaje { fill: none; stroke: var(--borde-fuerte); stroke-width: 2; }
+  .portada { background: radial-gradient(ellipse at 85% 30%, color-mix(in srgb, var(--acento) 10%, transparent), transparent 60%); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  // Engranaje: rueda dentada en SVG con n dientes.
+  function engranaje(r, n) {
+    const p = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i * Math.PI) / n;
+      const rr = i % 2 ? r : r + r * 0.16;
+      p.push(`${(rr * Math.cos(a)).toFixed(1)},${(rr * Math.sin(a)).toFixed(1)}`);
+    }
+    return p.join(' ');
+  }
+  window.BOCETO = {
+    layout: 'serpiente', trazo: 'codo', nodo: 'circulo', paquete: 'punto', lema: 'La sala de máquinas de C#',
+    titular: 'Baja a la <em>sala de máquinas</em> de C#',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--acento)" stroke-width="2.4"/>
+      <path d="M9 24 A12 12 0 0 1 31 24" fill="none" stroke="var(--texto)" stroke-width="2"/><path d="M20 22 L27 13" stroke="var(--acento)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="20" cy="22" r="3" fill="var(--texto)"/></svg>`,
+    despues({ svg, pos, el, gsap, reducido, ORDEN }) {
+      for (const k of ORDEN) {
+        const g = svg.querySelector(`.nodo-${k}`);
+        for (let i = 0; i <= 8; i++) {
+          const a = Math.PI * (0.8 + (1.4 * i) / 8);
+          el('line', { class: 'marca-tic', x1: 30 * Math.cos(a), y1: 30 * Math.sin(a), x2: 25 * Math.cos(a), y2: 25 * Math.sin(a) }, g);
+        }
+        const aguja = el('line', { class: 'aguja', x1: 0, y1: 0, x2: 0, y2: -22 }, g);
+        aguja.setAttribute('transform', 'rotate(-60)');
+        g.querySelector('.nodo-icono').setAttribute('y', 13);
+        g.querySelector('.nodo-icono').style.fontSize = '10px';
+        if (!reducido) gsap.to(aguja, { rotation: 40 + Math.random() * 30, svgOrigin: '0 0', duration: 1.6 + Math.random(), yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      }
+    },
+    portada({ capa, gsap, reducido }) {
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
+        <polygon class="engranaje g1" points="${engranaje(150, 18)}" transform="translate(1080,110)"/>
+        <polygon class="engranaje g2" points="${engranaje(90, 12)}" transform="translate(900,250)"/>
+        <polygon class="engranaje g3" points="${engranaje(60, 9)}" transform="translate(1120,400)"/></svg>`;
+      if (!reducido) {
+        gsap.to(capa.querySelector('.g1'), { rotation: 360, svgOrigin: '1080 110', duration: 60, repeat: -1, ease: 'none' });
+        gsap.to(capa.querySelector('.g2'), { rotation: -360, svgOrigin: '900 250', duration: 40, repeat: -1, ease: 'none' });
+        gsap.to(capa.querySelector('.g3'), { rotation: 360, svgOrigin: '1120 400', duration: 26, repeat: -1, ease: 'none' });
+      }
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

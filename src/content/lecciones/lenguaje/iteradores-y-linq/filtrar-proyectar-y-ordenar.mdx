@@ -1,0 +1,48 @@
+---
+titulo: Filtrar, proyectar y ordenar
+linea: lenguaje
+seccion: iteradores-y-linq
+tema: filtrar-proyectar-y-ordenar
+minutos: 10
+resumen: 'Las operaciones básicas de LINQ: Where para filtrar, Select para transformar, OrderBy, ThenBy y OrderByDescending para ordenar, y cómo encadenarlas en una consulta legible.'
+intro: '<b>LINQ</b> (Language Integrated Query) es un conjunto de métodos para trabajar con colecciones como si escribieras una consulta: «de estos libros, los cortos, ordenados por año, solo el título». Llegó en C# 3 (2007) y cambió la forma de escribir C#.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="14/filtrar" />
+
+| Método | Qué hace | Ejemplo |
+|---|---|---|
+| `Where` | Deja los elementos que cumplen la condición | `Where(l => l.Paginas < 300)` |
+| `Select` | Transforma cada elemento en otra cosa | `Select(l => l.Titulo)` |
+| `OrderBy` / `OrderByDescending` | Ordena por una clave | `OrderBy(l => l.Anio)` |
+| `ThenBy` / `ThenByDescending` | Desempata por otra clave | `ThenBy(l => l.Titulo)` |
+| `Take` / `Skip` | Los primeros n / todos menos los primeros n | `Take(3)` |
+| `Distinct` | Quita repetidos | `Distinct()` |
+
+Cada método devuelve otro `IEnumerable<T>`, así que se **encadenan**: el resultado de `Where` entra a `OrderByDescending`, y ese a `Select`. Se lee de arriba abajo, como una receta.
+
+`Select` tiene una versión con índice: `Select((l, i) => …)` recibe también la posición.
+
+<Nota titulo="Un ThenBy, no dos OrderBy">
+  `OrderBy(a).OrderBy(b)` ordena por `b` y descarta el primer orden. Para ordenar por año y, a igual año, por título, se usa `OrderBy(año).ThenBy(título)`.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="fpo-predice"
+    ejemplo="14/filtrar"
+    explicacion="Solo dos libros tienen menos de 300 páginas. Al ordenar por año, los dos de 1963 se desempatan por título. El último bloque filtra los anteriores a 1965 y los ordena de más a menos páginas."
+  />
+  <Opciones
+    id="fpo-select"
+    pregunta="¿Qué devuelve <code>libros.Select(l =&gt; l.Paginas)</code>?"
+    opciones={['Los libros con páginas', 'Un <code>IEnumerable&lt;int&gt;</code> con el número de páginas de cada libro', 'La suma de páginas', 'Un solo número']}
+    correcta={1}
+    explicacion="<code>Select</code> transforma cada elemento: de cada libro sale un número. Para sumar, <code>Sum</code>."
+  />
+</Ejercicios>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 05 · Línea de ensamblaje · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Work+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Línea de ensamblaje: el código entra como texto y sale como instrucciones, estación por estación. */
+  :root {
+    --fondo: #151515; --superficie: #1d1d1d; --superficie-2: #272727; --hundido: rgba(0, 0, 0, .35);
+    --borde: rgba(255, 204, 0, .12); --borde-fuerte: rgba(255, 204, 0, .3);
+    --texto: #f1efe8; --texto-2: #c2bfb4; --texto-3: #8a877d;
+    --l1: #ffcc00; --l2: #4ab3ff; --l3: #c09cff; --acento: #ffcc00; --sobre-acento: #151515;
+    --ok: #7ee08a; --mal: #ff7a5c; --c-analogia: #4ab3ff; --c-capo: #c09cff; --c-nuevo: #ffcc00;
+    --fuente-titulo: 'Oswald', sans-serif; --fuente-texto: 'Work Sans', sans-serif; --fuente-mono: 'Space Mono', monospace;
+    --radio: 2px; --radio-chico: 2px; --titulo-espaciado: .01em;
+    --mapa-fondo: #181818; --mapa-enlace: #3a3a3a; --mapa-nodo: #222; --mapa-nodo-borde: #ffcc00;
+    --mapa-paquete: #ffcc00; --sobre-paquete: #151515;
+    --codigo-fondo: #101010; --k: #ffcc00; --t: #4ab3ff; --s: #9be07f; --n: #ff8c5c; --c: #6d6a62; --m: #c09cff;
+    --franja: #ffcc00;
+  }
+  [data-tema="claro"] {
+    --fondo: #ecebe7; --superficie: #f8f7f4; --superficie-2: #dedcd6; --hundido: rgba(0, 0, 0, .05);
+    --borde: rgba(0, 0, 0, .12); --borde-fuerte: rgba(0, 0, 0, .28);
+    --texto: #1a1a1a; --texto-2: #454540; --texto-3: #77746c;
+    --l1: #e0a800; --l2: #0b6fc2; --l3: #6a46d6; --acento: #1a1a1a; --sobre-acento: #ffcc00;
+    --ok: #217a33; --mal: #c23a1d; --c-analogia: #0b6fc2; --c-capo: #6a46d6; --c-nuevo: #b58900;
+    --mapa-fondo: #f4f3ef; --mapa-enlace: #c9c6bd; --mapa-nodo: #ffffff; --mapa-nodo-borde: #1a1a1a;
+    --mapa-paquete: #e0a800; --sobre-paquete: #1a1a1a;
+    --codigo-fondo: #fbfaf7; --k: #8a5a00; --t: #0b6fc2; --s: #3f7a12; --n: #c2410c; --c: #9a978e; --m: #6a46d6;
+    --franja: #1a1a1a;
+  }
+  h1, h2, .marca-nombre, .viaje-cabeza h3 { text-transform: uppercase; }
+  [data-tema="claro"] .portada h1 em { color: #1a1a1a; background: var(--l1); padding: 0 8px; }
+  .portada::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(-45deg, var(--franja) 0 14px, transparent 14px 28px); opacity: .85; }
+  .viaje { border-top: 8px solid; border-image: repeating-linear-gradient(-45deg, var(--franja) 0 12px, var(--fondo) 12px 24px) 8; }
+  .enlace { stroke-width: 14; stroke: var(--mapa-enlace); }
+  .cinta { stroke-width: 14; stroke: var(--texto-3); stroke-dasharray: 3 9; fill: none; opacity: .5; }
+  .ruta { stroke-width: 4; }
+  .rodillo { fill: var(--mapa-fondo); stroke: var(--texto-3); stroke-width: 1.5; }
+  .numero { font: 700 11px var(--fuente-mono); fill: var(--sobre-acento); text-anchor: middle; dominant-baseline: central; }
+  .numero-fondo { fill: var(--acento); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'recta', trazo: 'recta', nodo: 'caja', radioNodo: 2, paquete: 'cuadro', lema: 'Fábrica de programas',
+    titular: 'Mira cómo <em>se fabrica</em> un programa en C#',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="24" width="36" height="8" rx="4" fill="none" stroke="var(--texto)" stroke-width="2"/>
+      <circle cx="8" cy="28" r="1.8" fill="var(--texto)"/><circle cx="20" cy="28" r="1.8" fill="var(--texto)"/><circle cx="32" cy="28" r="1.8" fill="var(--texto)"/>
+      <rect x="13" y="8" width="14" height="13" fill="var(--l1)" stroke="var(--texto)" stroke-width="1.6"/></svg>`,
+    despues({ svg, pos, el, gsap, reducido, ORDEN, capaFondo }) {
+      const y = pos.fuente[1];
+      const cinta = el('path', { class: 'cinta', d: `M20,${y} H780` }, svg.querySelector('.capa-enlaces'));
+      for (let x = 30; x <= 770; x += 46) el('circle', { class: 'rodillo', cx: x, cy: y + 14, r: 4 }, capaFondo);
+      ORDEN.forEach((k, i) => {
+        const g = svg.querySelector(`.nodo-${k}`);
+        el('circle', { class: 'numero-fondo', cx: -38, cy: -26, r: 9 }, g);
+        el('text', { class: 'numero', x: -38, y: -26 }, g).textContent = i + 1;
+      });
+      if (!reducido) gsap.to(cinta, { strokeDashoffset: -24, duration: .6, repeat: -1, ease: 'none' });
+    },
+    portada({ capa, gsap, reducido }) {
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice">
+        <g opacity=".5"><path d="M760 430 H1220" stroke="var(--borde-fuerte)" stroke-width="22"/>
+        ${[0, 1, 2, 3].map((i) => `<rect class="caja" x="${780 + i * 120}" y="380" width="46" height="40" fill="none" stroke="var(--acento)" stroke-width="2"/>`).join('')}</g></svg>`;
+      if (!reducido) gsap.to(capa.querySelectorAll('.caja'), { x: 120, duration: 2.4, repeat: -1, ease: 'none' });
+    },
+  };
+</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>

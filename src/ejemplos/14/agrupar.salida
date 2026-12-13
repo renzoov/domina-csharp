@@ -1,0 +1,13 @@
+Lima: S/ 255 (ventas: 3)
+Cusco: S/ 230 (ventas: 2)
+Arequipa: S/ 60 (ventas: 1)
+--
+Total: 545
+Promedio: 90.83
+Mayor: Chocolate
+¿Alguna de más de 100? True
+¿Todas de más de 40? True
+--
+Café: 3
+Té: 1
+Chocolate: 2

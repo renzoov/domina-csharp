@@ -1,0 +1,18 @@
+{
+  "numero": 42,
+  "cliente": "Ada",
+  "lineas": [
+    {
+      "producto": "Caf\u00E9",
+      "cantidad": 2,
+      "precio": 12.5
+    },
+    {
+      "producto": "Pan",
+      "cantidad": 6,
+      "precio": 0.4
+    }
+  ],
+  "estado": 1
+}
+Ada: 27.4

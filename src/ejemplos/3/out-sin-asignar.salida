@@ -1,0 +1,1 @@
+(4,9): error CS0177: Es necesario asignar el parámetro 'posicion' out antes de que el control abandone el método actual

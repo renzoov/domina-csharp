@@ -1,0 +1,53 @@
+---
+titulo: SIMD
+linea: lenguaje
+seccion: alto-rendimiento
+tema: simd
+minutos: 8
+resumen: 'Una instrucción, varios datos: Vector128, Vector256 y Vector<T> para procesar 4, 8 o más números a la vez, el patrón de bucle vectorizado con resto, y TensorPrimitives, que ya lo hace por ti.'
+intro: 'Los procesadores modernos tienen registros de 128, 256 o 512 bits capaces de sumar 4, 8 o 16 números <b>en una sola instrucción</b>. Se llama SIMD (Single Instruction, Multiple Data), y C# permite usarlo directamente.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="20/simd" />
+
+- `Vector128<float>` guarda 4 `float` (4 × 32 bits = 128). `va + vb` hace las 4 sumas en una instrucción.
+- El patrón de un bucle vectorizado: avanzar de a 4 (o de a 8 con `Vector256`) mientras alcance, y procesar uno por uno los que **sobran** al final.
+- `Vector128.Sum` suma los elementos de un vector al terminar.
+
+| Tipo | Ancho | `float` por vector |
+|---|---|---|
+| `Vector128<T>` | 128 bits | 4 |
+| `Vector256<T>` | 256 bits (AVX2) | 8 |
+| `Vector512<T>` | 512 bits (AVX-512) | 16 |
+| `Vector<T>` | El mayor que tenga el procesador | Depende |
+
+`Vector128.IsHardwareAccelerated` dice si hay soporte real; si no, el código funciona igual, pero sin la ganancia.
+
+<Nuevo version=".NET 11" titulo="Más SIMD">
+  .NET 11 sube la base de x64 a x86-64-v2, agrega nuevas APIs SIMD y aprovecha FP16 por hardware. Además, muchas operaciones de la biblioteca (`IndexOf`, `Sum`, `SequenceEqual`) ya están vectorizadas: usarlas es la forma más simple de aprovechar SIMD.
+</Nuevo>
+
+<Nota titulo="Antes de escribirlo a mano">
+  `System.Numerics.Tensors.TensorPrimitives` (un paquete de NuGet) trae `Sum`, `Dot`, `CosineSimilarity` y decenas de operaciones sobre spans, vectorizadas para cada procesador. Escribir SIMD a mano vale la pena solo para algoritmos propios en código muy caliente.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="simd-predice"
+    ejemplo="20/simd"
+    explicacion="La suma vectorial suma elemento a elemento. El producto punto de 1..16 por 0.5 es la mitad de 136: 68. La suma vectorizada de 1..16 da 136."
+  />
+  <Opciones
+    id="simd-resto"
+    pregunta="Procesas un arreglo de 10 <code>float</code> con <code>Vector128</code>. ¿Cuántos elementos quedan para el bucle final, uno por uno?"
+    opciones={['0', '2', '4', '10']}
+    correcta={1}
+    explicacion="Dos vueltas vectoriales procesan 8; quedan 2 para el bucle escalar."
+  />
+</Ejercicios>

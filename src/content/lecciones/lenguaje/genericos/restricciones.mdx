@@ -1,0 +1,50 @@
+---
+titulo: Restricciones
+linea: lenguaje
+seccion: genericos
+tema: restricciones
+minutos: 9
+resumen: 'where T : … para exigir capacidades a un parámetro de tipo: interfaces, clase base, class, struct, new(), notnull, y qué permite cada una dentro del código genérico.'
+intro: 'Dentro de un método genérico, de <code>T</code> no se sabe nada: podría ser cualquier tipo. Si quieres comparar dos <code>T</code>, tienes que exigir que se puedan comparar. Para eso están las <b>restricciones</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejemplo id="11/restricciones" />
+
+`where T : IComparable<T>` dice «`T` tiene que implementar `IComparable<T>`». A cambio, dentro del método puedes llamar a `a.CompareTo(b)`. Funciona con `int`, `string`, `DateTime` y cualquier tipo que se pueda comparar.
+
+| Restricción | Exige | Permite |
+|---|---|---|
+| `where T : IInterfaz` | Implementar la interfaz | Usar sus miembros |
+| `where T : ClaseBase` | Heredar de esa clase | Usar sus miembros |
+| `where T : class` | Ser un tipo por referencia | Comparar con `null`, usar `T?` como referencia anulable |
+| `where T : struct` | Ser un tipo por valor no anulable | Usar `T?` como `Nullable<T>` |
+| `where T : new()` | Tener un constructor sin parámetros | Escribir `new T()` |
+| `where T : notnull` | No ser un tipo anulable | — |
+
+Se pueden combinar: `where T : class, IEntidad` (la de `class` o `struct` va primero, y `new()` al final).
+
+<Ejemplo id="11/restriccion-error" />
+
+Si el tipo no cumple la restricción, el error aparece donde se usa el método, con un mensaje que dice qué falta.
+
+<Ejercicios>
+  <Detective
+    id="res-detective"
+    ejemplo="11/restriccion-error"
+    pregunta="¿Qué dice el error?"
+    opciones={['Que <code>Mayor</code> no existe', 'Que <code>object</code> no implementa <code>IComparable&lt;object&gt;</code>, como exige la restricción', 'Que faltan argumentos', 'Que <code>object</code> no se puede crear con <code>new</code>']}
+    correcta={1}
+    explicacion="Dos <code>object</code> no tienen un orden. La restricción impide llamar al método con tipos que no se pueden comparar."
+  />
+  <Opciones
+    id="res-new"
+    pregunta="¿Qué restricción necesitas para poder escribir <code>new T()</code> dentro de un método genérico?"
+    opciones={['<code>where T : class</code>', '<code>where T : new()</code>', '<code>where T : struct</code>', 'Ninguna']}
+    correcta={1}
+    explicacion="<code>new()</code> exige un constructor público sin parámetros."
+  />
+</Ejercicios>

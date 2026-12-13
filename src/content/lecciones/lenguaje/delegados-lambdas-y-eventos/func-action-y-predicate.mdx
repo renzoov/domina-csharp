@@ -1,0 +1,44 @@
+---
+titulo: '`Func`, `Action` y `Predicate`'
+linea: lenguaje
+seccion: delegados-lambdas-y-eventos
+tema: func-action-y-predicate
+minutos: 8
+resumen: 'Los delegados genéricos de .NET que evitan declarar los tuyos: Func para métodos que devuelven algo, Action para los que no, Predicate para condiciones, y funciones que devuelven funciones.'
+intro: 'Declarar un tipo delegado para cada firma (<code>Operacion</code>, <code>Aviso</code>, <code>Filtro</code>…) se vuelve tedioso. .NET trae delegados genéricos que cubren casi todos los casos, y son los que vas a ver en todas partes.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="12/func-action" />
+
+| Delegado | Firma | Ejemplo |
+|---|---|---|
+| `Func<TResult>` | Sin parámetros, devuelve `TResult` | `Func<string>` |
+| `Func<T1, …, TResult>` | Hasta 16 parámetros; **el último tipo es el retorno** | `Func<int, int, int>` |
+| `Action` | Sin parámetros, no devuelve nada | `Action` |
+| `Action<T1, …>` | Hasta 16 parámetros, no devuelve nada | `Action<string>` |
+| `Predicate<T>` | Un parámetro, devuelve `bool` | `Predicate<int>` |
+
+`Predicate<T>` es equivalente a `Func<T, bool>`, pero viene de antes y solo lo usan algunos métodos como `List.FindAll`. LINQ usa `Func<T, bool>`.
+
+## Funciones que devuelven funciones
+
+`Componer` recibe dos funciones y devuelve **una nueva** que aplica la primera y después la segunda. Una función que recibe o devuelve funciones se llama **de orden superior**, y es la base del estilo funcional (sección 17).
+
+<Ejercicios>
+  <PrediceSalida
+    id="func-predice"
+    ejemplo="12/func-action"
+    explicacion="2 + 3 = 5, el saludo es «hola» y 4 es par. <code>FindAll</code> filtra los pares. La composición suma 1 y después multiplica por 10: (4 + 1) × 10 = 50."
+  />
+  <Opciones
+    id="func-tipo"
+    pregunta="¿Qué tipo tiene un método que recibe un <code>string</code> y un <code>int</code> y devuelve un <code>bool</code>?"
+    opciones={['<code>Func&lt;bool, string, int&gt;</code>', '<code>Func&lt;string, int, bool&gt;</code>', '<code>Action&lt;string, int, bool&gt;</code>', '<code>Predicate&lt;string, int&gt;</code>']}
+    correcta={1}
+    explicacion="En <code>Func</code>, los parámetros van primero y el tipo de retorno al final."
+  />
+</Ejercicios>

@@ -1,0 +1,56 @@
+---
+titulo: Colecciones inmutables y frozen
+linea: lenguaje
+seccion: colecciones
+tema: colecciones-inmutables-y-frozen
+minutos: 9
+resumen: 'Cuando una colección no debe cambiar: vistas de solo lectura, colecciones inmutables que devuelven una copia nueva en cada cambio, y colecciones frozen, optimizadas para leer muchas veces.'
+intro: 'Si un método devuelve tu lista interna, quien la recibe puede vaciarla. Si varios hilos leen y escriben la misma colección, se corrompe. Una colección que no puede cambiar elimina de raíz esos dos problemas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="4/inmutables" />
+
+## Tres niveles de «no cambiar»
+
+**De solo lectura** (`IReadOnlyList<T>`, `AsReadOnly()`): una **vista** que no tiene métodos para modificar. Pero la lista de abajo sigue existiendo, y quien la tenga puede cambiarla; la vista mostrará el cambio. Sirve para no dejar que otro código modifique lo tuyo.
+
+**Inmutable** (`ImmutableList<T>`, `ImmutableDictionary<TClave, TValor>`…): nunca cambia. `Add` no modifica la colección: devuelve **otra** con el elemento agregado, y la original queda igual (por eso, en el ejemplo, `original` sigue teniendo 3). Se pueden compartir entre hilos sin ningún cuidado.
+
+**Frozen** (`FrozenDictionary`, `FrozenSet`): inmutable, y además **optimizada para leer**. Crearla es más lento, porque analiza los datos para elegir la mejor estructura; a cambio, cada búsqueda es más rápida que en un `Dictionary` normal.
+
+| | Puede cambiar | Compartir entre hilos | Ideal para |
+|---|---|---|---|
+| `List<T>`, `Dictionary` | Sí | No sin cuidado | Lo de todos los días |
+| `IReadOnlyList<T>` (vista) | Por debajo, sí | No | Devolver datos sin dejar que los modifiquen |
+| `ImmutableList<T>` | No: cada cambio da otra | Sí | Estados que evolucionan en copias |
+| `FrozenDictionary` | No | Sí | Tablas que se crean una vez y se consultan millones |
+
+<Nuevo version=".NET 8" titulo="Frozen collections">
+  `System.Collections.Frozen` llegó en .NET 8. Es perfecto para datos de configuración o tablas fijas (códigos de país, rutas, palabras reservadas) que se cargan al arrancar y se leen durante todo el programa.
+</Nuevo>
+
+<Nota titulo="Inmutable no es gratis">
+  Una `ImmutableList<T>` no copia todo en cada `Add`: comparte por dentro la mayor parte de su estructura con la versión anterior (es un árbol). Aun así, cada operación es más lenta que en una `List<T>`. Úsalas cuando la seguridad de no cambiar vale más que la velocidad de cada operación.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="inm-add"
+    pregunta="<code>var b = a.Add(5);</code> con <code>a</code> de tipo <code>ImmutableList&lt;int&gt;</code>. ¿Qué pasa con <code>a</code>?"
+    opciones={['Ahora tiene el 5', 'No cambia: <code>b</code> es una lista nueva con el 5', 'Queda vacía', 'Se lanza una excepción']}
+    correcta={1}
+    explicacion="Las colecciones inmutables nunca cambian. Cada operación que «modifica» devuelve una colección nueva."
+  />
+  <Opciones
+    id="inm-frozen"
+    pregunta="Al arrancar, tu programa carga una tabla de 5 000 códigos postales que después se consulta millones de veces y nunca cambia. ¿Qué colección conviene?"
+    opciones={['<code>List&lt;T&gt;</code>', '<code>ImmutableList&lt;T&gt;</code>', '<code>FrozenDictionary</code>', '<code>Queue&lt;T&gt;</code>']}
+    correcta={2}
+    explicacion="Se crea una sola vez y se lee muchísimo: justo el caso para el que está optimizada <code>FrozenDictionary</code>."
+  />
+</Ejercicios>

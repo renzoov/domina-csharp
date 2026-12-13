@@ -1,0 +1,94 @@
+---
+titulo: Compilado, interpretado y máquina virtual
+linea: por-dentro
+seccion: el-viaje-completo
+tema: compilado-interpretado-y-maquina-virtual
+minutos: 11
+resumen: 'Las tres formas de ejecutar un lenguaje (compilar antes, interpretar, máquina virtual con JIT), dónde queda .NET entre C, Python y Java, y las variantes de .NET: JIT por niveles, ReadyToRun, Native AOT y WebAssembly.'
+intro: '«¿C# es compilado o interpretado?» La respuesta corta es: las dos cosas, y ninguna del todo. Para entenderla hay que ver las tres grandes formas de ejecutar un programa y qué gana y qué pierde cada una.'
+---
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+## Tres formas de ejecutar un programa
+
+**Compilar antes (AOT).** Un compilador traduce todo el programa a código máquina de un procesador y un sistema concretos, y te da un ejecutable. Es lo que hacen C, C++, Rust y Go. Arranca al instante y corre rápido, pero hay que compilar una versión para cada plataforma.
+
+**Interpretar.** Un programa, el intérprete, lee tu código y lo va ejecutando él mismo, instrucción por instrucción. Así nacieron Python, Ruby y JavaScript. Es muy flexible (puedes cambiar el código mientras corre) y portable, pero cada instrucción paga el costo de que el intérprete la entienda.
+
+**Máquina virtual con JIT.** Un compilador traduce el código a un lenguaje intermedio, pensado para una máquina que no existe: la **máquina virtual**. Al ejecutar, un JIT traduce ese intermedio al código máquina real. Es el camino de Java (con su *bytecode*) y de .NET (con el IL).
+
+<Analogia titulo="Tres formas de leer un libro en otro idioma">
+  Compilar antes es comprar la traducción impresa: lista para leer, pero hace falta una edición por idioma. Interpretar es leer con un intérprete al lado que traduce cada frase en voz alta, cada vez. El JIT es un intérprete que, la primera vez que traduce un capítulo, lo anota, y las siguientes veces te pasa la nota.
+  <Fragment slot="rompe">
+    Un traductor humano no mejora la traducción mientras lees. El JIT sí: si un capítulo se lee mucho, lo retraduce con más cuidado (lo optimiza) usando lo que aprendió de cómo lo lees.
+  </Fragment>
+</Analogia>
+
+| | Compilado antes | Interpretado | Máquina virtual + JIT |
+|---|---|---|---|
+| Ejemplos | C, C++, Rust, Go | Python (CPython), Ruby | Java, C#, F# |
+| Qué distribuyes | Un ejecutable por plataforma | El código fuente | Un archivo intermedio (`.dll`, `.class`) |
+| Arranque | Instantáneo | Rápido | Paga la traducción de cada método |
+| Velocidad sostenida | Muy alta | Baja | Muy alta |
+| Necesita instalado | Nada | El intérprete | El runtime |
+
+## ¿Qué es la «máquina virtual» de .NET?
+
+No es una computadora emulada como VirtualBox. Es una **especificación**: el estándar ECMA-335 describe una máquina imaginaria con una **pila de evaluación**, un conjunto de instrucciones (el IL), un sistema de tipos y reglas de seguridad. El CLR es una implementación de esa especificación.
+
+El IL de `a + b` se ve así:
+
+```
+ldarg.0     // apila el primer argumento
+ldarg.1     // apila el segundo
+add         // saca los dos, los suma, apila el resultado
+ret         // devuelve lo que está arriba de la pila
+```
+
+La máquina del IL no tiene registros: todo pasa por una pila. Eso hace que el IL sea simple y no dependa de cuántos registros tenga cada procesador. Es el JIT quien decide qué registros usar en la CPU real, como viste en la lección anterior con `lea eax, [rcx+rdx]`.
+
+## Las variantes de .NET
+
+.NET no se queda en un solo punto de la tabla:
+
+- **JIT por niveles** (lo normal): IL compilado al ejecutar, primero rápido (Tier 0) y después optimizado (Tier 1) con PGO dinámico.
+- **ReadyToRun**: el `.dll` lleva, además del IL, código máquina precompilado. Arranca más rápido, y el JIT puede reemplazarlo después por una versión mejor. Las librerías del propio .NET vienen así.
+- **Native AOT**: todo compilado antes, a un ejecutable nativo sin JIT. Ideal para herramientas de consola, funciones en la nube y contenedores chicos.
+- **WebAssembly**: en el navegador (como el editor de este sitio), el runtime está compilado a WebAssembly y el IL se interpreta, o se compila antes a WebAssembly.
+- **Interpretado**: en iOS, donde Apple no permite generar código al ejecutar, .NET usa compilación previa o un intérprete.
+
+<Nota titulo="Entonces, ¿compilado o interpretado?">
+  La respuesta precisa: C# se **compila** a IL, y el IL normalmente se **compila otra vez** a código máquina con un JIT. Casi nunca se interpreta. Por eso C# está en la liga de velocidad de Java y Go, muy por encima de Python o Ruby.
+</Nota>
+
+<BajoElCapo titulo="El intérprete que .NET casi no usa">
+  CoreCLR, el runtime de escritorio y servidores, no tiene intérprete: todo método pasa por el JIT antes de ejecutarse, aunque sea en Tier 0. Mono, el otro runtime que hoy vive dentro de .NET, sí trae uno, y es el que se usa en WebAssembly. Lo verás en la sección 27.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="maq-python"
+    pregunta="¿Cuál de estas afirmaciones sobre C# es correcta?"
+    opciones={['Se interpreta línea por línea, como Python', 'Se compila a IL y el IL, en general, se compila a código máquina con un JIT al ejecutar', 'Se compila directamente a código máquina, como C', 'Se ejecuta dentro de una computadora emulada, como VirtualBox']}
+    correcta={1}
+    explicacion="Dos compilaciones: Roslyn a IL y el JIT a código máquina. Native AOT es la excepción que hace las dos al publicar."
+  />
+  <Opciones
+    id="maq-aot"
+    pregunta="Escribes una herramienta de consola que se ejecuta miles de veces al día y termina en milisegundos. ¿Qué opción de .NET reduce más el tiempo de arranque?"
+    opciones={['JIT por niveles', 'Native AOT', 'Interpretar el IL', 'Compilar en modo Debug']}
+    correcta={1}
+    explicacion="Con Native AOT no hay nada que traducir al arrancar: el ejecutable ya trae el código máquina. Para programas cortos y frecuentes, el arranque es casi todo el tiempo."
+  />
+  <Ordena
+    id="maq-il"
+    pregunta="Ordena las instrucciones de IL que calculan y devuelven <code>a + b</code>."
+    elementos={['<code>ldarg.0</code>', '<code>ldarg.1</code>', '<code>add</code>', '<code>ret</code>']}
+    explicacion="Primero se apilan los dos argumentos, después <code>add</code> los saca y apila la suma, y <code>ret</code> devuelve lo que quedó arriba."
+  />
+</Ejercicios>

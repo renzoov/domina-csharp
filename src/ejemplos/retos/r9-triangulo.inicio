@@ -1,0 +1,5 @@
+(int, int, int)[] triangulos = [(3, 3, 3), (3, 4, 5), (5, 5, 8), (0, 2, 2), (2, 5, 2)];
+foreach (var t in triangulos)
+    Console.WriteLine($"{t} → {Clasificar(t)}");
+
+string Clasificar((int, int, int) lados) => "";

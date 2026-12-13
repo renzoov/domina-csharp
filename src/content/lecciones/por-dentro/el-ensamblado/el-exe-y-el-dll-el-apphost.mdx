@@ -1,0 +1,71 @@
+---
+titulo: 'El .exe y el .dll: el apphost'
+linea: por-dentro
+seccion: el-ensamblado
+tema: el-exe-y-el-dll-el-apphost
+minutos: 8
+resumen: 'Por qué dotnet build produce un .exe y un .dll: el apphost es un pequeño ejecutable nativo que arranca el runtime, la cadena dotnet → hostfxr → hostpolicy → coreclr, y las formas de publicar (dependiente del framework, autocontenida, archivo único, Native AOT).'
+intro: 'Compila una app de consola y mira la carpeta: hay un <code>Saludo.exe</code> y un <code>Saludo.dll</code>. ¿Cuál es el programa? Los dos, a su manera: tu código está en el <code>.dll</code>, y el <code>.exe</code> es solo el que lo arranca.'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+## La carpeta de salida
+
+`dotnet build -c Release` de una app de consola recién creada, con el SDK 11.0.101 en Windows:
+
+```text
+   412  Saludo.deps.json
+  4608  Saludo.dll                ← tu código: IL y metadatos
+ 73728  Saludo.exe                ← el apphost: código nativo
+ 11576  Saludo.pdb                ← símbolos para depurar
+   342  Saludo.runtimeconfig.json ← qué runtime necesita
+```
+
+Tu programa entero ocupa **4,5 KB** en el `.dll`. El `.exe` es 16 veces más grande y no tiene nada tuyo: es el **apphost**, un ejecutable nativo genérico al que el SDK le escribe adentro el nombre de tu `.dll`.
+
+## Cómo arranca
+
+Al ejecutar `Saludo.exe` (o `dotnet Saludo.dll`):
+
+1. **El apphost** (o `dotnet.exe`, el *muxer*) busca dónde está instalado .NET.
+2. **`hostfxr`** lee `Saludo.runtimeconfig.json`, ve que pide `Microsoft.NETCore.App 11.0`, y elige la versión instalada adecuada.
+3. **`hostpolicy`** lee `Saludo.deps.json` y arma la lista de ensamblados que el programa puede cargar.
+4. **`coreclr`** (el runtime) se inicializa, carga `Saludo.dll` y llama a su punto de entrada.
+
+Todo esto toma unas decenas de milisegundos, antes de que corra tu primera línea.
+
+<BajoElCapo titulo="¿Para qué el .exe?">
+  Antes de .NET Core 3.0 había que ejecutar `dotnet Saludo.dll`. El apphost existe para que tu programa parezca un ejecutable normal: se puede abrir con doble clic, tener su ícono, aparecer con su nombre en el administrador de tareas. En Linux y macOS el apphost es un ejecutable sin extensión.
+</BajoElCapo>
+
+## Formas de publicar
+
+| Modo | Qué se entrega | Necesita .NET instalado |
+|---|---|---|
+| Dependiente del framework (por defecto) | Tu `.dll` + apphost | Sí |
+| Autocontenida (`--self-contained`) | Tu app + todo el runtime (~70 MB) | No |
+| Archivo único (`-p:PublishSingleFile=true`) | Un solo ejecutable que lleva todo adentro | Según el modo |
+| Native AOT (`-p:PublishAot=true`) | Código máquina, sin JIT ni IL | No |
+
+<Nota titulo="Native AOT">
+  Con Native AOT ya no hay IL ni JIT: el compilador ILC traduce todo a código máquina al publicar. Arranca al instante y ocupa poco, a cambio de restricciones (nada de cargar código al ejecutar, reflexión limitada). Se ve en detalle en la sección 27.
+</Nota>
+
+<Ejercicios>
+  <Ordena
+    id="host-orden"
+    pregunta="Ordena los componentes que intervienen al arrancar una app de .NET."
+    elementos={['Apphost (Saludo.exe)', 'hostfxr: elige la versión del runtime', 'hostpolicy: arma la lista de dependencias', 'coreclr: carga Saludo.dll y llama a Main']}
+  />
+  <Opciones
+    id="host-codigo"
+    pregunta="¿Dónde está tu código C# compilado?"
+    opciones={['En Saludo.exe', 'En Saludo.dll, como IL', 'En Saludo.pdb', 'En runtimeconfig.json']}
+    correcta={1}
+    explicacion="El .exe es el apphost genérico; tu código está en el .dll."
+  />
+</Ejercicios>

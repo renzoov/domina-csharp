@@ -1,0 +1,54 @@
+---
+titulo: Indexadores de extensión
+linea: lenguaje
+seccion: extensiones
+tema: indexadores-de-extension
+minutos: 7
+resumen: 'C# 15 agrega indexadores a los bloques extension: secuencias con [i], indexadores con varios parámetros o con texto, y por qué el indexador propio de un tipo tapa a los de extensión.'
+intro: 'Lo último que faltaba: los corchetes. Con C# 15, un bloque <code>extension</code> puede declarar indexadores, así que puedes escribir <code>secuencia[3]</code> o <code>tablero["b3"]</code> sobre tipos que no son tuyos.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejemplo id="13/indexador-extension" />
+
+Un indexador de extensión se declara como uno normal (sección 6), con `this[…]`, dentro de un bloque `extension`:
+
+- `IEnumerable<T>` no tiene indexador: ahora `cuadrados[3]` llama a `ElementAt(3)`. Con un parámetro `Index`, también funciona `[^1]`.
+- `Tablero` recibe dos indexadores: uno con fila y columna, y otro con el nombre de la casilla.
+
+<Nuevo version="C# 15" titulo="Indexadores de extensión">
+  Llegaron en C# 15 con .NET 11 y completan los bloques `extension` de C# 14: métodos, propiedades, miembros estáticos, operadores y ahora indexadores.
+</Nuevo>
+
+## El indexador propio gana
+
+<Ejemplo id="13/indexador-oculto" />
+
+`string` ya tiene un indexador, `this[int]`. Aunque el de extensión acepta dos números, el compilador encuentra primero el del tipo, ve que no acepta dos argumentos y da error: no sigue buscando extensiones. Es la misma regla que con los métodos: lo que declara el tipo tiene prioridad.
+
+<Nota titulo="Ojo con el costo" tipo="cuidado">
+  `cuadrados[3]` parece barato, pero sobre un `IEnumerable<T>` cualquiera recorre la secuencia desde el principio hasta la posición 3, cada vez. En un bucle `for` con `secuencia[i]`, eso es cuadrático. Un indexador sugiere acceso directo: úsalo en extensiones solo cuando el acceso sea razonablemente rápido, o deja claro el costo.
+</Nota>
+
+<Ejercicios>
+  <Detective
+    id="ie-detective"
+    ejemplo="13/indexador-oculto"
+    pregunta="¿Por qué no compila, si el indexador de extensión acepta dos enteros?"
+    opciones={['Porque los indexadores de extensión no existen', 'Porque <code>string</code> tiene su propio indexador, que tapa a los de extensión aunque no acepte esos argumentos', 'Porque falta un <code>using</code>', 'Porque <code>Substring</code> no existe']}
+    correcta={1}
+    explicacion="Los miembros propios del tipo se buscan primero. Al encontrar el indexador de <code>string</code>, el compilador no mira las extensiones."
+  />
+  <Opciones
+    id="ie-costo"
+    pregunta="¿Qué problema tiene recorrer un <code>IEnumerable&lt;T&gt;</code> de 10 000 elementos con <code>for (i…) secuencia[i]</code>, usando el indexador de extensión con <code>ElementAt</code>?"
+    opciones={['Ninguno', 'Cada acceso recorre la secuencia desde el principio: son unos 50 millones de pasos en vez de 10 000', 'No compila', 'Lanza una excepción']}
+    correcta={1}
+    explicacion="<code>ElementAt</code> sobre una secuencia genérica avanza elemento por elemento. Un <code>foreach</code> la recorre una sola vez."
+  />
+</Ejercicios>

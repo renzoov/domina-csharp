@@ -1,0 +1,73 @@
+---
+titulo: 'Semántica: símbolos y tipos'
+linea: por-dentro
+seccion: roslyn
+tema: semantica-simbolos-y-tipos
+minutos: 9
+resumen: 'La fase que entiende qué significa cada nombre: la compilación con sus referencias, el modelo semántico, los símbolos (tipos, métodos, variables), la inferencia de var, la resolución de sobrecargas y los errores de tipos.'
+intro: 'El árbol dice que <code>lista.Count</code> es «un acceso a miembro». No dice qué es <code>lista</code>, ni si <code>Count</code> existe. Responder eso es el trabajo de la fase <b>semántica</b>, la más compleja del compilador.'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## La compilación
+
+Para entender un nombre, no alcanza con un archivo: `List<int>` está definida en otro ensamblado. Roslyn arma una **compilación** con todos los árboles del proyecto y las **referencias** (los `.dll` de .NET y de NuGet). Con eso construye una tabla de todos los tipos y miembros conocidos.
+
+## El modelo semántico
+
+Para este código:
+
+```csharp
+var lista = new List<int> { 1, 2 };
+var n = lista.Count;
+string s = n;
+```
+
+Preguntando al modelo semántico (`compilacion.GetSemanticModel(arbol)`) por cada variable y por el acceso a `Count`, Roslyn responde:
+
+```text
+lista: System.Collections.Generic.List<int>
+n: int
+s: string
+lista.Count: Property System.Collections.Generic.List<int>.Count en System.Private.CoreLib
+Program.cs(3,12): error CS0029: Cannot implicitly convert type 'int' to 'string'
+```
+
+- Cada nombre se **enlaza** (*binding*) a un **símbolo**: un tipo, un método, una propiedad, una variable local.
+- `var` se resuelve aquí: el tipo sale de la expresión de la derecha.
+- Las conversiones se comprueban: `int` a `string` no existe, y aparece **CS0029**.
+
+## Lo que decide esta fase
+
+- **Qué método se llama** entre sobrecargas (sección 3 del lenguaje): compara cada candidato con los argumentos y elige el mejor, o da error de ambigüedad.
+- **La inferencia de tipos** de genéricos y lambdas.
+- **El análisis de flujo**: variables sin asignar (CS0165), código inalcanzable, `return` faltante (CS0161), y el análisis de nulos.
+- **La exhaustividad** de los `switch` sobre uniones y jerarquías `closed` (CS8509).
+
+<BajoElCapo titulo="Casi todos los errores son de aquí">
+  Los errores de sintaxis son pocos (un `;` faltante, un paréntesis sin cerrar). La gran mayoría de los mensajes que ves (tipos incompatibles, miembros inexistentes, sobrecargas ambiguas, nulos) los produce la fase semántica. En el código de Roslyn, el *Binder* es, por lejos, la parte más grande.
+</BajoElCapo>
+
+<Nota titulo="Símbolos para herramientas">
+  «Ir a la definición», «Buscar todas las referencias» y «Renombrar» trabajan sobre símbolos, no sobre texto: renombrar un método `Sumar` no toca otro método `Sumar` de otra clase ni la palabra «Sumar» en un comentario.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="sem-var"
+    pregunta="¿En qué fase se decide que <code>var n = lista.Count;</code> declara un <code>int</code>?"
+    opciones={['Léxico', 'Sintaxis', 'Semántica', 'Emisión']}
+    correcta={2}
+    explicacion="Para saber el tipo hay que saber qué es <code>lista</code> y qué devuelve <code>Count</code>: eso es semántica."
+  />
+  <Opciones
+    id="sem-cs0029"
+    pregunta="<code>string s = 5;</code> da CS0029. ¿Qué fase lo detecta?"
+    opciones={['El léxico, porque 5 no es texto', 'El parser', 'La semántica, al comprobar que no hay conversión de int a string', 'El JIT']}
+    correcta={2}
+    explicacion="La línea es sintácticamente correcta; el problema está en los tipos."
+  />
+</Ejercicios>

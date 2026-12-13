@@ -1,0 +1,173 @@
+---
+// Buscador a página completa: la misma búsqueda de Pagefind que la barra lateral, pero con todos los
+// resultados, filtro por línea y la búsqueda en la dirección (/buscar?q=struct), para compartirla o
+// volver atrás. El índice se arma al compilar (npm run build); en `astro dev` avisa que falta.
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import Apoyo from '../components/Apoyo.astro';
+import { LINEAS } from '../data/temario';
+
+const FILTROS = [...LINEAS.map((l) => ({ valor: l.titulo, color: l.color })), { valor: 'Para el camino', color: 'var(--texto-3)' }];
+---
+<Base titulo="Buscador · domina.csharp" descripcion="Busca en todas las lecciones, retos y páginas de consulta del curso.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/buscar" />
+  <Apoyo titulo="Buscador" indexar={false} texto="Busca en las lecciones, los retos y las páginas de consulta. Sirve una palabra suelta (<i>struct</i>), un error (<i>CS0103</i>) o una pregunta corta (<i>qué hace el recolector de basura</i>).">
+    <form class="filtro grande" role="search" action="/buscar" data-bu-form>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      <input type="search" name="q" placeholder="¿Qué quieres encontrar?" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar en el curso" data-bu-q />
+    </form>
+    <div class="lineas" role="group" aria-label="Filtrar por línea">
+      <button type="button" aria-pressed="true" data-bu-linea="">Todo</button>
+      {FILTROS.map((f) => <button type="button" aria-pressed="false" data-bu-linea={f.valor} style={`--c:${f.color}`}>{f.valor}</button>)}
+    </div>
+    <p class="estado" role="status" data-bu-estado></p>
+    <ol class="resultados" data-bu-lista></ol>
+    <button type="button" class="boton mas" data-bu-mas hidden>Ver más resultados</button>
+    <noscript><p class="vacio">El buscador necesita JavaScript. Mientras tanto, el <a href="/glosario">Glosario</a> y el <a href="/lenguaje">temario</a> llevan a cada tema.</p></noscript>
+  </Apoyo>
+</Base>
+
+<script>
+  interface Sub { title: string; url: string; excerpt: string }
+  interface Dato { url: string; excerpt: string; meta: { title?: string; seccion?: string }; filters?: { linea?: string[] }; sub_results?: Sub[] }
+  interface Resultado { data(): Promise<Dato> }
+  interface Pagefind {
+    options(o: Record<string, unknown>): Promise<void>;
+    init(): void;
+    search(q: string, o?: Record<string, unknown>): Promise<{ results: Resultado[] } | null>;
+  }
+
+  const POR_PAGINA = 15;
+  const limpiar = (url: string) => url.replace(/\.html(?=#|$)/, '').replace(/\/index(?=#|$)/, '/');
+  const q = document.querySelector<HTMLInputElement>('[data-bu-q]')!;
+  const lista = document.querySelector<HTMLOListElement>('[data-bu-lista]')!;
+  const estado = document.querySelector<HTMLElement>('[data-bu-estado]')!;
+  const mas = document.querySelector<HTMLButtonElement>('[data-bu-mas]')!;
+  const colores = new Map([...document.querySelectorAll<HTMLElement>('[data-bu-linea]')].map((b) => [b.dataset.buLinea!, b.style.getPropertyValue('--c')]));
+
+  let linea = '';
+  let resultados: Resultado[] = [];
+  let mostrados = 0;
+  let turno = 0;
+
+  const pf: Promise<Pagefind | null> = (async () => {
+    try {
+      const url = '/pagefind/pagefind.js';
+      const m = (await import(/* @vite-ignore */ url)) as Pagefind;
+      await m.options({ excerptLength: 26 });
+      m.init();
+      return m;
+    } catch {
+      return null;
+    }
+  })();
+
+  function tarjeta(d: Dato): HTMLLIElement {
+    const li = document.createElement('li');
+    const l = d.filters?.linea?.[0] ?? '';
+    li.style.setProperty('--c', colores.get(l) || 'var(--l2)');
+    const a = document.createElement('a');
+    a.className = 'res';
+    a.href = limpiar(d.url);
+    const sec = document.createElement('span');
+    sec.className = 'r-sec';
+    // «El lenguaje · Sección 3 · Métodos»; las páginas de consulta dicen solo «Para el camino»
+    sec.textContent = [...new Set([l, d.meta.seccion].filter(Boolean))].join(' · ');
+    const t = document.createElement('span');
+    t.className = 'r-tit';
+    t.textContent = d.meta.title ?? limpiar(d.url);
+    const e = document.createElement('span');
+    e.className = 'r-ext';
+    e.innerHTML = d.excerpt; // ya viene escapado, con <mark> en las coincidencias
+    a.append(sec, t, e);
+    li.append(a);
+    const subs = (d.sub_results ?? [])
+      .filter((s) => s.url.includes('#') && s.title && s.title !== d.meta.title && !/#(letra-|[^#]*-titulo$)/.test(s.url))
+      .slice(0, 3);
+    if (subs.length) {
+      const ul = document.createElement('ul');
+      ul.className = 'r-subs';
+      for (const s of subs) {
+        const sli = document.createElement('li');
+        const sa = document.createElement('a');
+        sa.href = limpiar(s.url);
+        sa.textContent = s.title;
+        sli.append(sa);
+        ul.append(sli);
+      }
+      li.append(ul);
+    }
+    return li;
+  }
+
+  async function mostrarMas() {
+    const yo = turno;
+    const tanda = await Promise.all(resultados.slice(mostrados, mostrados + POR_PAGINA).map((r) => r.data()));
+    if (yo !== turno) return;
+    lista.append(...tanda.map(tarjeta));
+    mostrados += tanda.length;
+    mas.hidden = mostrados >= resultados.length;
+  }
+
+  async function buscar() {
+    const texto = q.value.trim();
+    const yo = ++turno;
+    // La búsqueda queda en la dirección, sin llenar el historial con cada letra
+    const u = new URL(location.href);
+    texto ? u.searchParams.set('q', texto) : u.searchParams.delete('q');
+    linea ? u.searchParams.set('linea', linea) : u.searchParams.delete('linea');
+    history.replaceState(null, '', u);
+    lista.replaceChildren();
+    mostrados = 0;
+    mas.hidden = true;
+    if (!texto) { estado.textContent = ''; return; }
+    const m = await pf;
+    if (yo !== turno) return;
+    if (!m) { estado.textContent = 'El buscador se arma al compilar el sitio (npm run build). En modo desarrollo todavía no existe.'; return; }
+    const r = await m.search(texto, linea ? { filters: { linea } } : {});
+    if (yo !== turno || !r) return;
+    resultados = r.results;
+    const n = resultados.length;
+    estado.textContent = n
+      ? `${n === 1 ? '1 resultado' : `${n} resultados`} para «${texto}»${linea ? ` en ${linea}` : ''}.`
+      : `Nada con «${texto}»${linea ? ` en ${linea}` : ''}. Prueba con otra palabra${linea ? ' o busca en todo' : ''}, o mira el Glosario.`;
+    await mostrarMas();
+  }
+
+  let espera: ReturnType<typeof setTimeout>;
+  q.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(buscar, 200); });
+  document.querySelector('[data-bu-form]')!.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(espera); void buscar(); });
+  mas.addEventListener('click', () => void mostrarMas());
+  const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-bu-linea]')];
+  const elegir = (valor: string) => {
+    linea = valor;
+    botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.buLinea === valor)));
+  };
+  botones.forEach((b) => b.addEventListener('click', () => { elegir(b.dataset.buLinea ?? ''); void buscar(); }));
+
+  // Al llegar con ?q=…&linea=…, busca de una vez
+  const p = new URLSearchParams(location.search);
+  if (p.get('linea') && botones.some((b) => b.dataset.buLinea === p.get('linea'))) elegir(p.get('linea')!);
+  if (p.get('q')) { q.value = p.get('q')!; void buscar(); }
+  q.focus();
+</script>
+
+<style>
+  .filtro.grande input { font-size: 1.08rem; min-height: 52px; }
+  .lineas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+  .lineas button { --c: var(--l2); min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borde-fuerte); background: var(--superficie-2); color: var(--texto-2); font: 600 0.82rem var(--cuerpo); cursor: pointer; }
+  .lineas button:hover { border-color: var(--c); color: var(--texto); }
+  .lineas button[aria-pressed='true'] { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .estado { min-height: 1.5em; color: var(--texto-3); font-size: 0.92rem; }
+  .resultados { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 820px; }
+  .resultados :global(li) { --c: var(--l2); }
+  .resultados :global(.res) { display: grid; gap: 3px; padding: 12px 16px; border-radius: var(--radio); border: 1px solid var(--borde); border-left: 3px solid var(--c); background: var(--superficie); text-decoration: none; }
+  .resultados :global(.res:hover), .resultados :global(.res:focus-visible) { border-color: color-mix(in srgb, var(--c) 50%, transparent); border-left-color: var(--c); }
+  .resultados :global(.r-sec) { font: 600 0.72rem var(--mono); color: var(--c); letter-spacing: 0.04em; }
+  .resultados :global(.r-tit) { font: 700 1.05rem var(--titulo); color: var(--texto); }
+  .resultados :global(.r-ext) { font-size: 0.92rem; color: var(--texto-2); }
+  .resultados :global(mark) { background: color-mix(in srgb, var(--acento) 25%, transparent); color: var(--texto); border-radius: 3px; padding: 0 2px; }
+  .resultados :global(.r-subs) { list-style: none; margin: 4px 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.86rem; }
+  .resultados :global(.r-subs a::before) { content: '↳ '; color: var(--texto-3); }
+  .mas { margin-top: 16px; }
+</style>

@@ -1,0 +1,63 @@
+---
+titulo: Finalizadores y `SafeHandle`
+linea: lenguaje
+seccion: recursos
+tema: finalizadores-y-safehandle
+minutos: 8
+resumen: 'El finalizador (~Clase) como red de seguridad cuando nadie llama a Dispose, por qué es caro y poco fiable, y SafeHandle, la clase de .NET que envuelve un recurso nativo y lo libera de forma segura.'
+intro: '¿Qué pasa si alguien olvida llamar a <code>Dispose</code>? Para la memoria, nada grave: el GC la recupera. Para un recurso del sistema operativo, se pierde hasta que el proceso termina. El <b>finalizador</b> es la red de seguridad, y <code>SafeHandle</code> es la forma correcta de usarla.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Finalizadores
+
+Un finalizador se escribe como un método con `~` y el nombre de la clase:
+
+```csharp
+class RecursoNativo
+{
+    private IntPtr memoria = Marshal.AllocHGlobal(1024);
+
+    ~RecursoNativo()          // lo llama el GC, en algún momento, en otro hilo
+    {
+        Marshal.FreeHGlobal(memoria);
+    }
+}
+```
+
+El GC lo ejecuta antes de recuperar la memoria del objeto. Pero:
+
+- **No sabes cuándo**: puede ser en milisegundos o nunca, si el programa termina antes.
+- **Corre en otro hilo**, el hilo de finalización.
+- **Es caro**: el objeto sobrevive a una recolección extra y pasa a una generación más vieja.
+- **Es frágil**: si lanza una excepción, el proceso se cae.
+
+## `SafeHandle`
+
+<Ejemplo id="16/safehandle" />
+
+`SafeHandle` es una clase de .NET que envuelve un handle o puntero nativo. Implementa `IDisposable` **y** tiene un finalizador especial, preparado para los casos difíciles (excepciones asíncronas, apagado del proceso). Tú solo escribes `ReleaseHandle()`: cómo devolver el recurso.
+
+Así funciona el `FileStream` de .NET: guarda un `SafeFileHandle`. Tu clase guarda el `FileStream`, y solo necesita un `Dispose` simple.
+
+<Nota titulo="La regla">
+  Si escribes un finalizador en código de aplicación, casi seguro hay una forma mejor. Envuelve los recursos nativos en un `SafeHandle` (o usa uno de los que trae .NET) y deja que él se encargue.
+</Nota>
+
+<BajoElCapo titulo="La cola de finalización" mas="/por-dentro/memoria-y-gc/finalizacion-y-referencias-debiles" masTitulo="Finalización y referencias débiles">
+  Al crear un objeto con finalizador, el GC lo anota en una lista. Cuando ya no es alcanzable, en lugar de recuperarlo, lo pasa a una cola, y el hilo de finalización llama a los finalizadores de a uno. Recién en la siguiente recolección se recupera su memoria.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="fs-cuando"
+    pregunta="¿Cuándo se ejecuta el finalizador de un objeto?"
+    opciones={['Al salir del bloque donde se creó', 'Cuando el GC detecta que no es alcanzable, en un momento indeterminado, o nunca', 'Al llamar a <code>Dispose</code>', 'Al asignarle <code>null</code>']}
+    correcta={1}
+    explicacion="Por eso un finalizador no reemplaza a <code>Dispose</code>: es solo la red de seguridad."
+  />
+</Ejercicios>

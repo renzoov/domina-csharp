@@ -1,0 +1,58 @@
+---
+titulo: Agrupar, unir y agregar
+linea: lenguaje
+seccion: iteradores-y-linq
+tema: agrupar-unir-y-agregar
+minutos: 11
+resumen: 'GroupBy y CountBy para agrupar, Sum, Average, Max, MaxBy, Any y All para resumir, y Join, GroupJoin y LeftJoin (.NET 10) para combinar dos colecciones por una clave.'
+intro: 'Filtrar y ordenar trabaja sobre una colección elemento por elemento. Las preguntas interesantes suelen ser otras: ¿cuánto vendió cada ciudad?, ¿qué pedidos tiene cada cliente? Para eso, LINQ agrupa, resume y une.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Agrupar y agregar
+
+<Ejemplo id="14/agrupar" />
+
+- **`GroupBy(clave)`** divide la colección en grupos. Cada grupo tiene una `Key` (la ciudad) y se puede recorrer o resumir como una colección.
+- **Agregados**: `Count`, `Sum`, `Average`, `Min`, `Max` reducen una colección a un valor. `MaxBy` y `MinBy` devuelven el **elemento** con el mayor o menor valor, no el valor.
+- **`Any` y `All`** responden sí o no. `Any` se detiene en el primer elemento que cumple.
+- **`CountBy`** (.NET 9) agrupa y cuenta en un paso.
+
+## Unir
+
+<Ejemplo id="14/unir" />
+
+- **`Join`** empareja elementos de dos colecciones con la misma clave, como un `INNER JOIN` de SQL: un cliente sin pedidos no aparece.
+- **`GroupJoin`** da, para cada cliente, la colección de sus pedidos (vacía si no tiene).
+- **`LeftJoin`** incluye a todos los de la izquierda; si no hay pareja, el de la derecha llega como `null`.
+
+<Nuevo version=".NET 10" titulo="LeftJoin y RightJoin">
+  Hasta .NET 9, un *left join* se escribía con `GroupJoin` + `SelectMany` + `DefaultIfEmpty`, una de las consultas más difíciles de leer de LINQ. .NET 10 agregó `LeftJoin` y `RightJoin`.
+</Nuevo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="aua-predice"
+    ejemplo="14/unir"
+    explicacion="<code>Join</code> solo empareja a Ada (dos pedidos) y Grace (uno). <code>GroupJoin</code> incluye a Linus con cero pedidos. <code>LeftJoin</code> da una línea por pedido y una para Linus con <code>null</code>."
+  />
+  <Opciones
+    id="aua-maxby"
+    pregunta="¿Qué diferencia hay entre <code>ventas.Max(v =&gt; v.Monto)</code> y <code>ventas.MaxBy(v =&gt; v.Monto)</code>?"
+    opciones={['Ninguna', '<code>Max</code> devuelve el monto mayor; <code>MaxBy</code> devuelve la venta que lo tiene', '<code>MaxBy</code> es más lento', '<code>Max</code> no acepta lambdas']}
+    correcta={1}
+    explicacion="Con <code>MaxBy</code> obtienes el elemento completo, y no hace falta buscarlo después."
+  />
+  <Laboratorio
+    id="aua-lab"
+    ejemplo="14/lab-ranking"
+    enunciado="Con LINQ, arma un reporte por sección: el promedio con un decimal y el nombre del mejor alumno, con las secciones ordenadas."
+    explicacion="<code>GroupBy</code> por sección, <code>OrderBy</code> por la clave del grupo, y en el <code>Select</code>, <code>Average</code> y <code>MaxBy</code> sobre cada grupo."
+    pistas={['Empieza con <code>alumnos.GroupBy(a =&gt; a.Seccion)</code>.', 'Dentro del <code>Select</code>: <code>g.Average(a =&gt; a.Nota)</code> y <code>g.MaxBy(a =&gt; a.Nota)!.Nombre</code>.']}
+  />
+</Ejercicios>

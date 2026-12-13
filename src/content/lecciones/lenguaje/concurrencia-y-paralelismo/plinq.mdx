@@ -1,0 +1,41 @@
+---
+titulo: PLINQ
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: plinq
+minutos: 6
+resumen: 'LINQ en paralelo con AsParallel: cómo reparte el trabajo, AsOrdered para conservar el orden, WithDegreeOfParallelism, y cuándo conviene.'
+intro: 'Si tu consulta LINQ procesa millones de elementos con una operación costosa, una sola palabra la reparte entre todos los núcleos: <code>AsParallel()</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="19/plinq" />
+
+Después de `AsParallel()`, los operadores (`Where`, `Select`, `Sum`…) son los de **Parallel LINQ**: la fuente se divide en partes, cada parte se procesa en un hilo, y los resultados se combinan.
+
+- Los **resultados no salen en orden**, salvo que agregues `AsOrdered()` (que cuesta algo de rendimiento).
+- `WithDegreeOfParallelism(n)` limita los hilos; `WithCancellation(token)` permite cancelar.
+- Las funciones que pases deben ser **puras**: si modifican algo compartido, hay condiciones de carrera.
+
+<Nota titulo="¿Vale la pena?">
+  Solo con muchos elementos **y** trabajo costoso por elemento. Para una lista de 1000 números con un `Where` simple, PLINQ es más lento que LINQ normal: dividir y combinar cuesta más que el trabajo.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="plinq-predice"
+    ejemplo="19/plinq"
+    explicacion="La suma no depende del orden, así que da lo mismo en paralelo. Con <code>AsOrdered</code>, los primeros cinco múltiplos de 7 salen en orden."
+  />
+  <Opciones
+    id="plinq-orden"
+    pregunta="Sin <code>AsOrdered()</code>, ¿qué pasa con el orden de <code>lista.AsParallel().Select(f)</code>?"
+    opciones={['Es el mismo que la lista', 'No está garantizado', 'Sale al revés', 'Sale ordenado de menor a mayor']}
+    correcta={1}
+    explicacion="Cada hilo produce resultados a su ritmo; sin <code>AsOrdered</code>, se combinan como llegan."
+  />
+</Ejercicios>

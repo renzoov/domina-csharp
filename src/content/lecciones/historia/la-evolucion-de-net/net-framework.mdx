@@ -1,0 +1,69 @@
+---
+titulo: '.NET Framework: de 1.0 a 4.8'
+linea: historia
+seccion: la-evolucion-de-net
+tema: net-framework
+minutos: 10
+resumen: 'Diecisiete años de .NET Framework: la primera versión en 2002, los genéricos de 2.0, WPF y LINQ, async en 4.5, Roslyn y RyuJIT, y por qué la 4.8 fue la última versión grande.'
+intro: 'El 13 de febrero de 2002 salieron .NET Framework 1.0 y Visual Studio .NET. Durante diecisiete años, .NET Framework fue «el .NET»: solo para Windows, instalado como parte del sistema y con una versión nueva cada pocos años.'
+---
+import Cronologia from '../../../../components/Cronologia.astro';
+import MapaEras from '../../../../components/MapaEras.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<MapaEras actual="framework" />
+
+## Lo que trajo
+
+.NET Framework juntó todo lo que se había aprendido de Java y de COM: un runtime con recolector de basura (el CLR), un formato de ensamblado con metadatos que describía cada tipo (adiós al registro de componentes), una librería base enorme y la idea de que **muchos lenguajes** compilaran al mismo IL: C#, Visual Basic .NET, C++/CLI y, más tarde, F#.
+
+<Cronologia hitos={[
+  { anio: '2002', tipo: 'net', etiqueta: 'C# 1.0', titulo: '.NET Framework 1.0', texto: 'Con Visual Studio .NET. Windows Forms para escritorio, ASP.NET para la web y ADO.NET para bases de datos.' },
+  { anio: '2003', tipo: 'net', etiqueta: 'C# 1.2', titulo: '.NET Framework 1.1', texto: 'Mejoras y soporte para dispositivos móviles. Viene incluido en Windows Server 2003.' },
+  { anio: '2005', tipo: 'net', etiqueta: 'C# 2.0', titulo: '.NET Framework 2.0', texto: 'Un CLR nuevo con <b>genéricos</b> reales en el runtime (<code>List&lt;int&gt;</code> sin boxing), tipos anulables, iteradores con <code>yield</code> y métodos anónimos.' },
+  { anio: '2006', tipo: 'net', titulo: '.NET Framework 3.0', texto: 'El mismo CLR 2.0 con tres librerías nuevas: <b>WPF</b> (interfaces con XAML), WCF (servicios) y WF (flujos de trabajo). Llega con Windows Vista.' },
+  { anio: '2007', tipo: 'net', etiqueta: 'C# 3.0', titulo: '.NET Framework 3.5', texto: '<b>LINQ</b>: consultas integradas al lenguaje, con lambdas, <code>var</code>, métodos de extensión y tipos anónimos. Cambia la forma de escribir C#.' },
+  { anio: '2010', tipo: 'net', etiqueta: 'C# 4.0', titulo: '.NET Framework 4.0', texto: 'CLR 4, <code>dynamic</code>, argumentos con nombre y opcionales, y la Task Parallel Library (<code>Task</code>, <code>Parallel.For</code>).' },
+  { anio: '2012', tipo: 'net', etiqueta: 'C# 5.0', titulo: '.NET Framework 4.5', texto: '<b><code>async</code> y <code>await</code></b>: código asincrónico que se lee como secuencial. Desde aquí, las versiones 4.x reemplazan a la anterior en el lugar, en vez de instalarse al lado.' },
+  { anio: '2015', tipo: 'net', etiqueta: 'C# 6', titulo: '.NET Framework 4.6', texto: '<b>RyuJIT</b>, el JIT nuevo para 64 bits, y C# 6 compilado por <b>Roslyn</b>, el compilador reescrito en C#.' },
+  { anio: '2019', tipo: 'net', titulo: '.NET Framework 4.8', texto: 'La última versión grande. Microsoft anuncia que el futuro es .NET Core: Framework solo recibirá correcciones de seguridad y de errores.' },
+  { anio: '2022', tipo: 'net', titulo: '.NET Framework 4.8.1', texto: 'Una última actualización, con soporte nativo para procesadores Arm64. Sigue con soporte mientras lo tenga la versión de Windows que lo trae.' },
+]} />
+
+## ¿Por qué se detuvo?
+
+.NET Framework tenía tres límites que no se podían arreglar sin romper programas:
+
+- **Solo Windows**, en un mundo donde los servidores eran cada vez más Linux y los teléfonos, iOS y Android.
+- **Una sola versión por máquina** (de la 4.0 en adelante): actualizarlo podía cambiar el comportamiento de todas las aplicaciones a la vez, así que cada cambio tenía que ser casi invisible.
+- **Atado al ritmo de Windows**: una mejora del runtime tardaba años en llegar a todos.
+
+La salida fue empezar de nuevo, en paralelo: .NET Core, que verás en dos lecciones.
+
+<Nota titulo="Todavía lo vas a encontrar">
+  Miles de empresas tienen aplicaciones en .NET Framework 4.x, sobre todo con ASP.NET Web Forms, WCF o WPF. Siguen funcionando y con soporte. Pero un proyecto nuevo debería empezar en .NET 10 u 11.
+</Nota>
+
+<BajoElCapo titulo="El código fuente de Framework">
+  En 2002 Microsoft publicó **Rotor** (Shared Source CLI), una versión del CLR para estudiar, con licencia restringida. En 2008 dejó ver el código de las librerías para depurar, y en 2014 publicó el código de referencia de .NET Framework con licencia MIT. Mucho de ese código se portó después a .NET Core.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="fw-genericos"
+    pregunta="¿Qué versión de .NET Framework trajo los genéricos?"
+    opciones={['1.0', '2.0', '3.5', '4.5']}
+    correcta={1}
+    explicacion="Los genéricos llegaron en 2005 con .NET Framework 2.0 y C# 2.0, implementados en el propio runtime, no solo en el compilador como en Java."
+  />
+  <Opciones
+    id="fw-linq"
+    pregunta="LINQ, las lambdas y <code>var</code> llegaron juntos en…"
+    opciones={['C# 2.0', 'C# 3.0, con .NET Framework 3.5', 'C# 5.0', 'C# 8.0']}
+    correcta={1}
+    explicacion="Todas esas piezas se diseñaron para que LINQ fuera posible: lambdas para los filtros, métodos de extensión para <code>Where</code> y <code>Select</code>, y <code>var</code> y tipos anónimos para los resultados."
+  />
+</Ejercicios>

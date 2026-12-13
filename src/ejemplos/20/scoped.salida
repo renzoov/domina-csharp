@@ -1,0 +1,1 @@
+(14,12): error CS8352: No se puede usar la variable 'local' en este contexto, porque puede exponer variables a las que se hace referencia fuera de su ámbito de declaración.

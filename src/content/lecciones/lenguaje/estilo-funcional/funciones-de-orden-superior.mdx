@@ -1,0 +1,42 @@
+---
+titulo: Funciones de orden superior
+linea: lenguaje
+seccion: estilo-funcional
+tema: funciones-de-orden-superior
+minutos: 9
+resumen: 'Funciones que reciben o devuelven funciones: componer pasos en un pipeline, Aggregate como el pliegue general, y envolver comportamiento (reintentos) en una función reutilizable.'
+intro: 'En la sección 12 viste que una función puede guardarse en una variable. El estilo funcional lo lleva más lejos: armar programas <b>combinando</b> funciones pequeñas, como piezas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="17/orden-superior" />
+
+- **`Componer`** recibe una lista de funciones y devuelve **una** que las aplica en orden: descuento, IGV, redondeo. Cada paso es independiente y se puede probar por separado.
+- **`Reintentar`** recibe un número y devuelve una función que, a su vez, recibe una acción y la ejecuta con reintentos. La lógica de reintentar se escribe una vez y envuelve cualquier acción.
+
+## `Aggregate`: el pliegue
+
+<Ejemplo id="17/aggregate" />
+
+`Aggregate` recorre la colección llevando un **acumulador**: empieza con un valor inicial y, para cada elemento, calcula el nuevo acumulador. `Sum`, `Max`, `Count` y `string.Join` son casos particulares. En otros lenguajes se llama *fold* o *reduce*.
+
+`Componer` usa justamente `Aggregate`: el acumulador es el valor, y cada función lo transforma.
+
+<Ejercicios>
+  <PrediceSalida
+    id="os-predice"
+    ejemplo="17/aggregate"
+    explicacion="La suma es 14 y el máximo 5. Con un string como acumulador, cada número se concatena. El último acumula una lista con las sumas parciales."
+  />
+  <Laboratorio
+    id="os-lab"
+    ejemplo="17/lab-pipeline"
+    enunciado="Completa <code>Componer</code> para que aplique las funciones en orden, de izquierda a derecha."
+    explicacion="<code>Aggregate</code> con el valor de entrada como semilla: cada función recibe el resultado de la anterior."
+    pistas={['<code>x =&gt; funciones.Aggregate(x, …)</code>', 'El acumulador es el valor; el paso es <code>(acc, f) =&gt; f(acc)</code>.']}
+  />
+</Ejercicios>

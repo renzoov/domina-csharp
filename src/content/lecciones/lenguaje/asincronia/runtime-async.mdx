@@ -1,0 +1,76 @@
+---
+titulo: Runtime Async
+linea: lenguaje
+seccion: asincronia
+tema: runtime-async
+minutos: 8
+resumen: 'La novedad de .NET 11: el runtime suspende y reanuda los métodos async por sí mismo, en lugar de la máquina de estados generada por el compilador. Cómo activarlo, qué cambia en las trazas y en el rendimiento.'
+intro: 'Durante 14 años, <code>async</code> fue un truco del compilador: el runtime no sabía nada de métodos suspendidos, solo veía objetos con un <code>MoveNext</code>. .NET 11 cambia eso: el runtime entiende la asincronía de forma nativa.'
+---
+import RuntimeAsyncComparado from '../../../../components/anim/RuntimeAsyncComparado.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Nuevo version=".NET 11" titulo="Runtime Async">
+  Con Runtime Async, el compilador ya no genera la clase de la máquina de estados. Emite el método casi tal cual, marcado como asíncrono, y es el **runtime** (el JIT) quien sabe suspenderlo en un `await` y retomarlo después.
+</Nuevo>
+
+<RuntimeAsyncComparado />
+
+## Cómo se activa
+
+En .NET 11 se activa por proyecto, con una opción del compilador:
+
+```xml
+<PropertyGroup>
+  <Features>runtime-async=on</Features>
+</PropertyGroup>
+```
+
+En una app de un solo archivo: `#:property Features=runtime-async=on`. Tu código no cambia en nada: los mismos `async` y `await`.
+
+## Qué cambia: las trazas
+
+La pila de llamadas justo después de un `await`, en el mismo programa, con y sin Runtime Async (probado con el SDK 11.0.101):
+
+```text
+Sin Runtime Async                                  Con Runtime Async
+at Program.<<Main>$>g__C|0_2()                     at Program.<<Main>$>g__C|0_2()
+at ExecutionContext.RunInternal(…)                 at Task.RunContinuations(…)
+at AsyncTaskMethodBuilder`1                        at Task.TrySetResult()
+   .AsyncStateMachineBox`1.MoveNext(…)             at Task.DelayPromise.CompleteTimedOut()
+at AwaitTaskContinuation.RunOrScheduleAction(…)    at TimerQueueTimer.Fire(…)
+at Task.RunContinuations(…)                        at ThreadPoolWorkQueue.Dispatch()
+at Task.TrySetResult()                             …
+…
+```
+
+Desaparecen los marcos de la maquinaria: `AsyncStateMachineBox.MoveNext`, `AwaitTaskContinuation`, `ExecutionContext.RunInternal`. En cadenas largas de `await`, una excepción que antes mostraba decenas de líneas de infraestructura ahora muestra casi solo tus métodos.
+
+## Qué gana
+
+- **Menos memoria**: no hay objeto de máquina de estados que copiar al heap en cada suspensión.
+- **Menos código**: el ensamblado no lleva una clase oculta por cada método `async`.
+- **Mejor depuración y perfiles**: las trazas y los perfiladores muestran lo que escribiste.
+- **El JIT optimiza mejor**, porque ve el método completo en lugar de un `switch` gigante.
+
+<BajoElCapo titulo="Cómo lo hace">
+  El método se compila con una marca especial y, en lugar de llamar al *builder*, usa *helpers* del runtime en cada `await`. Cuando hay que suspender, el runtime captura el estado necesario (las variables vivas en ese punto) y lo restaura al reanudar. Desde afuera, el método sigue devolviendo una `Task` normal: quien lo llama no nota la diferencia.
+</BajoElCapo>
+
+<Nota titulo="Todavía optativo">
+  Al ser la primera versión, Runtime Async es opcional en .NET 11 y se espera que pase a ser el comportamiento por defecto más adelante. Lo que aprendiste de la máquina de estados sigue valiendo: es lo que pasa sin la opción, y explica el comportamiento observable (cuándo se suspende un método, dónde se retoma).
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="ra-que"
+    pregunta="¿Qué cambia en tu código C# para usar Runtime Async?"
+    opciones={['Hay que reemplazar <code>async</code> por <code>runtime async</code>', 'Nada: es una opción del proyecto; el mismo código se compila de otra forma', 'Hay que usar <code>ValueTask</code>', 'Hay que llamar a <code>Task.RuntimeAsync()</code>']}
+    correcta={1}
+    explicacion="Es un cambio en cómo se compila y ejecuta, no en el lenguaje."
+  />
+</Ejercicios>

@@ -1,0 +1,63 @@
+---
+titulo: '`IDisposable` y `using`'
+linea: lenguaje
+seccion: recursos
+tema: idisposable-y-using
+minutos: 9
+resumen: 'Por qué el GC no alcanza para archivos, conexiones y sockets: la interfaz IDisposable, la sentencia y la declaración using, cómo se traduce a try/finally, y qué pasa si usas un objeto ya liberado.'
+intro: 'El recolector de basura libera la <b>memoria</b>, pero no sabe cuándo. Un archivo abierto, una conexión a la base de datos o un socket no pueden esperar a que pase el GC: hay que cerrarlos apenas se terminan de usar. Para eso existe <code>IDisposable</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="16/using" />
+
+`IDisposable` tiene un solo método: `Dispose()`, «libera tus recursos ya». `using` garantiza que se llame:
+
+- **Sentencia `using`**: `using (var c = …) { … }`. `Dispose` se llama al salir del bloque.
+- **Declaración `using`** (C# 8): `using var d = …;`. `Dispose` se llama al terminar el bloque que la contiene; aquí, al final del programa. Menos llaves y sangría.
+
+<Analogia titulo="Devolver la llave del hotel">
+  `Dispose` es devolver la llave de la habitación al salir, en lugar de esperar a que el hotel note que te fuiste. `using` es un recepcionista que te la pide en la puerta, salgas como salgas.
+  <Fragment slot="rompe">
+    Un hotel termina dándose cuenta. Algunos recursos, como una conexión, pueden quedar tomados hasta que el GC pase, o nunca si el objeto sigue referenciado.
+  </Fragment>
+</Analogia>
+
+## Incluso con excepciones
+
+<Ejemplo id="16/using-excepcion" />
+
+<Ejemplo id="16/using-traduccion" />
+
+El compilador traduce `using` a un `try`/`finally`: `Dispose` está en el `finally`, así que se ejecuta aunque el bloque lance una excepción o haga `return`.
+
+## Usar un objeto liberado
+
+<Ejemplo id="16/sin-dispose" />
+
+Después de `Dispose`, el objeto no sirve. La convención es lanzar `ObjectDisposedException` si alguien lo usa, y que `Dispose` se pueda llamar varias veces sin error.
+
+<Nota titulo="¿Qué hay que liberar?">
+  Todo lo que implemente `IDisposable` y sea tuyo: `FileStream`, `StreamReader`, `HttpResponseMessage`, conexiones de bases de datos, `Timer`, `CancellationTokenSource`… Si tu clase guarda en un campo algo `IDisposable`, tu clase también debería serlo, para liberarlo en su `Dispose`.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="us-predice"
+    ejemplo="16/using"
+    explicacion="La sentencia <code>using</code> cierra A al salir de sus llaves. La declaración <code>using var</code> cierra B al final del bloque que la contiene, después de «fin del programa»."
+  />
+  <Laboratorio
+    id="us-lab"
+    ejemplo="16/lab-temporizador"
+    enunciado="Escribe <code>Cronometro</code>: un <code>IDisposable</code> que escribe «inicio» al crearse y «fin» en <code>Dispose</code>, sin repetir el mensaje si <code>Dispose</code> se llama dos veces."
+    explicacion="Un campo <code>bool</code> recuerda si ya se liberó. <code>using</code> sirve para cualquier cosa con un «antes» y un «después», no solo para archivos."
+    pistas={['<code>class Cronometro : IDisposable</code>', 'En <code>Dispose</code>: <code>if (terminado) return; terminado = true;</code>']}
+  />
+</Ejercicios>

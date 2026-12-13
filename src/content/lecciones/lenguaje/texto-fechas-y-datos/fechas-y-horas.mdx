@@ -1,0 +1,53 @@
+---
+titulo: Fechas y horas
+linea: lenguaje
+seccion: texto-fechas-y-datos
+tema: fechas-y-horas
+minutos: 10
+resumen: 'DateTime, DateOnly, TimeOnly, TimeSpan y DateTimeOffset: cuál usar para cada caso, aritmética de fechas, zonas horarias con TimeZoneInfo, y por qué guardar fechas en UTC.'
+intro: 'Las fechas parecen fáciles hasta que aparecen las zonas horarias, el horario de verano y los meses de distinto largo. .NET tiene varios tipos, y elegir el correcto evita la mitad de los problemas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="15/fechas" />
+
+| Tipo | Representa | Ejemplo |
+|---|---|---|
+| `DateOnly` | Un día del calendario, sin hora | Un cumpleaños, una fecha de vencimiento |
+| `TimeOnly` | Una hora del día, sin fecha | La hora de apertura de una tienda |
+| `DateTime` | Fecha y hora, con zona ambigua | (el tipo clásico, de .NET 1) |
+| `DateTimeOffset` | Fecha y hora **con su desfase respecto de UTC** | El momento exacto de un pedido |
+| `TimeSpan` | Una duración | 2 horas y media |
+
+- Los tipos son **inmutables**: `AddMonths(3)` devuelve una fecha nueva.
+- Restar dos fechas da un `TimeSpan`; sumar un `TimeSpan` a una fecha da otra fecha. Con `DateOnly`, `DayNumber` permite contar días.
+- `AddMonths` se encarga de los meses de distinto largo: el 31 de enero más un mes es el 28 (o 29) de febrero.
+
+## Zonas horarias
+
+<Ejemplo id="15/zonas" />
+
+Un mismo **momento** (las 18:00 en UTC) es una hora distinta en cada ciudad. `TimeZoneInfo` conoce las reglas de cada zona, incluido el horario de verano: Madrid está a +01:00 en noviembre y a +02:00 en julio.
+
+<Nota titulo="Guarda en UTC, muestra en local" tipo="cuidado">
+  `DateTime.Now` da la hora del equipo donde corre el programa, que en un servidor puede estar en cualquier país. Para registrar cuándo pasó algo, usa `DateTimeOffset.UtcNow` o guarda en UTC, y convierte a la zona del usuario solo al mostrar. Y para pruebas, .NET 8 agregó `TimeProvider`, que permite simular la hora.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="fe-predice"
+    ejemplo="15/fechas"
+    explicacion="El 10 de noviembre de 2026 es martes; tres meses después es el 10 de febrero de 2027. 9:30 más dos horas y media son las 12:00. Del 10 de noviembre al 25 de diciembre hay 45 días. A las 9:30 en Lima (−5) son las 14:30 en UTC."
+  />
+  <Opciones
+    id="fe-tipo"
+    pregunta="¿Qué tipo usas para guardar la fecha de nacimiento de una persona?"
+    opciones={['<code>DateTime</code>', '<code>DateOnly</code>', '<code>DateTimeOffset</code>', '<code>TimeSpan</code>']}
+    correcta={1}
+    explicacion="Un cumpleaños es un día, sin hora ni zona. Con <code>DateTime</code>, convertir de zona podría moverlo al día anterior."
+  />
+</Ejercicios>

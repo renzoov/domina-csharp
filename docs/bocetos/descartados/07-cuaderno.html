@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 07 · Cuaderno de ingeniero · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Nunito:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Cuaderno de ingeniero: papel cuadriculado, trazo a mano y resaltador. */
+  :root {
+    --fondo: #17202e; --superficie: #1d2838; --superficie-2: #263346; --hundido: rgba(0, 0, 0, .25);
+    --borde: rgba(200, 220, 255, .12); --borde-fuerte: rgba(200, 220, 255, .26);
+    --texto: #eef2f8; --texto-2: #b7c2d3; --texto-3: #7f8ba0;
+    --l1: #ffd84d; --l2: #7ee0c3; --l3: #c4a8ff; --acento: #ffd84d; --sobre-acento: #2a2000;
+    --ok: #8ee0a0; --mal: #ff9a9a; --c-analogia: #7ee0c3; --c-capo: #c4a8ff; --c-nuevo: #ffd84d;
+    --fuente-titulo: 'Kalam', cursive; --fuente-texto: 'Nunito', sans-serif; --fuente-mono: 'Fira Code', monospace;
+    --radio: 10px; --radio-chico: 6px; --titulo-espaciado: 0;
+    --mapa-fondo: #1a2432; --mapa-enlace: rgba(238, 242, 248, .5); --mapa-nodo: #1d2838; --mapa-nodo-borde: #eef2f8;
+    --mapa-paquete: #ffd84d; --sobre-paquete: #2a2000;
+    --codigo-fondo: #141c28; --k: #ffd84d; --t: #7ee0c3; --s: #b5e48c; --n: #ffab91; --c: #6f7d93; --m: #c4a8ff;
+    --cuadro: rgba(200, 220, 255, .06); --resaltador: rgba(255, 216, 77, .28);
+  }
+  [data-tema="claro"] {
+    --fondo: #fbfaf5; --superficie: #ffffff; --superficie-2: #f1efe6; --hundido: rgba(40, 60, 120, .04);
+    --borde: rgba(40, 70, 140, .14); --borde-fuerte: rgba(40, 70, 140, .3);
+    --texto: #1f2a44; --texto-2: #44506b; --texto-3: #7a849a;
+    --l1: #2f5bd3; --l2: #0f8a6b; --l3: #7a4fd6; --acento: #2f5bd3; --sobre-acento: #ffffff;
+    --ok: #1f7a3d; --mal: #c0392b; --c-analogia: #0f8a6b; --c-capo: #7a4fd6; --c-nuevo: #c27c00;
+    --mapa-fondo: #fffefa; --mapa-enlace: rgba(31, 42, 68, .6); --mapa-nodo: #fffefa; --mapa-nodo-borde: #1f2a44;
+    --mapa-paquete: #2f5bd3; --sobre-paquete: #ffffff;
+    --codigo-fondo: #fdfcf7; --k: #2f5bd3; --t: #0f8a6b; --s: #8a5a00; --n: #c2410c; --c: #9aa2b3; --m: #7a4fd6;
+    --cuadro: rgba(47, 91, 211, .07); --resaltador: rgba(255, 214, 0, .45);
+  }
+  body, .mapa-caja { background-image: linear-gradient(var(--cuadro) 1px, transparent 1px), linear-gradient(90deg, var(--cuadro) 1px, transparent 1px); background-size: 22px 22px; }
+  .portada h1 em, .leccion h1 { background: linear-gradient(transparent 55%, var(--resaltador) 55% 88%, transparent 88%); color: inherit; }
+  .portada h1 em { padding: 0 4px; }
+  .mapa .capa-enlaces, .mapa .capa-nodos .nodo-forma, .mapa .capa-ruta { filter: url(#a-mano); }
+  .enlace { stroke-width: 2; }
+  .ruta { stroke-width: 3; stroke-linecap: round; }
+  .nodo-forma { stroke-width: 2; }
+  .nodo-nombre { font-size: 17px; }
+  .flecha { fill: var(--mapa-enlace); }
+  .nota-mano { font: 700 15px 'Kalam', cursive; fill: var(--texto-3); }
+  .viaje, .ejercicio, .linea-tarjeta { transform: rotate(-.25deg); }
+  .recuadro { transform: rotate(.3deg); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'zigzag', trazo: 'curva', nodo: 'circulo', paquete: 'punto', lema: 'Apuntes de C# por dentro',
+    titular: 'Los apuntes de C# que <em>siempre quisiste</em>',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 5 H30 Q33 5 33 8 V35 H10 Q7 35 7 32 V6" fill="none" stroke="var(--texto)" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M7 10 H4 M7 17 H4 M7 24 H4 M7 31 H4" stroke="var(--texto-3)" stroke-width="2"/><path d="M14 20 Q18 12 22 20 T30 20" fill="none" stroke="var(--acento)" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    despues({ svg, el, pos, capaFondo }) {
+      const defs = el('defs', {}, svg);
+      defs.innerHTML = '<filter id="a-mano"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>';
+      svg.insertBefore(defs, svg.firstChild);
+      el('text', { class: 'nota-mano', x: pos.dll[0] + 42, y: pos.dll[1] - 22 }, capaFondo).textContent = '← ¡aquí ya no es C#!';
+      el('text', { class: 'nota-mano', x: pos.jit[0] + 40, y: pos.jit[1] + 78 }, capaFondo).textContent = '↖ solo la 1.ª vez';
+    },
+    portada({ capa, gsap, reducido }) {
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMid slice">
+        <g fill="none" stroke="var(--texto-3)" stroke-width="2" stroke-linecap="round" opacity=".55">
+          <path class="trazo" d="M820 140 C 880 80, 980 90, 1010 150 S 1120 230, 1170 170"/>
+          <path class="trazo" d="M840 300 q 40 -40 80 0 t 80 0 t 80 0 t 80 0"/>
+          <circle class="trazo" cx="900" cy="410" r="34"/><path class="trazo" d="M940 410 H1060"/><circle class="trazo" cx="1100" cy="410" r="34"/></g>
+        <text x="1100" y="415" font-family="Kalam" font-size="16" fill="var(--texto-3)" text-anchor="middle">CPU</text>
+        <text x="900" y="415" font-family="Kalam" font-size="16" fill="var(--texto-3)" text-anchor="middle">IL</text></svg>`;
+      if (!reducido) capa.querySelectorAll('.trazo').forEach((t, i) => {
+        const L = t.getTotalLength(); t.style.strokeDasharray = L;
+        gsap.fromTo(t, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.6, delay: i * .5, ease: 'power1.inOut' });
+      });
+    },
+  };
+</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>

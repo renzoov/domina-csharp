@@ -1,0 +1,24 @@
+---
+// Predice la salida: se muestra un ejemplo (sin su salida) y hay que escribir lo que aparece en la
+// consola. Se compara con la salida verificada del ejemplo, línea por línea.
+import { Code } from 'astro:components';
+import { temaCodigo } from '../../lib/tema-codigo.mjs';
+import { ejemplo } from '../../lib/ejemplos';
+import Pie from './Pie.astro';
+interface Props { id: string; ejemplo: string; pregunta?: string; explicacion: string; pistas?: string[] }
+const { id, ejemplo: idEjemplo, pregunta = '¿Qué escribe este programa en la consola?', explicacion, pistas } = Astro.props;
+const e = ejemplo(idEjemplo);
+if (!e.compila) throw new Error(`Ejercicio «${id}»: el ejemplo ${idEjemplo} no compila`);
+---
+<section class="ejercicio" id={`ej-${id}`} data-ejercicio={id} data-tipo="predice" data-salida={e.salida}>
+  <p class="ej-tipo">Predice la salida</p>
+  <p class="ej-pregunta" set:html={pregunta} />
+  <div class="ej-figura"><Code code={e.codigo} lang="csharp" theme={temaCodigo} /></div>
+  <form class="ej-escribe" data-form>
+    <label class="solo-lector" for={`ej-${id}-campo`}>La salida, una línea por renglón</label>
+    <textarea id={`ej-${id}-campo`} rows={Math.min(Math.max(e.salida.split('\n').length, 2), 8)} spellcheck="false" autocapitalize="off" placeholder="Escribe la salida, una línea por renglón" data-campo></textarea>
+    <button type="submit" class="ej-comprobar">Comprobar</button>
+  </form>
+  <p class="ej-diferencia" data-diferencia hidden></p>
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>

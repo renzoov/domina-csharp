@@ -1,0 +1,16 @@
+string[] cantidades = ["3", "dos", "4", "5"];
+int stock = 10;
+
+foreach (string texto in cantidades)
+{
+    int cantidad = int.Parse(texto);
+    stock = Reservar(stock, cantidad);
+    Console.WriteLine($"Reservados {cantidad}, quedan {stock}");
+}
+
+int Reservar(int disponible, int pedido)
+{
+    if (pedido > disponible)
+        throw new InvalidOperationException($"Sin stock para {pedido}: quedan {disponible}");
+    return disponible - pedido;
+}

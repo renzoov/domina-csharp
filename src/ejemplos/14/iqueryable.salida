@@ -1,0 +1,3 @@
+ArrayWhereIterator`1
+System.Int32[].Where(n => (n > 6))
+12, 8, 21

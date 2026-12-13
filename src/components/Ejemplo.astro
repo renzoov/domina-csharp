@@ -1,0 +1,103 @@
+---
+// Un ejemplo de código con su salida real (verificada con herramientas/ejemplos.mjs) y el botón
+// «Editar y ejecutar», que lo convierte en un editor conectado al motor de C# del navegador.
+//   <Ejemplo id="1/variables" />
+//   <Ejemplo id="0/hola" titulo="app.cs" version="C# 15" />
+import { Code } from 'astro:components';
+import { temaCodigo } from '../lib/tema-codigo.mjs';
+import { ejemplo } from '../lib/ejemplos';
+
+interface Props {
+  id: string;
+  /** Nombre del archivo en la cabecera */
+  titulo?: string;
+  /** Insignia de versión (C# 15, .NET 11…) */
+  version?: string;
+  /** Sin botón de editar (por ejemplo, si el código depende de cosas que el navegador no tiene) */
+  fijo?: boolean;
+  /** Ocultar la salida (cuando la lección pregunta qué imprime) */
+  sinSalida?: boolean;
+}
+const { id, titulo = 'Program.cs', version, fijo = false, sinSalida = false } = Astro.props;
+const e = ejemplo(id);
+---
+<figure class="ejemplo" data-ejemplo={id}>
+  <figcaption class="cabeza">
+    <span class="archivo">{titulo}</span>
+    {version && <span class="version">{version}</span>}
+    {!e.compila && <span class="no-compila">no compila</span>}
+  </figcaption>
+  <div class="codigo" data-codigo-vista><Code code={e.codigo} lang="csharp" theme={temaCodigo} /></div>
+  <div class="editor" data-editor hidden></div>
+  {!sinSalida && (
+    <div class="pie">
+      <div class="salida-caja">
+        <span class="salida-et">{e.compila ? 'Salida' : 'Errores del compilador'}</span>
+        <pre class:list={['salida', { errores: !e.compila }]} data-salida>{e.salida || '(no escribe nada)'}</pre>
+      </div>
+      {!fijo && <button type="button" class="editar" data-editar>Editar y ejecutar</button>}
+    </div>
+  )}
+  {sinSalida && !fijo && <div class="pie"><div class="salida-caja"><pre class="salida" data-salida hidden></pre></div><button type="button" class="editar" data-editar>Editar y ejecutar</button></div>}
+  <script type="application/json" data-fuente set:html={JSON.stringify({ codigo: e.codigo, entrada: e.entrada ?? '' }).replace(/</g, '\\u003c')} />
+</figure>
+
+<script>
+  // El editor (CodeMirror + motor de C#) se descarga solo cuando alguien pulsa «Editar y ejecutar».
+  document.addEventListener('click', async (ev) => {
+    const boton = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-editar]');
+    if (!boton) return;
+    const fig = boton.closest<HTMLElement>('[data-ejemplo]')!;
+    if (fig.dataset.abierto) return;
+    fig.dataset.abierto = '';
+    boton.disabled = true;
+    boton.textContent = 'Abriendo el editor…';
+    const { abrirEditor } = await import('../scripts/editor');
+    abrirEditor(fig);
+  });
+
+  // Con buena conexión, los archivos del motor se bajan en segundo plano mientras se lee la lección.
+  if (document.querySelector('[data-editar]')) void import('../scripts/precarga').then((m) => m.programarPrecarga());
+</script>
+
+<style is:global>
+  .ejemplo { margin: 22px 0; max-width: 100%; border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; background: var(--codigo-fondo); }
+  .prosa .ejemplo { max-width: min(100%, 86ch); }
+  .ejemplo .cabeza { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--superficie-2); border-bottom: 1px solid var(--borde); font: 400 .76rem/1.4 var(--mono); color: var(--texto-3); }
+  .ejemplo .archivo::before { content: '▸ '; color: var(--acento); }
+  .ejemplo .version { margin-left: auto; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--l2); color: var(--l2); }
+  .ejemplo .no-compila { margin-left: auto; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--mal); color: var(--mal); }
+  .ejemplo .version + .no-compila { margin-left: 0; }
+  .ejemplo pre.astro-code { margin: 0; border: 0; border-radius: 0; }
+  .ejemplo .pie { display: flex; align-items: flex-start; gap: 12px; padding: 8px 12px; background: var(--superficie); border-top: 1px solid var(--borde); }
+  .ejemplo .salida-caja { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .ejemplo .salida-et { font: 600 .68rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
+  .ejemplo .salida { margin: 0; font: 400 .85rem/1.55 var(--mono); color: var(--ok); white-space: pre-wrap; overflow-wrap: anywhere; background: none; border: 0; padding: 0; }
+  .ejemplo .salida.errores, .ejemplo .salida .error { color: var(--mal); }
+  .ejemplo .salida .excepcion { color: var(--mal); }
+  .ejemplo .salida .aviso { color: var(--texto-3); }
+  .ejemplo .editar, .ejemplo .ejecutar {
+    flex: none; font: 700 .8rem/1 var(--cuerpo); padding: 8px 12px; border-radius: var(--radio-chico); border: 0;
+    background: var(--acento); color: var(--sobre-acento); cursor: pointer; white-space: nowrap;
+  }
+  .ejemplo .editar:disabled, .ejemplo .ejecutar:disabled { opacity: .6; cursor: progress; }
+  .ejemplo .acciones { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+  .ejemplo .restaurar { font: 400 .76rem/1 var(--mono); background: none; border: 0; color: var(--texto-3); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 4px; }
+  .ejemplo .editor .cm-editor { background: var(--codigo-fondo); color: var(--texto); font-size: .88rem; }
+  .ejemplo .editor .cm-scroller { font-family: var(--mono); line-height: 1.6; }
+  .ejemplo .editor .cm-gutters { background: var(--codigo-fondo); color: var(--texto-3); border-right: 1px solid var(--borde); }
+  .ejemplo .editor .cm-activeLine, .ejemplo .editor .cm-activeLineGutter { background: color-mix(in srgb, var(--acento) 6%, transparent); }
+  .ejemplo .editor .cm-cursor { border-left-color: var(--acento); }
+  .ejemplo .editor .cm-selectionBackground, .ejemplo .editor .cm-focused .cm-selectionBackground { background: color-mix(in srgb, var(--l2) 28%, transparent) !important; }
+  .ejemplo .editor .cm-focused { outline: none; }
+  .ejemplo .editor .cm-tooltip { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde-fuerte); font-family: var(--cuerpo); }
+  .ejemplo .editor .cm-diagnostic-error { border-left-color: var(--mal); }
+  .ejemplo .editor .cm-diagnostic-warning { border-left-color: var(--acento); }
+  .ejemplo .estado { font: 400 .76rem/1.4 var(--mono); color: var(--texto-3); padding: 6px 12px; border-top: 1px solid var(--borde); background: var(--superficie); }
+  .ejemplo .estado .barra { display: block; height: 3px; margin-top: 4px; background: var(--borde); border-radius: 2px; overflow: hidden; }
+  .ejemplo .estado .barra[hidden] { display: none; }
+  .ejemplo .estado .barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .2s; }
+  .ejemplo .entrada-caja { display: grid; gap: 4px; padding: 8px 12px; border-top: 1px solid var(--borde); background: var(--superficie); }
+  .ejemplo .entrada-caja label { font: 600 .68rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
+  .ejemplo .entrada-caja textarea { font: 400 .85rem/1.5 var(--mono); background: var(--codigo-fondo); color: var(--texto); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-chico); padding: 6px 8px; min-height: 52px; resize: vertical; }
+</style>

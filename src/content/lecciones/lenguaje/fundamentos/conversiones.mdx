@@ -1,0 +1,84 @@
+---
+titulo: Conversiones, `Parse` y `TryParse`
+linea: lenguaje
+seccion: fundamentos
+tema: conversiones
+minutos: 11
+resumen: 'Pasar valores de un tipo a otro: conversiones implícitas y explícitas (casts), Math.Round, Convert, Parse para leer números desde texto y TryParse para hacerlo sin que el programa falle.'
+intro: 'Muchas veces tienes un dato en un tipo y lo necesitas en otro: un <code>int</code> que tiene que entrar en un cálculo con decimales, un precio que hay que redondear, un número que llega como texto desde el teclado o un archivo. C# te pide que esas conversiones sean claras.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Implícitas y explícitas
+
+<Ejemplo id="1/conversion-implicita" />
+
+- Una conversión **implícita** ocurre sola, cuando no se puede perder información: un `int` siempre cabe en un `long` o en un `double`.
+- Una conversión **explícita** (un *cast*) se escribe con el tipo entre paréntesis, `(int)precio`, y es para cuando sí se puede perder algo. Al pasar de `double` a `int` se **cortan** los decimales, sin redondear: 9.99 da 9, y −9.99 da −9.
+
+Si intentas la conversión peligrosa sin escribirla, el compilador se niega:
+
+<Ejemplo id="1/conversion-error" />
+
+El mensaje lo dice todo: la conversión existe, pero tienes que pedirla. Así queda claro en el código que perder los decimales es a propósito.
+
+## Redondear de verdad
+
+Para redondear en vez de cortar, usa `Math.Round` (o `Math.Floor` hacia abajo y `Math.Ceiling` hacia arriba) y después convierte.
+
+<Ejemplo id="1/convert" />
+
+Cuidado con dos sorpresas de `Convert.ToInt32` y `Math.Round`: por defecto redondean al **par más cercano** cuando el número está justo en la mitad (2.5 → 2, 3.5 → 4). Se llama redondeo bancario y evita que los redondeos se acumulen siempre hacia arriba. Si quieres el redondeo escolar, usa `Math.Round(x, MidpointRounding.AwayFromZero)`. Y `42.ToString() + 1` da `"421"`: al sumar un texto y un número, el número se convierte a texto y se concatena.
+
+## De texto a número: `Parse`
+
+Todo lo que llega del teclado, de un archivo o de la red llega como texto. Para convertirlo, cada tipo numérico tiene `Parse`:
+
+<Ejemplo id="1/parse" />
+
+Si el texto no es un número válido, `Parse` lanza una `FormatException` y el programa se detiene.
+
+## Sin excepciones: `TryParse`
+
+Cuando el texto viene de una persona, lo normal es que a veces sea inválido. `TryParse` intenta la conversión y te dice si pudo:
+
+<Ejemplo id="1/tryparse" />
+
+`int.TryParse(e, out int n)` devuelve un `bool` (si funcionó o no) y deja el número en `n`, una variable que se declara ahí mismo con `out`. Ignora los espacios de los bordes, pero no acepta decimales para un `int`. Es la forma correcta de leer números escritos por personas.
+
+<Nota titulo="La cultura importa">
+  `double.Parse("3,75")` se interpreta distinto según la configuración regional: en México el separador decimal es el punto; en España y Argentina, la coma. Para datos que vienen de archivos o de otros sistemas, usa `double.Parse(texto, CultureInfo.InvariantCulture)`, que siempre usa el punto. Lo verás en la sección 15.
+</Nota>
+
+<BajoElCapo titulo="¿Qué hace un cast por dentro?">
+  `(int)9.99` se compila a la instrucción de IL `conv.i4` (convertir a entero de 4 bytes), que el JIT traduce a una instrucción del procesador como `cvttsd2si` en x64: la doble `t` es de *truncate*, cortar. Las conversiones implícitas entre enteros a veces no generan nada: pasar de `int` a `long` es solo extender el signo a 8 bytes.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="conv-predice"
+    ejemplo="1/conversion-implicita"
+    explicacion="Las conversiones implícitas no cambian el valor (42 y 42). El cast a <code>int</code> corta los decimales hacia cero: 9 y −9. <code>Math.Round</code> sí redondea: 10."
+  />
+  <Detective
+    id="conv-detective"
+    ejemplo="1/conversion-error"
+    pregunta="¿Cómo se arregla este error?"
+    opciones={['Cambiando <code>int</code> por <code>string</code>', 'Escribiendo el cast: <code>int entero = (int)precio;</code>', 'Agregando <code>checked</code>', 'Usando <code>int.Parse(precio)</code>']}
+    correcta={1}
+    explicacion="De <code>double</code> a <code>int</code> se pueden perder decimales, así que C# exige pedirlo con un cast explícito."
+  />
+  <Opciones
+    id="conv-try"
+    pregunta="Le pides la edad a una persona por teclado. ¿Qué usas para convertir el texto?"
+    opciones={['<code>(int)texto</code>', '<code>int.Parse(texto)</code> y listo', '<code>int.TryParse(texto, out int edad)</code>', '<code>texto.Length</code>']}
+    correcta={2}
+    explicacion="<code>TryParse</code> no falla si la persona escribe algo que no es un número: te devuelve <code>false</code> y tú decides qué hacer."
+  />
+</Ejercicios>

@@ -1,0 +1,33 @@
+---
+// Detective: código que falla (no compila o lanza una excepción) y la pregunta de qué pasó o cómo
+// arreglarlo. El error que se muestra es el real, el de la salida verificada del ejemplo.
+import { Code } from 'astro:components';
+import { temaCodigo } from '../../lib/tema-codigo.mjs';
+import { ejemplo } from '../../lib/ejemplos';
+import Pie from './Pie.astro';
+interface Props {
+  id: string; ejemplo: string; pregunta: string; opciones: string[]; correcta: number; explicacion: string; pistas?: string[];
+  /** Ocultar el mensaje de error (para que lo deduzcan del código) */
+  sinError?: boolean;
+}
+const { id, ejemplo: idEjemplo, pregunta, opciones, correcta, explicacion, pistas, sinError = false } = Astro.props;
+const e = ejemplo(idEjemplo);
+if (correcta < 0 || correcta >= opciones.length) throw new Error(`Ejercicio «${id}»: la opción correcta no existe`);
+---
+<section class="ejercicio" id={`ej-${id}`} data-ejercicio={id} data-tipo="opciones" data-correcta={correcta}>
+  <p class="ej-tipo">Detective</p>
+  <p class="ej-pregunta" set:html={pregunta} />
+  <div class="ej-figura">
+    <Code code={e.codigo} lang="csharp" theme={temaCodigo} />
+    {!sinError && <pre class="ej-error">{e.salida}</pre>}
+  </div>
+  <div class="ej-opciones" role="group" aria-label="Opciones">
+    {opciones.map((o, i) => <button type="button" class="ej-opcion" data-opcion={i} set:html={o} />)}
+  </div>
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>
+
+<style>
+  .ej-error { margin: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--mal) 45%, transparent); border-top: 0; border-radius: 0 0 var(--radio) var(--radio); background: color-mix(in srgb, var(--mal) 8%, var(--codigo-fondo)); color: var(--mal); font: 400 .8rem/1.5 var(--mono); white-space: pre-wrap; }
+  .ej-figura :global(pre.astro-code:has(+ .ej-error)) { border-radius: var(--radio) var(--radio) 0 0 !important; }
+</style>

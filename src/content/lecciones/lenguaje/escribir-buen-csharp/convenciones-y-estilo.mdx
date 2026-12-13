@@ -1,0 +1,56 @@
+---
+titulo: Convenciones y estilo
+linea: lenguaje
+seccion: escribir-buen-csharp
+tema: convenciones-y-estilo
+minutos: 8
+resumen: 'Las convenciones de nombres de .NET (PascalCase, camelCase, prefijo I, sufijo Async), el estilo moderno (var, expresiones, top-level, file-scoped namespaces) y por qué el estilo es sobre todo para quien lee.'
+intro: 'El compilador acepta casi cualquier nombre y cualquier sangría. Las personas no. El código se lee muchas más veces de las que se escribe, y seguir las convenciones que todo el ecosistema .NET comparte hace que cualquiera pueda leer el tuyo.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Antes y después
+
+<Ejemplo id="22/antes" />
+
+<Ejemplo id="22/despues" />
+
+Hacen lo mismo. El segundo se entiende sin leer el cuerpo: el nombre dice qué calcula, los parámetros dicen qué reciben, la tupla tiene nombres, y LINQ expresa la intención («los mayores que el umbral») en vez del mecanismo (índices y contadores).
+
+## Nombres
+
+| Qué | Estilo | Ejemplo |
+|---|---|---|
+| Tipos, métodos, propiedades, constantes, enums | PascalCase | `Pedido`, `CalcularTotal`, `MaxIntentos` |
+| Variables locales y parámetros | camelCase | `totalConIgv`, `cliente` |
+| Campos privados | `_camelCase` (lo más común) o camelCase | `_cache` |
+| Interfaces | `I` + PascalCase | `IRepositorio` |
+| Métodos asíncronos | Terminan en `Async` | `GuardarAsync` |
+| Parámetros de tipo | `T` o `T` + descripción | `TClave` |
+
+Los nombres deben decir **qué es**, no **cómo es**: `clientesActivos`, no `lista2`. Las abreviaturas solo si son universales (`Id`, `Html`, `Url`).
+
+## Estilo moderno
+
+- `var` cuando el tipo es obvio por la derecha (`var lista = new List<int>()`); el tipo explícito cuando aclara.
+- Miembros con cuerpo de expresión (`=>`) para lo corto.
+- `namespace MiApp;` en una línea (*file-scoped*), en lugar de envolver todo el archivo en llaves.
+- Un tipo público por archivo, con el mismo nombre.
+- Colecciones con `[ … ]`, `new()` con tipo de destino, records para datos, pattern matching en lugar de cadenas de `if`/`is`/cast.
+
+<Nota titulo="El estilo del equipo gana">
+  Las convenciones de arriba son las de Microsoft y la mayoría de los proyectos. Pero lo más importante es la **consistencia**: si el equipo usa otra, síguela. Y no discutas estilo a mano: configúralo en un `.editorconfig` (próxima lección) y deja que la herramienta lo aplique.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="conv-nombre"
+    pregunta="¿Cuál sigue las convenciones de .NET para un método asíncrono que obtiene clientes?"
+    opciones={['<code>obtener_clientes()</code>', '<code>ObtenerClientesAsync()</code>', '<code>getClientes()</code>', '<code>AsyncObtenerClientes()</code>']}
+    correcta={1}
+    explicacion="PascalCase para métodos y el sufijo <code>Async</code> para los que devuelven una tarea."
+  />
+</Ejercicios>

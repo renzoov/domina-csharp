@@ -1,0 +1,83 @@
+---
+titulo: Medir con BenchmarkDotNet
+linea: lenguaje
+seccion: alto-rendimiento
+tema: medir-con-benchmarkdotnet
+minutos: 8
+resumen: 'Por qué un Stopwatch no alcanza para medir rendimiento (JIT, calentamiento, GC, ruido) y cómo hacerlo bien con BenchmarkDotNet: [Benchmark], [MemoryDiagnoser], modo Release y cómo leer los resultados.'
+intro: 'Todas las técnicas de esta sección tienen un costo en claridad. Solo valen la pena si mejoran algo que importa, y la única forma de saberlo es <b>medir</b>. Medir bien es más difícil de lo que parece.'
+---
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Por qué un Stopwatch engaña
+
+Medir con `Stopwatch` alrededor de un bucle da números poco confiables:
+
+- **El JIT**: la primera llamada incluye compilar el método. Y con *tiered compilation* (sección 27), el código mejora después de varias llamadas.
+- **El GC**: una recolección puede caer justo en medio de una medición.
+- **El ruido**: otros programas, la temperatura del procesador, el modo de energía.
+- **El compilador puede eliminar trabajo** cuyo resultado nadie usa, y medirías la nada.
+- **Debug contra Release**: en Debug no hay optimizaciones.
+
+## BenchmarkDotNet
+
+Es la herramienta estándar en .NET (la usa el propio equipo de .NET). Se instala con `dotnet add package BenchmarkDotNet`:
+
+```csharp
+using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Running;
+
+BenchmarkRunner.Run<Busqueda>();
+
+[MemoryDiagnoser]                       // mide también las asignaciones
+public class Busqueda
+{
+    private string[] datos = [];
+    private HashSet<string> conjunto = [];
+
+    [Params(100, 10_000)]               // repite con cada tamaño
+    public int N;
+
+    [GlobalSetup]
+    public void Preparar()
+    {
+        datos = Enumerable.Range(0, N).Select(i => $"item{i}").ToArray();
+        conjunto = [.. datos];
+    }
+
+    [Benchmark(Baseline = true)]
+    public bool ConArreglo() => datos.Contains("item-no-existe");
+
+    [Benchmark]
+    public bool ConHashSet() => conjunto.Contains("item-no-existe");
+}
+```
+
+Se ejecuta en Release: `dotnet run -c Release`. BenchmarkDotNet calienta el código, repite cada prueba muchas veces, descarta valores atípicos y muestra una tabla con estas columnas:
+
+| Columna | Significa |
+|---|---|
+| `Mean` | Tiempo promedio por llamada |
+| `Error` / `StdDev` | Cuánto varían las mediciones |
+| `Ratio` | Comparado con el `Baseline` |
+| `Allocated` | Bytes asignados por llamada (con `[MemoryDiagnoser]`) |
+
+<Nota titulo="No se puede ejecutar aquí">
+  BenchmarkDotNet necesita un proceso propio, compilación en Release y varios segundos por prueba: no funciona en el compilador del navegador. Pruébalo en tu equipo con un proyecto de consola.
+</Nota>
+
+<Nota titulo="Medir lo que importa" tipo="cuidado">
+  Un método 10 veces más rápido que se llama una vez por día no cambia nada. Antes de optimizar, usa un perfilador (Visual Studio, `dotnet-trace`, `dotnet-counters`) para encontrar dónde se va el tiempo de verdad, y recién ahí mide alternativas con BenchmarkDotNet.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="bdn-debug"
+    pregunta="¿Por qué hay que medir en modo Release?"
+    opciones={['Porque Debug no compila', 'Porque en Debug el compilador y el JIT no optimizan, y los números no representan al programa real', 'Porque Release usa menos memoria', 'Da igual']}
+    correcta={1}
+    explicacion="Debug está pensado para depurar: conserva variables, evita inlining y otras optimizaciones."
+  />
+</Ejercicios>

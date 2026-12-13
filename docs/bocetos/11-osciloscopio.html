@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 11 · Osciloscopio · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Osciloscopio: el código es una señal que recorre la pantalla del instrumento. */
+  :root {
+    --fondo: #0a0f12; --lateral-fondo: #0c1317; --superficie: #111a1f; --superficie-2: #182429; --hundido: rgba(0, 0, 0, .35);
+    --borde: rgba(57, 245, 193, .12); --borde-fuerte: rgba(57, 245, 193, .28);
+    --texto: #e4f5ef; --texto-2: #a3c4ba; --texto-3: #648a7f;
+    --l1: #39f5c1; --l2: #ffc857; --l3: #b69cff; --acento: #39f5c1; --sobre-acento: #022018;
+    --ok: #39f5c1; --mal: #ff7b7b; --c-analogia: #ffc857; --c-capo: #b69cff; --c-nuevo: #39f5c1;
+    --fuente-titulo: 'Rajdhani', sans-serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'Share Tech Mono', monospace;
+    --radio: 6px; --radio-chico: 4px; --titulo-espaciado: .01em;
+    --mapa-fondo: #061012; --mapa-enlace: rgba(57, 245, 193, .55); --mapa-nodo: #0a181a; --mapa-nodo-borde: #2a6b5c;
+    --mapa-paquete: #ffc857; --sobre-paquete: #241800;
+    --codigo-fondo: #070c0e; --k: #39f5c1; --t: #ffc857; --s: #a6f0a0; --n: #ff9f7a; --c: #4f7268; --m: #b69cff;
+    --reticula: rgba(57, 245, 193, .1); --brillo: rgba(57, 245, 193, .6);
+  }
+  [data-tema="claro"] {
+    --fondo: #eef1ec; --lateral-fondo: #e6eae3; --superficie: #f8faf6; --superficie-2: #dfe5dc; --hundido: rgba(0, 50, 40, .05);
+    --borde: rgba(10, 90, 70, .15); --borde-fuerte: rgba(10, 90, 70, .3);
+    --texto: #12241f; --texto-2: #3e5751; --texto-3: #6d857e;
+    --l1: #0b8a6a; --l2: #a86b00; --l3: #6a48cf; --acento: #0b8a6a; --sobre-acento: #ffffff;
+    --ok: #0b8a6a; --mal: #c0392b; --c-analogia: #a86b00; --c-capo: #6a48cf; --c-nuevo: #0b8a6a;
+    --mapa-fondo: #f5f8f3; --mapa-enlace: rgba(11, 138, 106, .6); --mapa-nodo: #ffffff; --mapa-nodo-borde: #8cb3a7;
+    --mapa-paquete: #a86b00; --sobre-paquete: #ffffff;
+    --codigo-fondo: #fafcf9; --k: #0b8a6a; --t: #9a5b00; --s: #3c7a1a; --n: #c2410c; --c: #94a8a1; --m: #6a48cf;
+    --reticula: rgba(11, 138, 106, .1); --brillo: transparent;
+  }
+  h1, .marca-nombre { text-transform: uppercase; letter-spacing: .02em; }
+  .mapa-caja { background-image: linear-gradient(var(--reticula) 1px, transparent 1px), linear-gradient(90deg, var(--reticula) 1px, transparent 1px); background-size: 10% 12.5%; }
+  .enlace { stroke-width: 2.2; filter: drop-shadow(0 0 3px var(--brillo)); }
+  .ruta { stroke-width: 3; filter: drop-shadow(0 0 5px var(--brillo)); }
+  .eje { stroke: var(--borde-fuerte); stroke-width: 1; }
+  .marca-eje { stroke: var(--borde-fuerte); stroke-width: 1; }
+  .lectura { font: 12px var(--fuente-mono); fill: var(--texto-3); }
+  .marcador { border-radius: 2px; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'onda', trazo: 'curva', nodo: 'circulo', paquete: 'punto', lema: 'La señal de tu código',
+    titular: 'Sigue la <em>señal</em> de tu código C#',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="4" width="36" height="32" rx="5" fill="none" stroke="var(--texto)" stroke-width="2"/>
+      <path d="M6 20 H11 L14 11 L18 29 L22 14 L25 24 L27 20 H34" fill="none" stroke="var(--acento)" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+    despues({ el, capaFondo }) {
+      el('line', { class: 'eje', x1: 0, x2: 800, y1: 175, y2: 175 }, capaFondo);
+      for (let x = 0; x <= 800; x += 16) el('line', { class: 'marca-eje', x1: x, x2: x, y1: 172, y2: 178 }, capaFondo);
+      el('text', { class: 'lectura', x: 14, y: 24 }, capaFondo).textContent = 'CH1  2 ms/div  ▸ dotnet run';
+      el('text', { class: 'lectura', x: 640, y: 348 }, capaFondo).textContent = 'Δt total ≈ 40 ms';
+    },
+    portada({ capa, gsap, reducido }) {
+      const puntos = (fase) => Array.from({ length: 121 }, (_, i) => { const x = 700 + i * 5; const y = 260 + Math.sin(i / 6 + fase) * 60 * Math.exp(-i / 160); return `${x},${y.toFixed(1)}`; }).join(' ');
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice">
+        <g stroke="var(--reticula)" stroke-width="1">${Array.from({ length: 11 }, (_, i) => `<line x1="${700 + i * 50}" x2="${700 + i * 50}" y1="60" y2="460"/>`).join('')}${Array.from({ length: 9 }, (_, i) => `<line x1="700" x2="1200" y1="${60 + i * 50}" y2="${60 + i * 50}"/>`).join('')}</g>
+        <polyline class="senal" points="${puntos(0)}" fill="none" stroke="var(--acento)" stroke-width="2" opacity=".5"/></svg>`;
+      if (!reducido) { const f = { v: 0 }; gsap.to(f, { v: Math.PI * 2, duration: 3, repeat: -1, ease: 'none', onUpdate: () => capa.querySelector('.senal').setAttribute('points', puntos(f.v)) }); }
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

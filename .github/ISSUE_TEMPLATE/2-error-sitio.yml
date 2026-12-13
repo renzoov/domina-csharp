@@ -1,0 +1,33 @@
+name: Algo no funciona en el sitio
+description: Un botón que no responde, una página que no carga, el editor que no arranca, algo que se ve mal o no se puede usar.
+title: "[Sitio] "
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por avisar! Con estos datos es mucho más fácil encontrar el problema.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: Dónde pasó. Si pasa en todas, déjalo en blanco.
+      placeholder: https://domina-csharp.pages.dev/lenguaje
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué pasó?
+      description: Qué hiciste, paso a paso, y qué viste. Si puedes, agrega una captura de pantalla.
+      placeholder: |
+        1. Abrí la lección «Tu primer programa».
+        2. Pulsé «Editar y ejecutar».
+        3. La barra de «Descargando el motor de C#» se quedó a la mitad.
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y dispositivo
+      placeholder: Chrome en Windows, Safari en iPhone…
+    validations:
+      required: true

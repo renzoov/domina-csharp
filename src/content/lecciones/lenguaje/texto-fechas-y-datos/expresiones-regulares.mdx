@@ -1,0 +1,75 @@
+---
+titulo: Expresiones regulares
+linea: lenguaje
+seccion: texto-fechas-y-datos
+tema: expresiones-regulares
+minutos: 10
+resumen: 'Buscar patrones en texto con Regex: Matches, Match con grupos con nombre, IsMatch para validar, Replace y Split, la sintaxis básica, y [GeneratedRegex] para compilar el patrón al compilar el programa.'
+intro: '¿Cómo encuentras todos los correos de un texto, o validas que un celular tenga 9 dígitos y empiece con 9? Con métodos de <code>string</code> sería un laberinto de <code>IndexOf</code>. Una <b>expresión regular</b> describe el patrón en una línea.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="15/regex" />
+
+| Patrón | Significa |
+|---|---|
+| `\d` / `\w` / `\s` | Un dígito / letra, dígito o `_` / espacio en blanco |
+| `.` | Cualquier carácter |
+| `[A-Z]` / `[,;]` | Uno de los caracteres del conjunto |
+| `+` / `*` / `?` | Uno o más / cero o más / opcional |
+| `{4}` / `{2,5}` | Exactamente 4 / entre 2 y 5 |
+| `^` / `$` | Inicio / fin del texto |
+| `(?<nombre>…)` | Grupo con nombre, para extraer una parte |
+| `\.` | Un punto literal (los especiales se escapan con `\`) |
+
+Los métodos principales de `Regex`:
+
+- `Matches`: todas las coincidencias. `Match`: la primera, con sus grupos.
+- `IsMatch`: ¿cumple? Con `^` y `$`, valida el texto **entero**.
+- `Replace` y `Split`: reemplazar o dividir donde haya coincidencias.
+
+Los patrones se escriben con `@"…"` (string literal), para no duplicar cada `\`.
+
+## Compilar el patrón al compilar el programa
+
+Normalmente, `Regex` interpreta el patrón mientras el programa corre. Con `[GeneratedRegex]`, un **generador de código** (sección 21) convierte el patrón en código C# al compilar:
+
+```csharp
+static partial class Patrones
+{
+    [GeneratedRegex(@"^[A-Z]{3}-\d{3}$")]
+    public static partial Regex Placa();
+}
+
+Console.WriteLine(Patrones.Placa().IsMatch("ABC-123"));   // True
+```
+
+Es más rápido, compatible con Native AOT, y un patrón mal escrito da error al compilar en lugar de al ejecutar.
+
+<Nuevo version=".NET 7" titulo="GeneratedRegex">
+  Desde .NET 7, la recomendación es usar `[GeneratedRegex]` para los patrones fijos. Este ejemplo no se puede ejecutar aquí: el compilador del navegador no ejecuta generadores de código. En un proyecto normal funciona tal cual.
+</Nuevo>
+
+<Nota titulo="No para todo" tipo="cuidado">
+  Las expresiones regulares son difíciles de leer y de mantener. Validar un correo «de verdad» con una sola regex es casi imposible. Para formatos estructurados (JSON, HTML, CSV con comillas), usa un parser. Y con patrones que vienen del usuario, pasa un `TimeSpan` de límite al constructor: ciertos patrones pueden tardar años con la entrada equivocada.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="re-predice"
+    ejemplo="15/regex"
+    explicacion="El patrón de correo encuentra las dos direcciones. Los grupos con nombre extraen el día, mes y año. El celular cumple: un 9 y 8 dígitos más. <code>\s+</code> colapsa los espacios repetidos, y el <code>Split</code> corta en comas y punto y coma con espacios alrededor."
+  />
+  <Opciones
+    id="re-dni"
+    pregunta="¿Qué patrón valida un DNI peruano de exactamente 8 dígitos (y nada más)?"
+    opciones={['<code>\\d{8}</code>', '<code>^\\d{8}$</code>', '<code>\\d+</code>', '<code>[0-8]</code>']}
+    correcta={1}
+    explicacion="Sin <code>^</code> y <code>$</code>, <code>\d{8}</code> encontraría 8 dígitos dentro de un texto más largo, como «123456789»."
+  />
+</Ejercicios>

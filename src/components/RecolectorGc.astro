@@ -1,0 +1,235 @@
+---
+// Una recolección de la generación 0, paso a paso: asignar con el puntero, marcar desde las raíces,
+// descartar lo inalcanzable, compactar y promover a la generación 1. Las posiciones se animan con GSAP
+// sobre un estado en JS, y las flechas se recalculan en cada cuadro.
+interface Props { titulo?: string }
+const { titulo = 'Una recolección de la generación 0' } = Astro.props;
+
+const PASOS = [
+  { t: 'El heap, vacío', x: 'El CLR reservó un bloque de memoria para la generación 0. El <b>puntero de asignación</b> marca dónde irá el próximo objeto.' },
+  { t: '1 · Asignar', x: 'Cada <code>new</code> pone el objeto donde está el puntero y lo corre: asignar es casi gratis, solo sumar a una dirección. Las variables de la pila (las <b>raíces</b>) apuntan a algunos objetos, y unos objetos apuntan a otros.' },
+  { t: '2 · Marcar', x: 'La generación 0 se llenó y empieza una recolección. El GC detiene el programa y sigue las flechas desde las raíces: <code>Pedido</code>, la <code>Direccion</code> a la que apunta y el <code>Cliente</code> están <b>vivos</b>.' },
+  { t: '3 · Lo demás es basura', x: 'Nadie llega a <code>string</code>, a <code>List</code> ni al <code>char[]</code>. No importa que <code>List</code> apunte a otro objeto: si nadie llega a la lista, tampoco llega a lo que ella apunta.' },
+  { t: '4 · Compactar', x: 'Los objetos vivos se deslizan al principio, una al lado de otro, y el GC <b>actualiza todas las referencias</b> a sus nuevas direcciones. La basura no se borra una por una: simplemente queda sobreescrita.' },
+  { t: '5 · Promover', x: 'Los sobrevivientes pasan a la <b>generación 1</b>: si sobrevivieron una vez, probablemente vivan más. La generación 0 queda vacía y el puntero vuelve al principio. El programa sigue.' },
+];
+
+// Objetos: nombre, tipo corto; las posiciones las maneja el script
+const OBJETOS = [
+  { id: 'A', n: 'Pedido' },
+  { id: 'B', n: 'string' },
+  { id: 'C', n: 'Cliente' },
+  { id: 'D', n: 'Direccion' },
+  { id: 'E', n: 'char[]' },
+  { id: 'F', n: 'List' },
+];
+---
+<figure class="gc" data-gc={JSON.stringify(PASOS)} tabindex="0" aria-roledescription="animación por pasos">
+  <figcaption class="g-cab"><span class="g-tit">{titulo}</span><span class="g-n" data-n aria-live="polite">Paso 1 de {PASOS.length}</span></figcaption>
+  <div class="g-dib">
+    <svg viewBox="0 0 800 330" role="img" aria-label="La pila con dos raíces a la izquierda; a la derecha, el heap con la generación 0 arriba y la generación 1 abajo">
+      <defs>
+        <marker id="gc-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta" /></marker>
+      </defs>
+      <text class="et" x="20" y="30">PILA · RAÍCES</text>
+      <g transform="translate(20,48)">
+        <rect class="raiz" width="140" height="40" rx="4" data-raiz="0" />
+        <text class="r-t" x="12" y="25">pedido</text>
+      </g>
+      <g transform="translate(20,180)">
+        <rect class="raiz" width="140" height="40" rx="4" data-raiz="1" />
+        <text class="r-t" x="12" y="25">cliente</text>
+      </g>
+
+      <text class="et" x="200" y="30">GENERACIÓN 0</text>
+      <rect class="region" x="200" y="40" width="580" height="110" rx="6" />
+      <text class="et" x="200" y="190">GENERACIÓN 1</text>
+      <rect class="region" x="200" y="200" width="580" height="110" rx="6" />
+
+      <g data-flechas></g>
+      {OBJETOS.map((o) => (
+        <g class="obj" data-obj={o.id}>
+          <rect width="76" height="50" rx="4" />
+          <text class="o-n" x="38" y="30">{o.n}</text>
+        </g>
+      ))}
+      <g data-puntero>
+        <path class="puntero" d="M0,0 V-16 M-6,-8 L0,0 L6,-8" />
+        <text class="p-t" y="-22">próximo new</text>
+      </g>
+    </svg>
+  </div>
+  <div class="g-texto">
+    <p class="g-fase" data-fase></p>
+    <p data-texto></p>
+  </div>
+  <div class="g-ctrl">
+    <button type="button" data-ant disabled>‹ Anterior</button>
+    <button type="button" class="primario" data-sig>Siguiente ›</button>
+  </div>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  type Est = 'normal' | 'vivo' | 'basura';
+  interface O { x: number; y: number; o: number; est: Est }
+  // Posición de cada casilla: generación 0 arriba (y=70), generación 1 abajo (y=230)
+  const casilla = (i: number, gen: 0 | 1) => ({ x: 212 + i * 90, y: gen === 0 ? 70 : 230 });
+  const ORDEN = ['A', 'B', 'C', 'D', 'E', 'F'];
+  // Estado absoluto de cada paso: posición, opacidad y estado de cada objeto, y casilla del puntero
+  const ESTADOS: { obj: Record<string, Partial<O> & { c: number; g: 0 | 1 }>; puntero: number; raices: boolean }[] = (() => {
+    const base = (o: number, est: Est) => Object.fromEntries(ORDEN.map((id, i) => [id, { c: i, g: 0 as const, o, est }]));
+    const vivos = (est: Est, basura: Est, oBasura: number) => {
+      const b = base(1, basura);
+      for (const id of ['A', 'C', 'D']) b[id].est = est;
+      for (const id of ['B', 'E', 'F']) b[id].o = oBasura;
+      return b;
+    };
+    const compactado = (g: 0 | 1) => {
+      const b = vivos('vivo', 'basura', 0);
+      b.A.c = 0; b.C.c = 1; b.D.c = 2;
+      for (const id of ['A', 'C', 'D']) { b[id].g = g; if (g === 1) b[id].est = 'normal'; }
+      return b;
+    };
+    return [
+      { obj: base(0, 'normal'), puntero: 0, raices: false },
+      { obj: base(1, 'normal'), puntero: 6, raices: false },
+      { obj: vivos('vivo', 'normal', 1), puntero: 6, raices: true },
+      { obj: vivos('vivo', 'basura', 0.35), puntero: 6, raices: true },
+      { obj: compactado(0), puntero: 3, raices: true },
+      { obj: compactado(1), puntero: 0, raices: false },
+    ];
+  })();
+  // Referencias: [desde, hasta]; las raíces son 'r0' y 'r1'
+  const REFS: [string, string][] = [['r0', 'A'], ['r1', 'C'], ['A', 'D'], ['F', 'E']];
+
+  document.querySelectorAll<HTMLElement>('[data-gc]').forEach((fig) => {
+    const pasos = JSON.parse(fig.dataset.gc!) as { t: string; x: string }[];
+    const n = fig.querySelector<HTMLElement>('[data-n]')!;
+    const fase = fig.querySelector<HTMLElement>('[data-fase]')!;
+    const texto = fig.querySelector<HTMLElement>('[data-texto]')!;
+    const ant = fig.querySelector<HTMLButtonElement>('[data-ant]')!;
+    const sig = fig.querySelector<HTMLButtonElement>('[data-sig]')!;
+    const capaFlechas = fig.querySelector<SVGGElement>('[data-flechas]')!;
+    const puntero = fig.querySelector<SVGGElement>('[data-puntero]')!;
+    const nodos = Object.fromEntries(ORDEN.map((id) => [id, fig.querySelector<SVGGElement>(`[data-obj="${id}"]`)!]));
+    const raices = [...fig.querySelectorAll<SVGRectElement>('[data-raiz]')];
+    const ns = 'http://www.w3.org/2000/svg';
+
+    const estado: Record<string, O> = Object.fromEntries(ORDEN.map((id, i) => [id, { ...casilla(i, 0), o: 0, est: 'normal' as Est }]));
+    const ptr = { x: casilla(0, 0).x };
+    const flechas = REFS.map(() => {
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('class', 'ref');
+      p.setAttribute('marker-end', 'url(#gc-punta)');
+      capaFlechas.append(p);
+      return p;
+    });
+
+    const dibujar = () => {
+      for (const id of ORDEN) {
+        const s = estado[id];
+        const g = nodos[id];
+        g.setAttribute('transform', `translate(${s.x},${s.y})`);
+        g.style.opacity = String(s.o);
+        g.dataset.est = s.est;
+      }
+      puntero.setAttribute('transform', `translate(${ptr.x - 8},${66})`);
+      REFS.forEach(([de, a], i) => {
+        const dst = estado[a];
+        const p = flechas[i];
+        let d: string;
+        let o: number;
+        if (de.startsWith('r')) {
+          const y0 = de === 'r0' ? 68 : 200;
+          const cx = dst.x + 38;
+          if (Math.abs(dst.y + 25 - y0) < 40) {
+            d = `M160,${y0} C190,${y0} ${dst.x - 30},${dst.y + 25} ${dst.x},${dst.y + 25}`;
+          } else if (dst.y > y0) {
+            d = `M160,${y0} C${cx},${y0} ${cx},${dst.y - 30} ${cx},${dst.y}`;
+          } else {
+            d = `M160,${y0} C${cx},${y0} ${cx},${dst.y + 80} ${cx},${dst.y + 50}`;
+          }
+          o = dst.o;
+        } else {
+          const src = estado[de];
+          const x1 = src.x + 38, x2 = dst.x + 38;
+          const arriba = src.y - 22;
+          d = `M${x1},${src.y} C${x1},${arriba} ${x2},${dst.y - 22} ${x2},${dst.y}`;
+          o = Math.min(src.o, dst.o);
+        }
+        p.setAttribute('d', d);
+        p.style.opacity = String(o);
+        p.classList.toggle('viva', estado[a].est === 'vivo');
+      });
+    };
+
+    let actual = 0;
+    const ir = (animar: boolean) => {
+      const e = ESTADOS[actual];
+      n.textContent = `Paso ${actual + 1} de ${pasos.length}`;
+      fase.textContent = pasos[actual].t;
+      texto.innerHTML = pasos[actual].x;
+      ant.disabled = actual === 0;
+      sig.disabled = actual === pasos.length - 1;
+      raices.forEach((r) => r.classList.toggle('activa', e.raices));
+      gsap.killTweensOf([...Object.values(estado), ptr]);
+      const dur = animar && !reducido ? 0.8 : 0;
+      ORDEN.forEach((id, i) => {
+        const obj = e.obj[id];
+        const pos = casilla(obj.c, obj.g);
+        estado[id].est = obj.est!;
+        const retraso = dur && actual === 1 ? i * 0.15 : 0;
+        gsap.to(estado[id], { x: pos.x, y: pos.y, o: obj.o!, duration: dur, delay: retraso, ease: 'power2.inOut', onUpdate: dibujar });
+      });
+      gsap.to(ptr, { x: casilla(e.puntero, 0).x, duration: dur, delay: dur && actual === 1 ? 0.9 : 0, ease: 'power2.inOut', onUpdate: dibujar });
+      puntero.style.opacity = actual === 0 || actual === 1 || actual >= 4 ? '1' : '0.3';
+      dibujar();
+      if (dur) gsap.fromTo([fase, texto], { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.05 });
+    };
+    sig.addEventListener('click', () => { if (actual < pasos.length - 1) { actual++; ir(true); } });
+    ant.addEventListener('click', () => { if (actual > 0) { actual--; ir(false); } });
+    fig.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); sig.click(); }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); ant.click(); }
+    });
+    ir(false);
+  });
+</script>
+
+<style>
+  .gc { margin: 26px 0; max-width: min(100%, 900px); border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); overflow: hidden; }
+  .gc:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .g-cab { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--borde); }
+  .g-tit { font: 700 1rem/1.2 var(--titulo); color: var(--texto); }
+  .g-n { font: 400 .8rem/1 var(--mono); color: var(--texto-3); }
+  .g-dib { background: var(--mapa-fondo); border-bottom: 1px solid var(--borde); overflow-x: auto; }
+  @media (max-width: 640px) { .g-dib svg { min-width: 600px; } }
+  svg { display: block; width: 100%; height: auto; }
+  .et { font: 600 12px var(--mono); letter-spacing: .1em; fill: var(--texto-3); }
+  .region { fill: none; stroke: var(--mapa-nodo-borde); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .raiz { fill: var(--mapa-nodo); stroke: var(--l2); stroke-width: 1.5; transition: stroke .3s; }
+  .raiz.activa { stroke: var(--acento); stroke-width: 2.5; }
+  .r-t { font: 700 14px var(--mono); fill: var(--icono); }
+  .obj rect { fill: var(--mapa-nodo); stroke: var(--mapa-nodo-borde); stroke-width: 1.5; transition: stroke .3s, fill .3s; }
+  .o-n { font: 700 12px var(--mono); fill: var(--icono); text-anchor: middle; }
+  .obj[data-est="vivo"] rect { stroke: var(--acento); stroke-width: 2.5; }
+  .obj[data-est="vivo"] .o-n { fill: var(--mapa-paquete); }
+  .obj[data-est="basura"] rect { stroke: var(--mal); stroke-dasharray: 4 3; }
+  .obj[data-est="basura"] .o-n { fill: var(--mal); text-decoration: line-through; }
+  :global(.gc .ref) { fill: none; stroke: var(--mapa-enlace); stroke-width: 2; }
+  :global(.gc .ref.viva) { stroke: var(--acento); }
+  .punta { fill: var(--mapa-enlace); }
+  .puntero { fill: none; stroke: var(--l2); stroke-width: 2.5; }
+  .p-t { font: 600 10px var(--mono); fill: var(--l2); text-anchor: middle; }
+  [data-puntero] { transition: opacity .3s; }
+  .g-texto { padding: 12px 16px; min-height: 120px; }
+  .g-fase { margin: 0 0 4px; font: 700 .95rem/1.3 var(--titulo); color: var(--acento); }
+  .g-texto p:last-child { margin: 0; color: var(--texto-2); font-size: .95rem; max-width: 75ch; }
+  .g-ctrl { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--borde); }
+  .g-ctrl button { font: 600 .86rem/1 var(--cuerpo); cursor: pointer; padding: 8px 14px; border-radius: var(--radio-chico); border: 1px solid var(--borde-fuerte); background: var(--superficie-2); color: var(--texto); }
+  .g-ctrl button.primario { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+  .g-ctrl button:disabled { opacity: .4; cursor: default; }
+</style>

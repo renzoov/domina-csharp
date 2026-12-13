@@ -1,0 +1,8 @@
+entro con 3
+  entro con 2
+    entro con 1
+      entro con 0
+      salgo de 0
+    salgo de 1
+  salgo de 2
+salgo de 3

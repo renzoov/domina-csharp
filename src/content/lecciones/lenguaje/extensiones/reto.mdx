@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: Extensiones'
+linea: lenguaje
+seccion: extensiones
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 13: métodos de extensión, bloques extension e indexadores de extensión.'
+intro: 'Las extensiones te dejan adaptar tipos ajenos a la forma en que quieres escribir tu código. Estos casos piden decidir qué se puede extender y qué gana cuando hay conflicto.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto13-predice"
+    ejemplo="retos/r13-predice"
+    explicacion="<code>ToString()</code> existe en la clase, así que gana sobre la extensión. <code>Describir()</code> no existe en la clase: se usa la extensión. La propiedad <code>EsPar</code> se calcula sobre el número."
+  />
+  <Opciones
+    id="reto13-campo"
+    pregunta="¿Cuál de estas cosas NO se puede declarar en un bloque <code>extension</code>?"
+    opciones={['Una propiedad calculada', 'Un operador', 'Un campo que guarde un valor por cada objeto', 'Un indexador']}
+    correcta={2}
+    explicacion="Las extensiones no pueden agregar estado: todo lo que declaran se calcula con lo que el objeto ya tiene."
+  />
+  <Laboratorio
+    id="reto13-lab"
+    ejemplo="retos/r13-dinero"
+    enunciado="Completa el bloque <code>extension</code> para <code>decimal</code>: una propiedad <code>Soles</code> que lo formatee como «S/ 1,234.50» y un método <code>ConIgv()</code> que le sume el 18 %."
+    explicacion="La propiedad usa el formato <code>N2</code> con la cultura invariante; el método multiplica por 1.18m y redondea a dos decimales."
+    pistas={['<code>public string Soles =&gt; &quot;S/ &quot; + d.ToString(&quot;N2&quot;, CultureInfo.InvariantCulture);</code>', '<code>public decimal ConIgv() =&gt; Math.Round(d * 1.18m, 2);</code>']}
+  />
+</Ejercicios>

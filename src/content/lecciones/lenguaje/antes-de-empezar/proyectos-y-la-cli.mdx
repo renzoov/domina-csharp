@@ -1,0 +1,160 @@
+---
+titulo: Proyectos, soluciones y la CLI `dotnet`
+linea: lenguaje
+seccion: antes-de-empezar
+tema: proyectos-y-la-cli
+minutos: 12
+resumen: 'Qué es un proyecto (.csproj), qué hay en sus carpetas bin y obj, los usings implícitos, las soluciones .slnx y los comandos de dotnet que vas a usar todos los días.'
+intro: 'Un archivo suelto alcanza para probar ideas. Pero un programa real tiene varios archivos, usa paquetes de otras personas y a veces se divide en partes. Para organizar todo eso, .NET usa proyectos y soluciones, y se manejan con un solo comando: <code>dotnet</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+## Crear un proyecto
+
+En una terminal, dentro de la carpeta donde quieras trabajar:
+
+```txt
+$ dotnet new console -n Saludo
+$ cd Saludo
+$ dotnet run
+Hello, World!
+```
+
+`dotnet new` crea un proyecto a partir de una **plantilla**; `console` es la de una aplicación de consola y `-n Saludo` le pone nombre (y crea la carpeta). `dotnet run` lo compila y lo ejecuta.
+
+La carpeta queda así:
+
+```txt
+Saludo/
+├─ Saludo.csproj    ← el proyecto: cómo se compila
+├─ Program.cs       ← tu código
+└─ obj/             ← archivos intermedios de la compilación
+```
+
+Después del primer `dotnet run` aparece también `bin/`, con el programa compilado. Las carpetas `bin` y `obj` se pueden borrar sin miedo: se regeneran en la siguiente compilación. Por eso nunca se suben a un repositorio.
+
+## El archivo `.csproj`
+
+Es un archivo XML corto que describe el proyecto:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
+```
+
+- `OutputType` `Exe`: el resultado es un programa que se ejecuta (no una librería).
+- `TargetFramework` `net11.0`: para qué versión de .NET se compila. De ahí sale también la versión de C#, la 15.
+- `ImplicitUsings`: importa automáticamente los espacios de nombres más usados.
+- `Nullable`: activa los avisos sobre valores que podrían ser `null` (lo verás en la sección 8).
+
+Todos los archivos `.cs` de la carpeta (y sus subcarpetas) forman parte del proyecto: no hace falta listarlos.
+
+## Los usings implícitos
+
+Los tipos de .NET viven en **espacios de nombres** (*namespaces*): `Console` está en `System`, `Path` en `System.IO`, `List<T>` en `System.Collections.Generic`. Para usarlos por su nombre corto hay que importar el espacio de nombres con `using`. Con `ImplicitUsings`, el proyecto ya importa siete: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading` y `System.Threading.Tasks`.
+
+<Ejemplo id="0/usings-implicitos" />
+
+El editor de este sitio usa exactamente los mismos, así que lo que funciona aquí funciona igual en un proyecto de consola.
+
+## `args`: lo que recibe el programa
+
+Lo que escribes después de `dotnet run --` le llega a tu programa en `args`, un arreglo de textos:
+
+```txt
+$ dotnet run -- hola 42
+Recibí 2 argumentos.
+- hola
+- 42
+```
+
+<Ejemplo id="0/argumentos" />
+
+## Los comandos de todos los días
+
+| Comando | Qué hace |
+|---|---|
+| `dotnet new console -n Nombre` | Crea un proyecto de consola |
+| `dotnet new list` | Muestra todas las plantillas instaladas |
+| `dotnet build` | Compila (sin ejecutar) |
+| `dotnet run` | Compila si hace falta y ejecuta |
+| `dotnet watch` | Ejecuta y vuelve a ejecutar cada vez que guardas un cambio |
+| `dotnet add package Nombre` | Agrega un paquete de NuGet |
+| `dotnet test` | Ejecuta las pruebas |
+| `dotnet publish -c Release` | Prepara el programa para entregarlo |
+| `dotnet clean` | Borra lo compilado |
+
+**NuGet** es el repositorio público de paquetes de .NET: librerías hechas por Microsoft y por la comunidad, listas para usar. `dotnet add package` descarga el paquete y lo anota en el `.csproj`.
+
+## Soluciones: varios proyectos juntos
+
+Un programa grande suele dividirse en proyectos: la aplicación, una librería con la lógica, las pruebas. Una **solución** los agrupa para compilarlos y abrirlos juntos en el editor.
+
+```txt
+$ dotnet new sln -n Tienda
+$ dotnet new console -n Tienda.App
+$ dotnet new classlib -n Tienda.Logica
+$ dotnet sln add Tienda.App Tienda.Logica
+$ dotnet add Tienda.App reference Tienda.Logica
+```
+
+La última línea hace que la aplicación pueda usar el código de la librería.
+
+<Nuevo version=".NET 10" titulo="Soluciones en formato .slnx">
+  El archivo de solución clásico, `.sln`, tenía un formato difícil de leer y de combinar en Git. Desde .NET 10, `dotnet new sln` crea un `.slnx`: un XML corto con la lista de proyectos.
+</Nuevo>
+
+## Del archivo suelto al proyecto
+
+¿Te acuerdas de `dotnet run app.cs`? Un archivo suelto también puede pedir paquetes o ajustes con directivas `#:` al principio:
+
+```cs
+#:package Humanizer@2.*
+#:property Nullable=enable
+
+using Humanizer;
+Console.WriteLine("hace_un_momento".Humanize());
+```
+
+Cuando el archivo crece, `dotnet project convert app.cs` lo convierte en un proyecto normal, con su `.csproj`.
+
+<BajoElCapo titulo="Qué pasa en dotnet build" mas="/por-dentro/el-viaje-completo/de-program-cs-a-la-cpu">
+  `dotnet build` no compila directamente: llama a **MSBuild**, el motor de compilación de .NET, que lee el `.csproj`. Primero hace la *restauración* (descarga los paquetes de NuGet que falten y anota todo en `obj/project.assets.json`); después llama a Roslyn con la lista de archivos y referencias, y Roslyn genera `bin/Debug/net11.0/Saludo.dll`. Junto a él quedan `Saludo.exe` (un pequeño lanzador) y `Saludo.runtimeconfig.json`, que dice qué runtime necesita.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="cli-bin-obj"
+    pregunta="Un compañero subió las carpetas <code>bin</code> y <code>obj</code> al repositorio. ¿Qué le dices?"
+    opciones={['Que está bien: sin ellas el proyecto no compila', 'Que no hace falta: se regeneran solas al compilar', 'Que solo hay que subir <code>bin</code>', 'Que hay que borrar también el <code>.csproj</code>']}
+    correcta={1}
+    explicacion="<code>bin</code> y <code>obj</code> son resultados de la compilación. Se crean de nuevo con <code>dotnet build</code>, así que no se versionan."
+  />
+  <Opciones
+    id="cli-usings"
+    pregunta="En un proyecto de consola nuevo, ¿por qué funciona <code>Path.GetExtension(&quot;a.txt&quot;)</code> sin escribir <code>using System.IO;</code>?"
+    opciones={['Porque <code>Path</code> es una palabra reservada de C#', 'Porque el proyecto tiene activados los usings implícitos', 'Porque <code>System.IO</code> siempre se importa en cualquier programa', 'No funciona: da error']}
+    correcta={1}
+    explicacion="Con <code>ImplicitUsings</code> en el <code>.csproj</code>, el SDK agrega <code>global using System.IO;</code> y otros seis por ti."
+  />
+  <Ordena
+    id="cli-orden"
+    pregunta="Ordena los comandos para crear una aplicación, agregarle un paquete y ejecutarla."
+    elementos={['<code>dotnet new console -n Clima</code>', '<code>cd Clima</code>', '<code>dotnet add package Humanizer</code>', '<code>dotnet run</code>']}
+    explicacion="Primero se crea el proyecto, después se entra a su carpeta (los comandos trabajan con el proyecto de la carpeta actual), se agrega el paquete y se ejecuta."
+  />
+</Ejercicios>

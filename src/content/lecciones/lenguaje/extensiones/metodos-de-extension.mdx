@@ -1,0 +1,65 @@
+---
+titulo: Métodos de extensión
+linea: lenguaje
+seccion: extensiones
+tema: metodos-de-extension
+minutos: 9
+resumen: 'Agregar métodos a tipos que no son tuyos, como string o int[]: la palabra this en el primer parámetro, extensiones genéricas, llamarlas sobre null, y por qué un método de instancia siempre gana.'
+intro: 'Quieres escribir <code>frase.ContarPalabras()</code>, pero <code>string</code> es de .NET: no puedes agregarle métodos. Un <b>método de extensión</b> es un método estático que se puede llamar <i>como si</i> fuera del tipo. Así está hecho todo LINQ.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="13/metodo-extension" />
+
+Para escribir uno:
+
+1. Una clase `static` (no genérica ni anidada).
+2. Un método `static` cuyo **primer parámetro** lleva `this`: `this string s`. Ese parámetro es el objeto sobre el que se llama.
+
+Con eso, `frase.ContarPalabras()` funciona, y el editor lo muestra en el autocompletado como si fuera de `string`. Pero sigue siendo un método estático: `Textos.ContarPalabras(frase)` es exactamente lo mismo.
+
+## Extensiones genéricas
+
+<Ejemplo id="13/extension-generica" />
+
+Las extensiones pueden ser genéricas y tener restricciones. `CadaN` extiende **cualquier** `IEnumerable<T>`: listas, arreglos, rangos. Así funcionan `Where`, `Select` y el resto de LINQ: son métodos de extensión sobre `IEnumerable<T>` en la clase `System.Linq.Enumerable`.
+
+## Sobre `null`
+
+<Ejemplo id="13/extension-nulo" />
+
+Como es un método estático, se puede llamar sobre `null` sin `NullReferenceException`: `null` simplemente llega como argumento. Útil para métodos como `EsVacio`, pero puede sorprender a quien lee.
+
+## La instancia gana
+
+<Ejemplo id="13/extension-prioridad" />
+
+Si el tipo ya tiene un método de instancia aplicable con ese nombre, **siempre** se usa ese. Las extensiones solo se buscan cuando el tipo no tiene uno que sirva. Una extensión no puede reemplazar el comportamiento de una clase.
+
+<Nota titulo="El using importa">
+  Una extensión solo está disponible si su espacio de nombres está importado con `using`. Por eso, sin `using System.Linq;`, un arreglo no tiene `Where` (en una app de consola viene en los usings implícitos).
+</Nota>
+
+<BajoElCapo titulo="Azúcar sintáctico">
+  El compilador reescribe `frase.ContarPalabras()` como `Textos.ContarPalabras(frase)`. En el IL no queda rastro de la sintaxis de punto: solo una llamada a un método estático, más un atributo `[Extension]` que marca el método para que otros compiladores lo encuentren.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="me-predice"
+    ejemplo="13/extension-generica"
+    explicacion="Con la semilla 1, el aleatorio da el índice 0. <code>CadaN(2)</code> toma los elementos en posiciones 0 y 2; <code>CadaN(3)</code> sobre 1..10 toma 1, 4, 7 y 10. <code>Entre</code> compara con <code>CompareTo</code>: «m» queda después de «f»."
+  />
+  <Opciones
+    id="me-req"
+    pregunta="¿Qué hace que un método sea de extensión?"
+    opciones={['Estar en una clase que termina en <code>Extensions</code>', 'Ser <code>static</code>, en una clase <code>static</code>, con <code>this</code> en el primer parámetro', 'El atributo <code>[Extension]</code> escrito a mano', 'Heredar de la clase que extiende']}
+    correcta={1}
+    explicacion="El <code>this</code> en el primer parámetro es la marca. El atributo lo agrega el compilador."
+  />
+</Ejercicios>

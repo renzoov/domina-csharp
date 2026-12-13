@@ -1,0 +1,95 @@
+---
+titulo: Instalar el SDK y elegir editor
+linea: lenguaje
+seccion: antes-de-empezar
+tema: instalar-el-sdk
+minutos: 9
+resumen: 'Cómo instalar el SDK de .NET 11 en Windows, macOS o Linux, comprobar que funciona y elegir editor: Visual Studio Code, Visual Studio o Rider.'
+intro: 'En este sitio puedes ejecutar todos los ejemplos sin instalar nada. Pero tarde o temprano vas a querer programar en tu computadora: con archivos de verdad, proyectos más grandes y un depurador. Para eso necesitas dos cosas, el SDK y un editor.'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+## SDK o runtime
+
+En la página de descargas de .NET vas a ver dos opciones:
+
+- **El SDK** (*Software Development Kit*): todo lo necesario para **crear** programas. Trae el compilador, el comando `dotnet` y, además, el runtime.
+- **El runtime** solo: lo necesario para **ejecutar** programas ya compilados. Es lo que instala alguien que solo usa una aplicación.
+
+Tú vas a programar, así que necesitas el SDK. Elige **.NET 11**.
+
+## Instalarlo
+
+**Windows.** Descarga el instalador desde [dotnet.microsoft.com/download](https://dotnet.microsoft.com/download) o, desde una terminal, usa `winget`:
+
+```txt
+winget install Microsoft.DotNet.SDK.11
+```
+
+**macOS.** El mismo sitio tiene instaladores para procesadores Apple (Arm64) e Intel (x64). Elige el de tu equipo.
+
+**Linux.** La mayoría de las distribuciones tienen el SDK en su gestor de paquetes (por ejemplo, `sudo apt install dotnet-sdk-11.0` en Ubuntu). También existe el script `dotnet-install.sh`, que instala en tu carpeta de usuario sin permisos de administrador.
+
+## Comprobar que funciona
+
+Abre una terminal **nueva** (las que ya estaban abiertas no ven los cambios) y escribe:
+
+```txt
+$ dotnet --version
+11.0.100
+```
+
+Si aparece un número que empieza con 11, está listo. Para ver todos los SDK instalados, que pueden convivir sin problema:
+
+```txt
+$ dotnet --list-sdks
+10.0.100 [C:\Program Files\dotnet\sdk]
+11.0.100 [C:\Program Files\dotnet\sdk]
+```
+
+<Nota titulo="«dotnet no se reconoce como un comando»" tipo="cuidado">
+  Casi siempre es una terminal que se abrió antes de instalar. Ciérrala y abre otra. Si sigue igual, la carpeta del SDK no quedó en la variable de entorno `PATH`: reinstala o agrégala a mano (en Windows suele ser `C:\Program Files\dotnet`).
+</Nota>
+
+<BajoElCapo titulo="¿Qué versión usa cada proyecto?">
+  Si tienes varios SDK instalados, `dotnet` usa el más nuevo, salvo que la carpeta del proyecto (o alguna superior) tenga un archivo `global.json` que pida otro. La versión del **lenguaje** la decide el proyecto: cada versión de .NET trae su versión de C# por defecto (.NET 11 trae C# 15).
+</BajoElCapo>
+
+## Elegir editor
+
+Puedes escribir C# en cualquier editor de texto, pero uno preparado te muestra los errores mientras escribes, completa nombres y te deja depurar paso a paso.
+
+| Editor | Sistemas | Para quién |
+|---|---|---|
+| **Visual Studio Code** + la extensión **C# Dev Kit** | Windows, macOS, Linux | Liviano y gratis. Buena opción para empezar. |
+| **Visual Studio 2026** | Windows | El entorno completo de Microsoft. La edición Community es gratis para uso personal y educativo. |
+| **JetBrains Rider** | Windows, macOS, Linux | Muy completo, con análisis de código potente. Gratis para uso no comercial. |
+
+Si no sabes cuál elegir, empieza con **Visual Studio Code**: instala el editor, abre la pestaña de extensiones, busca «C# Dev Kit» e instálala. Cuando abras un archivo `.cs` te ofrecerá todo lo demás.
+
+<Ejercicios>
+  <Opciones
+    id="sdk-cual"
+    pregunta="Quieres escribir y compilar tus propios programas de C#. ¿Qué instalas?"
+    opciones={['Solo el runtime de .NET', 'El SDK de .NET', 'Solo Visual Studio Code', 'El runtime de Java']}
+    correcta={1}
+    explicacion="El SDK trae el compilador y el comando <code>dotnet</code>, y además incluye el runtime. El editor ayuda, pero sin el SDK no puede compilar nada."
+  />
+  <Opciones
+    id="sdk-terminal"
+    pregunta="Acabas de instalar el SDK y la terminal dice que <code>dotnet</code> no se reconoce como comando. ¿Qué pruebas primero?"
+    opciones={['Reinstalar el sistema operativo', 'Abrir una terminal nueva', 'Instalar otro editor', 'Escribir <code>dotnet</code> en mayúsculas']}
+    correcta={1}
+    explicacion="Las terminales que ya estaban abiertas guardan el <code>PATH</code> viejo. Una terminal nueva lee el actualizado."
+  />
+  <Ordena
+    id="sdk-pasos"
+    pregunta="Ordena los pasos para dejar todo listo."
+    elementos={['Descargar e instalar el SDK de .NET 11', 'Abrir una terminal nueva', 'Comprobar con <code>dotnet --version</code>', 'Instalar el editor y su extensión de C#']}
+    explicacion="Primero el SDK; después una terminal nueva para comprobarlo; y por último el editor, que usa el SDK que ya está instalado."
+  />
+</Ejercicios>

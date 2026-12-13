@@ -1,0 +1,71 @@
+---
+titulo: Fugas de memoria
+linea: por-dentro
+seccion: memoria-y-gc
+tema: fugas-de-memoria
+minutos: 10
+resumen: 'Sí, en .NET hay fugas de memoria: objetos que siguen alcanzables aunque ya no los uses. Las causas típicas (eventos, colecciones estáticas, cachés sin límite, temporizadores) y las herramientas para encontrarlas.'
+intro: 'Con un recolector de basura no puedes olvidarte de liberar memoria. Pero sí puedes olvidarte de <b>soltar</b> un objeto: si alguna raíz sigue llegando a él, para el GC está vivo, y nunca lo va a recolectar.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Lo que el GC no puede adivinar
+
+El GC no sabe si vas a volver a usar un objeto; solo sabe si **puedes** llegar a él. Una fuga de memoria en .NET es eso: objetos que ya no te sirven, pero que siguen alcanzables desde alguna raíz.
+
+<Ejemplo id="28/fuga-evento" fijo />
+
+Cada `Pantalla` se suscribe al evento del `Reloj` y nunca se desuscribe. Aunque la variable `pantalla` ya no existe, el evento guarda una referencia a cada una (para poder llamar a `Actualizar`). Mientras el reloj viva, las pantallas viven. Si el reloj es estático y se crean pantallas todo el día, la memoria crece sin parar.
+
+<Analogia titulo="La lista de correo">
+  Te anotaste en una lista de correo y te mudaste sin avisar. La lista sigue mandándote cartas a la dirección vieja, y alguien tiene que guardarlas.
+  <Fragment slot="rompe">
+    En la vida real, las cartas a una dirección vacía se pierden. En .NET, el evento sigue llamando a `Actualizar` de cada pantalla «mudada», como se ve en la salida: no solo ocupan memoria, también trabajan.
+  </Fragment>
+</Analogia>
+
+## Las causas típicas
+
+- **Eventos sin desuscribir**: el emisor mantiene vivos a todos sus suscriptores. Desuscríbete con `-=` cuando el suscriptor deja de usarse, típicamente en su `Dispose()`.
+- **Colecciones estáticas** que solo crecen: una lista o un diccionario en un campo `static` al que se agregan cosas y nunca se quitan.
+- **Cachés sin límite**: guardar resultados «por si acaso», sin tamaño máximo ni expiración. `MemoryCache` tiene ambos.
+- **Temporizadores**: un `System.Threading.Timer` sin `Dispose()` sigue disparándose y referenciando su código.
+- **Lambdas que capturan de más**: una lambda guardada en un lugar de larga vida mantiene vivas todas las variables que captura (sección 12).
+
+<Nota titulo="Memoria que crece no siempre es una fuga">
+  El GC no recolecta apenas puede: espera a que valga la pena. Que la memoria suba durante un rato es normal. Una fuga se reconoce porque, después de varias recolecciones completas, la generación 2 sigue creciendo y nunca baja.
+</Nota>
+
+## Cómo encontrarlas
+
+1. **Mirar**: `dotnet-counters monitor -p <pid>` muestra en vivo el tamaño de cada generación. Si la generación 2 sube sin parar, hay una fuga.
+2. **Capturar**: `dotnet-gcdump collect -p <pid>` guarda una foto de los objetos del heap. Dos fotos separadas por un rato muestran qué tipo crece.
+3. **Seguir el camino**: abriendo el volcado en Visual Studio o PerfView, para cada objeto puedes ver el **camino hasta la raíz**: la cadena de referencias que lo mantiene vivo. Ese camino dice exactamente qué soltar.
+
+<BajoElCapo titulo="El camino a la raíz es la fase de marcado al revés">
+  Las herramientas de diagnóstico hacen lo mismo que el GC en la fase de marcado (recorrer el grafo desde las raíces), pero guardando por dónde llegaron a cada objeto. Así pueden responder la pregunta clave de una fuga: «¿quién lo tiene?».
+</BajoElCapo>
+
+<Ejercicios>
+  <Detective
+    id="fuga-detective"
+    ejemplo="28/fuga-evento"
+    pregunta="¿Qué mantiene vivas a las tres pantallas?"
+    opciones={['La variable <code>pantalla</code> del bucle', 'El evento <code>Tic</code> del reloj, que guarda una referencia a cada suscriptor', 'El recolector de basura, que no corrió', 'El <code>Console.WriteLine</code>']}
+    correcta={1}
+    explicacion="Suscribirse a un evento guarda en el emisor una referencia al método y a su objeto. La solución es desuscribirse con <code>reloj.Tic -= pantalla.Actualizar;</code> cuando la pantalla se descarta."
+  />
+  <Opciones
+    id="fuga-sintoma"
+    pregunta="¿Cuál de estos síntomas indica mejor una fuga de memoria?"
+    opciones={['La memoria sube durante el arranque del programa', 'La generación 2 crece después de cada recolección completa y nunca baja', 'Hay muchas recolecciones de la generación 0', 'El programa usa 200 MB']}
+    correcta={1}
+    explicacion="Que la memoria crezca un rato o que haya muchas recolecciones de la generación 0 es normal. Una generación 2 que solo crece significa que hay objetos que nunca dejan de ser alcanzables."
+  />
+</Ejercicios>

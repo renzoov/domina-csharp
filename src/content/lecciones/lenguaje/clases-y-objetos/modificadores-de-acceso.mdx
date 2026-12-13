@@ -1,0 +1,55 @@
+---
+titulo: Modificadores de acceso
+linea: lenguaje
+seccion: clases-y-objetos
+tema: modificadores-de-acceso
+minutos: 8
+resumen: 'Quién puede ver cada miembro: public, private, protected, internal, file y sus combinaciones; los valores por defecto, y el encapsulamiento como forma de proteger las reglas de una clase.'
+intro: 'Si cualquiera puede escribir directamente el saldo de una caja, la regla «solo se cambia depositando» no sirve de nada. Los modificadores de acceso deciden qué parte de una clase es su cara pública y qué parte es asunto interno.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejemplo id="6/acceso" />
+
+El campo `saldo` es `private`: desde fuera de `Caja` no existe. La única forma de cambiarlo es `Depositar`, que podría validar el monto, registrar el movimiento o lo que haga falta. A esto se le llama **encapsulamiento**: la clase protege sus datos y expone solo operaciones con sentido.
+
+| Modificador | Quién puede acceder |
+|---|---|
+| `public` | Cualquiera |
+| `private` | Solo la misma clase |
+| `protected` | La clase y las que heredan de ella (sección 7) |
+| `internal` | Cualquier código del mismo proyecto (ensamblado) |
+| `protected internal` | El mismo proyecto, o las clases que heredan |
+| `private protected` | Las clases que heredan, dentro del mismo proyecto |
+| `file` | Solo el mismo archivo (para tipos) |
+
+## Valores por defecto
+
+- Los **miembros** de una clase son `private` si no dices nada.
+- Las **clases** de primer nivel son `internal` si no dices nada: visibles en tu proyecto, pero no para quien use tu proyecto como librería.
+
+<Nota titulo="Empieza cerrado">
+  Declara todo lo más restringido posible y abre solo lo necesario. Hacer público algo privado es fácil; volver privado algo que otros ya usan rompe su código.
+</Nota>
+
+<Ejercicios>
+  <Detective
+    id="acc-detective"
+    ejemplo="6/acceso"
+    pregunta="¿Qué dice el error?"
+    opciones={['Que <code>saldo</code> no existe', 'Que <code>saldo</code> es <code>private</code> y no se puede usar desde fuera de <code>Caja</code>', 'Que falta un punto y coma', 'Que <code>Depositar</code> es privado']}
+    correcta={1}
+    explicacion="CS0122 significa que el miembro existe, pero no es accesible desde ahí. Para cambiar el saldo hay que usar <code>Depositar</code>."
+  />
+  <Opciones
+    id="acc-defecto"
+    pregunta="Un campo declarado como <code>int contador;</code> dentro de una clase, sin modificador, ¿qué acceso tiene?"
+    opciones={['<code>public</code>', '<code>internal</code>', '<code>private</code>', '<code>protected</code>']}
+    correcta={2}
+    explicacion="Los miembros de una clase son <code>private</code> por defecto."
+  />
+</Ejercicios>

@@ -1,0 +1,73 @@
+---
+titulo: Generaciones
+linea: por-dentro
+seccion: memoria-y-gc
+tema: generaciones
+minutos: 10
+resumen: 'Por qué el GC de .NET divide el heap en generaciones 0, 1 y 2: la hipótesis generacional, las promociones, cuánto cuesta cada recolección y cómo se recuerdan las referencias de objetos viejos a nuevos.'
+intro: 'Revisar todo el heap en cada recolección sería lentísimo: un servidor puede tener gigabytes de objetos. El GC de .NET apuesta a una observación sobre los programas reales: la mayoría de los objetos muere joven.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## La hipótesis generacional
+
+Piensa en los objetos que crea un programa: el texto armado para escribir una línea, la lista temporal de un cálculo, los objetos de una petición web. Casi todos se usan un momento y se abandonan. Unos pocos (la configuración, las cachés, los servicios) viven todo el programa.
+
+Esa es la **hipótesis generacional**: los objetos jóvenes mueren pronto, y los que sobreviven un rato tienden a vivir mucho. El GC la aprovecha dividiendo el heap por edad:
+
+| Generación | Qué contiene | Cada cuánto se recolecta |
+|---|---|---|
+| **0** | Objetos recién creados | Muy seguido; es barata |
+| **1** | Sobrevivientes de una recolección | Menos seguido; amortigua entre 0 y 2 |
+| **2** | Objetos de larga vida (y el LOH) | Poco; es la cara |
+
+## Promoción
+
+<Ejemplo id="28/generaciones" fijo />
+
+Un objeto que sobrevive a una recolección **sube** de generación. `GC.Collect()` fuerza una recolección completa (en código real casi nunca deberías llamarlo); aquí sirve para ver cómo el objeto pasa de 0 a 1 y de 1 a 2. El arreglo grande va directo a la generación 2, porque está en el LOH.
+
+Una recolección de la generación 0 solo revisa los objetos de la generación 0. Como casi todos están muertos, hay poco que marcar y poco que mover, y termina en fracciones de milisegundo. Recolectar la generación 1 incluye a la 0, y recolectar la 2 incluye todo: es una **recolección completa**.
+
+<Analogia titulo="Ordenar el escritorio">
+  Ordenas tu escritorio todos los días (papeles de hoy, casi todos a la basura), el cajón una vez por semana y el archivo de la oficina una vez al año. Lo que sobrevive a varias limpiezas del escritorio termina en el cajón.
+  <Fragment slot="rompe">
+    Si de repente todo lo que dejas en el escritorio es importante y nada va a la basura, ordenarlo a diario se vuelve inútil y caro. Con los programas pasa igual: un código que crea muchos objetos de vida media (que sobreviven a la generación 0 y mueren en la 2) es el peor caso para el GC.
+  </Fragment>
+</Analogia>
+
+## Referencias de lo viejo a lo nuevo
+
+Hay un problema: para recolectar solo la generación 0, el GC tiene que saber si algún objeto de la generación 2 apunta a uno joven. Revisar toda la generación 2 arruinaría la ventaja.
+
+La solución es una **tabla de tarjetas** (*card table*): cada vez que tu código escribe una referencia en un campo, el JIT agrega unas instrucciones (una *write barrier*) que marcan esa zona de memoria como «modificada». En una recolección de la generación 0, el GC solo revisa las zonas marcadas de las generaciones viejas.
+
+<Nota titulo="No llames a GC.Collect()">
+  Forzar una recolección casi siempre empeora el rendimiento: promueve antes de tiempo objetos que iban a morir jóvenes y le quita información al GC, que ajusta solo cuándo recolectar. Los casos válidos son raros (pruebas, mediciones, justo después de cargar algo enorme que ya se descartó).
+</Nota>
+
+<BajoElCapo titulo="¿Cuánto mide la generación 0?">
+  No tiene un tamaño fijo: el GC ajusta su presupuesto según el programa, y parte de un valor ligado al tamaño de la caché L3 del procesador, para que los objetos jóvenes quepan en la caché mientras se usan. Desde .NET 7, el heap está organizado en **regiones** (bloques de varios MB) que pueden pasar de una generación a otra sin copiar los objetos.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="gen-predice"
+    ejemplo="28/generaciones"
+    explicacion="El objeto nace en la generación 0, sube a la 1 al sobrevivir a la primera recolección y a la 2 en la segunda. El arreglo de 100 000 bytes supera el límite de 85 000 y va al LOH, que cuenta como generación 2."
+    pistas={['Cada recolección a la que sobrevive, el objeto sube una generación.', 'Hay solo tres generaciones: 0, 1 y 2.']}
+  />
+  <Opciones
+    id="gen-por-que"
+    pregunta="¿Por qué conviene recolectar la generación 0 mucho más seguido que la 2?"
+    opciones={['Porque la generación 0 ocupa más memoria', 'Porque ahí está casi toda la basura, y revisar pocos objetos vivos es muy barato', 'Porque la generación 2 no se puede recolectar', 'Porque los objetos de la generación 0 son más grandes']}
+    correcta={1}
+    explicacion="El costo de una recolección depende de cuántos objetos vivos hay que marcar y mover, y en la generación 0 casi no quedan."
+  />
+</Ejercicios>

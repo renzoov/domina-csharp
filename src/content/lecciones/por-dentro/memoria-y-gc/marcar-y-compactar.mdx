@@ -1,0 +1,85 @@
+---
+titulo: Marcar y compactar
+linea: por-dentro
+seccion: memoria-y-gc
+tema: marcar-y-compactar
+minutos: 12
+resumen: 'Cómo trabaja una recolección paso a paso: detener los hilos, encontrar las raíces, marcar todo lo alcanzable, barrer o compactar los objetos vivos y actualizar las referencias.'
+intro: 'El GC no busca la basura: busca lo que está vivo. Todo lo que no encuentra es basura por definición. Sigue una recolección completa de la generación 0, paso a paso.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import RecolectorGc from '../../../../components/RecolectorGc.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<RecolectorGc />
+
+## 1. Detener el mundo
+
+Para que los objetos no cambien mientras los revisa, el GC suspende los hilos administrados en un **punto seguro**: un lugar del código donde el runtime sabe exactamente qué registros y qué posiciones de la pila contienen referencias. Esta pausa se llama *stop-the-world*.
+
+## 2. Las raíces
+
+Las **raíces** son los puntos de partida: referencias que están vivas por definición.
+
+- Las variables locales y los parámetros de los métodos en ejecución (en la pila o en registros).
+- Los campos `static`.
+- Las referencias que guarda el runtime por otros motivos, como los *GC handles* de objetos fijados o compartidos con código nativo.
+- La cola de objetos pendientes de finalizar.
+
+El JIT ayuda: para cada método genera tablas que dicen en qué punto del código cada variable deja de usarse. Por eso un objeto puede recolectarse **antes** de que termine el método que lo creó, si ya no se usa más.
+
+## 3. Marcar
+
+Desde cada raíz, el GC sigue cada referencia y marca cada objeto que encuentra; de cada objeto marcado sigue sus campos, y así hasta que no queda nada nuevo. Es un recorrido de grafo. Los ciclos (A apunta a B y B a A) no son problema: un objeto ya marcado no se vuelve a visitar, y si a un ciclo no llega ninguna raíz, el ciclo entero es basura.
+
+<Ejemplo id="28/alcanzable" fijo />
+
+Una `WeakReference` permite mirar un objeto **sin mantenerlo vivo**. El primer arreglo solo era alcanzable desde la referencia débil, así que el GC lo recolectó. El segundo sigue vivo porque la variable `fuerte` lo referencia (`GC.KeepAlive` evita que el JIT lo dé por muerto antes de tiempo).
+
+## 4. Barrer o compactar
+
+Con los vivos marcados, el GC tiene dos opciones:
+
+- **Barrer** (*sweep*): dejar los vivos donde están y anotar los huecos como espacio libre. Rápido, pero la memoria queda **fragmentada**.
+- **Compactar**: deslizar los vivos para que queden juntos, y **actualizar cada referencia** a su nueva dirección. Más trabajo, pero deja un solo bloque libre, y así la asignación sigue siendo correr un puntero.
+
+El GC decide en cada recolección según cuánta fragmentación hay. En la generación 0 casi siempre compacta: hay pocos vivos que mover.
+
+<Nota titulo="Por qué existe fixed">
+  Como el GC mueve objetos, la dirección de un objeto puede cambiar entre una línea y la siguiente. Para darle a código nativo un puntero estable, hay que **fijar** el objeto (`fixed`, `GCHandle.Alloc(…, Pinned)` o el POH). Un objeto fijado no se mueve, y demasiados objetos fijados fragmentan el heap.
+</Nota>
+
+## 5. Reanudar
+
+Los sobrevivientes se promueven, los hilos se reanudan y el programa sigue sin enterarse, salvo por la pausa. En la generación 0, esa pausa suele ser de menos de un milisegundo.
+
+<BajoElCapo titulo="El GC sabe dónde hay referencias" mas="/por-dentro/memoria-y-gc/asignar-un-objeto" masTitulo="Asignar un objeto">
+  Es un GC **preciso**: gracias al MethodTable de cada objeto, sabe exactamente qué campos son referencias y cuáles son números. Un GC conservador, en cambio, trataría cualquier número que parezca una dirección como si lo fuera, y no podría mover objetos con seguridad. Ser preciso es lo que le permite a .NET compactar.
+</BajoElCapo>
+
+<Ejercicios>
+  <Ordena
+    id="gc-orden"
+    pregunta="Ordena los pasos de una recolección."
+    elementos={['Detener los hilos en un punto seguro', 'Encontrar las raíces', 'Marcar todo lo alcanzable', 'Compactar y actualizar las referencias', 'Reanudar los hilos']}
+    explicacion="Detener, encontrar las raíces, marcar, compactar y reanudar: los pasos de la animación."
+  />
+  <Opciones
+    id="gc-ciclo"
+    pregunta="Dos objetos se referencian entre sí, y ninguna variable ni campo estático llega a ninguno de los dos. ¿Qué hace el GC?"
+    opciones={['Nunca los recolecta, porque cada uno tiene una referencia', 'Los recolecta, porque no son alcanzables desde ninguna raíz', 'Lanza una excepción', 'Recolecta solo uno']}
+    correcta={1}
+    explicacion="El GC no cuenta referencias: marca desde las raíces. Un ciclo al que no llega ninguna raíz nunca se marca, así que es basura."
+  />
+  <Opciones
+    id="gc-mover"
+    pregunta="¿Qué tiene que hacer el GC después de mover un objeto al compactar?"
+    opciones={['Nada', 'Actualizar todas las referencias que apuntaban a la dirección vieja', 'Llamar al constructor de nuevo', 'Pedir permiso al sistema operativo']}
+    correcta={1}
+    explicacion="Cada variable, campo o elemento de arreglo que apuntaba al objeto tiene que apuntar a la dirección nueva. Por eso necesita saber con precisión dónde hay referencias."
+  />
+</Ejercicios>

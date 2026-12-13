@@ -1,0 +1,54 @@
+---
+titulo: Por qué existen los genéricos
+linea: lenguaje
+seccion: genericos
+tema: por-que-existen-los-genericos
+minutos: 7
+resumen: 'El problema de C# 1: colecciones de object, casts por todas partes, errores que aparecían al ejecutar y boxing. Cómo los genéricos de C# 2 lo resolvieron con tipos como parámetros.'
+intro: 'Ya usaste <code>List&lt;int&gt;</code> y <code>Dictionary&lt;string, int&gt;</code>. Esa <code>&lt;T&gt;</code> es un <b>parámetro de tipo</b>. Para entender por qué existe, hay que ver cómo era C# antes de 2005.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Antes: todo era `object`
+
+<Ejemplo id="11/sin-genericos" />
+
+`ArrayList` guardaba `object`, así que aceptaba cualquier cosa. Había tres problemas:
+
+1. **Errores al ejecutar**: el texto entró sin quejas y el error apareció recién al sacarlo, quizás en otra parte del programa, días después.
+2. **Casts por todas partes**: cada lectura necesitaba `(int)o`.
+3. **Boxing**: cada número se guardaba en una caja en el heap.
+
+## Después: el tipo es un parámetro
+
+<Ejemplo id="11/con-genericos" />
+
+`List<int>` es una lista **de enteros**, y el compilador lo hace cumplir: el error aparece al escribir el código, no al ejecutarlo. No hay casts, y los números se guardan directamente, sin cajas.
+
+Una sola clase `List<T>` sirve para cualquier tipo: la `T` es un hueco que se llena al usarla, igual que un parámetro de un método se llena con un argumento.
+
+<BajoElCapo titulo="Genéricos reales, en el runtime" mas="/por-dentro/el-clr/como-se-implementan-los-genericos" masTitulo="Cómo se implementan los genéricos">
+  En Java, los genéricos existen solo para el compilador: al ejecutar, una `List<Integer>` es una lista de `Object` (se llama *type erasure*). En .NET, los genéricos están en el runtime: `List<int>` es un tipo de verdad, y el JIT genera código especializado para cada tipo por valor (`List<int>` usa un `int[]` por dentro, sin boxing). Para los tipos por referencia comparte un mismo código, porque todas las referencias miden lo mismo.
+</BajoElCapo>
+
+<Ejercicios>
+  <Detective
+    id="pq-detective"
+    ejemplo="11/sin-genericos"
+    pregunta="¿Cuándo se detecta el error, y por qué?"
+    opciones={['Al compilar, porque el texto no es un número', 'Al ejecutar, al hacer el cast de un <code>string</code> a <code>int</code>: <code>ArrayList</code> acepta cualquier <code>object</code>', 'Nunca', 'Al agregar el texto']}
+    correcta={1}
+    explicacion="Sin genéricos, el compilador no sabe qué debería haber en la lista. Con <code>List&lt;int&gt;</code>, el <code>Add</code> del texto no compilaría."
+  />
+  <Opciones
+    id="pq-ventajas"
+    pregunta="¿Cuál de estas NO es una ventaja de <code>List&lt;int&gt;</code> frente a <code>ArrayList</code>?"
+    opciones={['Errores de tipo al compilar', 'Sin casts al leer', 'Sin boxing', 'Permite mezclar textos y números']}
+    correcta={3}
+    explicacion="Justamente: <code>List&lt;int&gt;</code> no deja mezclar. Para mezclar tipos a propósito, hoy usarías una unión."
+  />
+</Ejercicios>

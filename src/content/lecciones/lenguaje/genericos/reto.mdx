@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Genéricos'
+linea: lenguaje
+seccion: genericos
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto de la sección 11: clases y métodos genéricos, restricciones, varianza y generic math.'
+intro: 'Con genéricos, una pieza de código sirve para cualquier tipo sin perder la seguridad del compilador. Estos casos piden escribir y leer código genérico.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Opciones
+    id="reto11-res"
+    pregunta="Quieres un método genérico que devuelva el elemento mayor de un arreglo. ¿Qué restricción necesitas?"
+    opciones={['<code>where T : class</code>', '<code>where T : IComparable&lt;T&gt;</code>', '<code>where T : new()</code>', 'Ninguna']}
+    correcta={1}
+    explicacion="Para saber cuál es mayor, hay que comparar: <code>a.CompareTo(b)</code>."
+  />
+  <Opciones
+    id="reto11-var"
+    pregunta="¿Cuál de estas asignaciones compila?"
+    opciones={['<code>List&lt;object&gt; x = new List&lt;string&gt;();</code>', '<code>IEnumerable&lt;object&gt; x = new List&lt;string&gt;();</code>', '<code>List&lt;string&gt; x = new List&lt;object&gt;();</code>', '<code>Action&lt;object&gt; x = (string s) =&gt; {};</code>']}
+    correcta={1}
+    explicacion="Solo la segunda: <code>IEnumerable&lt;out T&gt;</code> es covariante y <code>List&lt;string&gt;</code> lo implementa."
+  />
+  <Laboratorio
+    id="reto11-lab"
+    ejemplo="retos/r11-cache"
+    enunciado="Completa la clase genérica <code>Cache&lt;TClave, TValor&gt;</code>: <code>Obtener</code> devuelve el valor guardado o, si no está, lo calcula con la función recibida, lo guarda y lo devuelve. <code>Calculados</code> cuenta cuántas veces se calculó."
+    explicacion="Un <code>Dictionary&lt;TClave, TValor&gt;</code> guarda los valores; <code>TryGetValue</code> evita calcular de nuevo. La restricción <code>notnull</code> es necesaria porque las claves de un diccionario no pueden ser <code>null</code>."
+    pistas={['<code>if (datos.TryGetValue(clave, out var v)) return v;</code>', 'Llama a la función con <code>calcular(clave)</code>.']}
+  />
+</Ejercicios>

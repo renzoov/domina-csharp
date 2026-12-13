@@ -1,11 +1,135 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+// Bienvenida: el menú de la línea 1 al costado y, al otro lado, qué es el curso, el viaje de un programa
+// (para jugar con él desde el primer minuto) y las tres líneas.
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import ViajeCodigo from '../components/ViajeCodigo.astro';
+import Ejemplo from '../components/Ejemplo.astro';
+import { LINEAS, recorrido, totalLecciones, totalSecciones, totalTodas } from '../data/temario';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const primera = recorrido(LINEAS[0])[0];
+const rango = (i: number) => {
+  const s = LINEAS[i].secciones;
+  return s.length === 1 ? `Sección ${s[0].n}` : `Secciones ${s[0].n} a ${s.at(-1)!.n}`;
+};
+const pie = [
+  'Variables, clases, genéricos, LINQ, async y las uniones de C# 15.',
+  'Roslyn, el .dll y su IL, el CLR, el JIT y el recolector de basura.',
+  'De .NET Framework 1.0 a .NET 11, y de C# 1 a C# 15.',
+];
 ---
+<Base titulo="domina.csharp · Aprende C# viendo lo que pasa por dentro" descripcion="Curso gratis de C# en español: de tu primer programa a cómo la CPU ejecuta tu código. Ejemplos que se compilan en tu navegador, al día con C# 15 y .NET 11.">
+  <MenuLinea slot="lado" l={LINEAS[0]} />
 
-<Layout>
-	<Welcome />
-</Layout>
+  <main id="contenido" class="inicio" tabindex="-1">
+    <section class="portada">
+      <div class="p-texto">
+        <span class="etiqueta">Curso gratis · en español · sin cuentas</span>
+        <h1>C# hasta <em>el último transistor</em></h1>
+        <p class="bajada">Lecciones cortas, un viaje que muestra paso a paso qué hacen Roslyn, el CLR y el JIT con tu código, y ejemplos que se compilan y se ejecutan aquí, en tu navegador.</p>
+        <div class="botones">
+          <a class="boton primario" href={primera.ruta}>Empieza desde cero →</a>
+          <a class="boton" href="/lenguaje">¿Ya programas? Elige sección</a>
+        </div>
+        <p class="cifras">{totalSecciones} secciones y {totalTodas} lecciones: de tu primer programa a cómo la CPU ejecuta C#. Al día con C# 15 y .NET 11.</p>
+      </div>
+      <div class="p-demo">
+        <p class="demo-titulo">Dale a «Siguiente»</p>
+        <ViajeCodigo titulo="Del archivo a la CPU" id="viaje-inicio" />
+      </div>
+    </section>
+
+    <section class="bloque creador" aria-labelledby="creador-t">
+      <div class="cr-chip" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="6" /><path d="M40 24V10M60 24V10M80 24V10M40 96v14M60 96v14M80 96v14M24 40H10M24 60H10M24 80H10M96 40h14M96 60h14M96 80h14" /><text x="60" y="70">C#</text></svg>
+      </div>
+      <div>
+        <span class="etiqueta">Quién lo creó</span>
+        <h2 id="creador-t">Un lenguaje con firma: <span class="solo-lector">Anders Hejlsberg</span><span class="anders" aria-hidden="true">{[...'Anders Hejlsberg'].map((c, i) => <span style={`--i:${i}`}>{c === ' ' ? '\u00a0' : c}</span>)}</span></h2>
+        <p>C# lo diseñó un equipo de Microsoft dirigido por <b>Anders Hejlsberg</b>, un ingeniero danés que antes había creado <b>Turbo Pascal</b> y había sido el arquitecto principal de <b>Delphi</b> en Borland. Llegó a Microsoft en 1996, presentó C# en el año 2000 junto con .NET y lo siguió guiando durante muchas versiones. Más tarde creó también <b>TypeScript</b>.</p>
+        <p class="cr-pie">En la <a href="/historia">línea de historia</a> verás cómo nació C# y cómo llegó hasta la versión 15.</p>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <span class="etiqueta">El curso</span>
+      <h2>Tres líneas, un mismo lenguaje</h2>
+      <p class="bajada">Puedes seguirlas en orden o saltar a la que necesites. Cada sección termina con un reto.</p>
+      <div class="lineas">
+        {LINEAS.map((l, i) => (
+          <a class="linea" href={`/${l.slug}`} style={`--color:${l.color}`}>
+            <span class="num">{l.n}</span>
+            <span class="cuerpo">
+              <small>{l.lema}</small>
+              <h3>{l.titulo}</h3>
+              <p>{pie[i]}</p>
+            </span>
+            <span class="cuenta">{rango(i)} · {totalLecciones(l)} lecciones</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="bloque dos">
+      <div class="extra">
+        <span class="etiqueta">Nuevo en C# 15</span>
+        <h3>Uniones</h3>
+        <p>Un valor que es exactamente uno de varios tipos, y un <code>switch</code> que el compilador comprueba entero.</p>
+        <Ejemplo id="inicio/uniones" titulo="Mascotas.cs" version="C# 15" />
+      </div>
+      <div class="extra">
+        <span class="etiqueta">Pruébalo ya</span>
+        <h3>Tu primer programa</h3>
+        <p>Cada ejemplo del curso tiene un botón <b>Editar y ejecutar</b>: el compilador de C# de verdad corre en tu navegador, sin instalar nada. Cambia el nombre y ejecútalo.</p>
+        <Ejemplo id="inicio/hola" titulo="Program.cs" />
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .inicio { outline: none; }
+  .portada { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 3.5vw, 48px); align-items: start; padding: clamp(20px, 3vw, 40px) var(--margen) 30px; }
+  .p-texto { padding-top: 20px; }
+  h1 { font-size: clamp(2.4rem, 4.4vw, 4.2rem); margin: 14px 0 20px; }
+  h1 em { font-style: normal; color: var(--acento); }
+  .bajada { font-size: 1.06rem; color: var(--texto-2); max-width: 52ch; margin: 0 0 24px; }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cifras { margin: 22px 0 0; font-size: .9rem; color: var(--l2); max-width: 50ch; }
+  .demo-titulo { margin: 0 0 10px; font: 700 1.25rem/1.2 var(--titulo); }
+  .p-demo :global(.viaje) { margin: 0; }
+  .bloque { padding: 30px var(--margen) 10px; }
+  .bloque h2 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); margin: 6px 0 8px; }
+  .lineas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .linea { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde-fuerte); border-top: 3px solid var(--color); text-decoration: none; color: var(--texto); transition: border-color .2s, transform .2s; }
+  .linea:hover { border-color: var(--color); color: var(--texto); transform: translateY(-2px); }
+  .num { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radio-chico); border: 1.5px solid var(--color); color: var(--color); font: 700 1rem/1 var(--titulo); }
+  .linea small { font: 400 .7rem/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--color); }
+  .linea h3 { margin: 2px 0 4px; font-size: 1.35rem; }
+  .linea p { margin: 0; font-size: .9rem; color: var(--texto-2); }
+  .cuenta { margin-top: auto; font: 400 .76rem/1.3 var(--mono); color: var(--texto-3); }
+  .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-bottom: 60px; }
+  .extra { min-width: 0; padding: 20px; border-radius: var(--radio); background: var(--superficie); border: 1px dashed var(--borde-fuerte); }
+  .extra h3 { margin: 6px 0 6px; font-size: 1.5rem; }
+  .extra p { margin: 0; color: var(--texto-2); font-size: .93rem; }
+  .extra b { color: var(--texto); }
+  /* Quién lo creó: su nombre en violeta y azul (no en el oro del sitio), con las letras que se encienden una a una */
+  .creador { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; align-items: center; margin: 10px var(--margen) 0; padding: 22px 24px; border-radius: var(--radio); border: 1px solid color-mix(in srgb, var(--l3) 40%, transparent); background: color-mix(in srgb, var(--l3) 6%, var(--superficie)); }
+  .creador .etiqueta { color: var(--l3); }
+  .creador h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+  .creador p { margin: 10px 0 0; color: var(--texto-2); max-width: 70ch; }
+  .creador b { color: var(--texto); }
+  .cr-pie { font-size: .9rem; }
+  .cr-chip svg { width: 120px; height: 120px; display: block; }
+  .cr-chip rect { fill: var(--mapa-nodo); stroke: var(--l3); stroke-width: 2.5; }
+  .cr-chip path { stroke: var(--l3); stroke-width: 4; stroke-linecap: round; opacity: .7; }
+  .cr-chip text { font: 700 26px var(--titulo); fill: var(--l3); text-anchor: middle; }
+  .anders { white-space: nowrap; background: linear-gradient(90deg, var(--l3), var(--l2), var(--l3)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: anders-brillo 4s linear infinite; }
+  .anders span { display: inline-block; animation: anders-letra 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms); background: inherit; -webkit-background-clip: text; background-clip: text; }
+  @keyframes anders-brillo { to { background-position: -200% 0; } }
+  @keyframes anders-letra { 0%, 70%, 100% { transform: translateY(0); filter: none; } 80% { transform: translateY(-5px); filter: drop-shadow(0 0 6px var(--l3)); } }
+  @media (prefers-reduced-motion: reduce) { .anders, .anders span { animation: none; } }
+  @media (max-width: 640px) { .creador { grid-template-columns: 1fr; } .cr-chip { display: none; } .anders { white-space: normal; } }
+  @media (max-width: 1180px) { .portada { grid-template-columns: 1fr; } .p-texto { padding-top: 0; } }
+  @media (max-width: 900px) { .lineas, .dos { grid-template-columns: 1fr; } }
+</style>

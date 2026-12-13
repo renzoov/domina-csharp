@@ -1,0 +1,55 @@
+---
+titulo: La máquina de estados
+linea: lenguaje
+seccion: asincronia
+tema: la-maquina-de-estados
+minutos: 9
+resumen: 'Qué genera el compilador para un método async: una máquina de estados con un campo de estado, las variables locales como campos, MoveNext, el awaiter y el builder; y lo que cuesta.'
+intro: 'El procesador no sabe «suspender un método a la mitad». ¿Cómo lo hace C#? El compilador reescribe tu método <code>async</code> como un objeto que recuerda en qué paso quedó. Es la misma técnica que <code>yield return</code>.'
+---
+import MaquinaAsync from '../../../../components/anim/MaquinaAsync.astro';
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="18/maquina" />
+
+Esta es una versión a mano, muy simplificada, de lo que genera el compilador:
+
+- **Las variables locales pasan a ser campos** (`total`), porque tienen que sobrevivir mientras el método está suspendido.
+- **Un campo `estado`** recuerda en qué `await` quedó.
+- **`MoveNext()`** es un `switch` que salta al punto correcto, corre hasta el siguiente `await` y retorna.
+
+En la versión real, en cada `await`:
+
+1. Se pide el *awaiter* de la tarea (`tarea.GetAwaiter()`).
+2. Si ya terminó (`IsCompleted`), se sigue de largo, sin suspenderse.
+3. Si no, se guarda el estado y se registra `MoveNext` como **continuación**: «cuando termines, llámame». Y se retorna.
+4. Cuando la tarea termina, alguien (el *thread pool* o el contexto de sincronización) llama a `MoveNext`, que retoma desde el estado guardado.
+
+Así se ve con un método real. Los números de estado son los que usa el compilador: `-1` antes de empezar, `0`, `1`… en cada `await`, y `-2` al terminar.
+
+<MaquinaAsync />
+
+Un objeto *builder* (`AsyncTaskMethodBuilder`) crea la `Task` que devuelve el método y la completa al final, con el resultado o la excepción.
+
+<BajoElCapo titulo="El costo" mas="/lenguaje/asincronia/runtime-async" masTitulo="Runtime Async">
+  Si un `await` se suspende, la máquina de estados se copia al heap (era un `struct`) junto con una tarea: unas decenas de bytes por llamada. Si todas las tareas ya terminaron, no hay asignaciones. En .NET 11, Runtime Async mueve este trabajo del compilador al runtime.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="me-predice2"
+    ejemplo="18/maquina"
+    explicacion="Cada <code>MoveNext</code> corre un tramo y se detiene en el siguiente «await». El llamador escribe entre el primer y el segundo tramo. <code>total</code> conserva su valor entre llamadas porque es un campo."
+  />
+  <Opciones
+    id="me-campos"
+    pregunta="¿Por qué las variables locales de un método async se convierten en campos?"
+    opciones={['Por rendimiento', 'Porque tienen que conservar su valor mientras el método está suspendido, cuando ya no está en la pila', 'Para poder leerlas desde afuera', 'No se convierten']}
+    correcta={1}
+    explicacion="Al suspenderse, el método retorna y su marco de pila desaparece. Lo que necesite al retomar tiene que vivir en el objeto."
+  />
+</Ejercicios>

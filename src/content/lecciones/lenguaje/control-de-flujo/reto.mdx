@@ -1,0 +1,44 @@
+---
+titulo: 'Reto de la sección: Control de flujo'
+linea: lenguaje
+seccion: control-de-flujo
+tema: reto
+minutos: 15
+reto: true
+resumen: 'Reto de la sección 2: if, switch, bucles, break y continue.'
+intro: 'Decidir y repetir: con eso ya puedes resolver problemas de verdad. Estos casos piden combinar bucles, condiciones y <code>switch</code>.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto2-predice"
+    ejemplo="retos/r2-predice"
+    explicacion="Para 2 y 3, el <code>switch</code> da «medio» y <code>continue</code> salta el <code>WriteLine</code>. En el <code>do while</code>, k pasa por 6, 2 y −2; con −2 la condición es falsa."
+    pistas={['<code>continue</code> salta lo que queda de la vuelta.', 'Un <code>do while</code> revisa la condición después de cada vuelta.']}
+  />
+  <Opciones
+    id="reto2-bucle"
+    pregunta="Tienes que pedirle a la persona un número del 1 al 10 y volver a pedirlo mientras escriba algo fuera de rango. ¿Qué bucle encaja mejor?"
+    opciones={['<code>for</code>', '<code>foreach</code>', '<code>do while</code>', 'Ninguno: un <code>if</code> alcanza']}
+    correcta={2}
+    explicacion="Hay que preguntar al menos una vez y repetir según la respuesta: es exactamente un <code>do while</code>."
+  />
+  <Laboratorio
+    id="reto2-primos"
+    ejemplo="retos/r2-primos"
+    enunciado="Escribe los números primos entre 2 y 50 en una sola línea, separados por espacios."
+    explicacion="Para cada número, un bucle interno busca divisores. Basta probar hasta la raíz cuadrada (<code>d * d &lt;= n</code>), y en cuanto aparece un divisor, <code>break</code>."
+    pistas={['Usa un bucle para los números y otro, adentro, para probar divisores.', 'Un <code>bool primo = true;</code> antes del bucle interno te ayuda a recordar si apareció un divisor.']}
+  />
+  <Laboratorio
+    id="reto2-vocales"
+    ejemplo="retos/r2-vocales"
+    enunciado="Cuenta las vocales (con o sin tilde, mayúsculas o minúsculas) y los espacios de la frase."
+    explicacion="Pasar la frase a minúsculas con <code>ToLower()</code> reduce los casos a la mitad. Un <code>switch</code> con patrones <code>or</code> agrupa todas las vocales en un solo caso."
+    pistas={['Recorre la frase con <code>foreach (char c in frase.ToLower())</code>.', 'Un <code>case</code> puede llevar varias opciones: <code>case \'a\' or \'e\':</code>.']}
+  />
+</Ejercicios>

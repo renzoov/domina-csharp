@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-csharp · Sitio completo · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230c1830'/%3E%3Crect x='11' y='11' width='18' height='18' rx='2' fill='none' stroke='%23f2c14e' stroke-width='3'/%3E%3Cpath d='M16 11V6 M24 11V6 M16 29v5 M24 29v5 M11 16H6 M11 24H6 M29 16h5 M29 24h5' stroke='%23f2c14e' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='20' r='3.5' fill='%235fb8ff'/%3E%3C/svg%3E">
+<script>
+  // Combinaciones tipográficas: [título, texto, código, url de Google Fonts, ajustes].
+  window.FUENTES = {
+    1: ['Oxanium', 'Inter', 'Fira Code', 'family=Oxanium:wght@600;700&family=Inter:wght@400;600;700&family=Fira+Code:wght@400;600'],
+    2: ['Space Grotesk', 'Inter', 'JetBrains Mono', 'family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600'],
+    3: ['Chakra Petch', 'IBM Plex Sans', 'IBM Plex Mono', 'family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600'],
+    4: ['Sora', 'Source Sans 3', 'Source Code Pro', 'family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600'],
+    5: ['Red Hat Display', 'Red Hat Text', 'Red Hat Mono', 'family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600;700&family=Red+Hat+Mono:wght@400;600'],
+    6: ['Lexend', 'Lexend', 'Fira Code', 'family=Lexend:wght@400;600;700&family=Fira+Code:wght@400;600'],
+    7: ['Bricolage Grotesque', 'Figtree', 'Geist Mono', 'family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&family=Geist+Mono:wght@400;600'],
+    8: ['Rajdhani', 'Nunito Sans', 'Cascadia Code', 'family=Rajdhani:wght@600;700&family=Nunito+Sans:wght@400;600;700', 'https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code@5/index.css'],
+  };
+  {
+    const n = new URLSearchParams(location.search).get('fuente') || '1';
+    const [t, x, m, url, extra] = window.FUENTES[n] || window.FUENTES[1];
+    for (const href of [`https://fonts.googleapis.com/css2?${url}&display=swap`, extra].filter(Boolean)) {
+      document.write(`<link rel="stylesheet" href="${href}">`);
+    }
+    document.write(`<style>:root:root, html[data-tema][data-tema] { --fuente-titulo: '${t}', sans-serif; --fuente-texto: '${x}', sans-serif; --fuente-mono: '${m}', monospace; }</style>`);
+  }
+</script>
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Placa de circuito: cada programa es un chip y el código corre por pistas de cobre. */
+  :root {
+    --fondo: #07101f; --superficie: #0c1830; --superficie-2: #13223f; --hundido: rgba(0,0,0,.3);
+    --borde: rgba(122,167,255, .13); --borde-fuerte: rgba(122,167,255, .28);
+    --texto: #e8eefb; --texto-2: #a9b8d6; --texto-3: #6c7ea3;
+    --l1: #f2c14e; --l2: #5fb8ff; --l3: #c3a6ff; --acento: #f2c14e; --sobre-acento: #1d1400;
+    --ok: #5fb8ff; --mal: #ff8a80; --c-analogia: #5fb8ff; --c-capo: #c3a6ff; --c-nuevo: #f2c14e;
+    --fuente-titulo: 'Oxanium', sans-serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'Fira Code', monospace;
+    --radio: 6px; --radio-chico: 4px;
+    --mapa-fondo: #091529; --mapa-enlace: rgba(242,193,78, .5); --mapa-nodo: #0a0f1a; --mapa-nodo-borde: #34507e;
+    --mapa-paquete: #ffe08a; --sobre-paquete: #1d1400;
+    --codigo-fondo: #050c18; --k: #f2c14e; --t: #5fb8ff; --s: #a8e08c; --n: #ff9f80; --c: #6c7ea3; --m: #c3a6ff;
+    --pista: rgba(242,193,78, .15); --pin: #c9a75a; --led: #5fb8ff; --icono: #e8eefb;
+  }
+  [data-tema="claro"] {
+    --fondo: #eef2fa; --superficie: #ffffff; --superficie-2: #dde5f3; --hundido: rgba(20,40,90,.05);
+    --borde: rgba(30,58,120, .13); --borde-fuerte: rgba(30,58,120, .28);
+    --texto: #0f1b33; --texto-2: #3a4a6b; --texto-3: #6b7a99;
+    --l1: #a8740a; --l2: #1d5fc2; --l3: #6a46cf; --acento: #a8740a; --sobre-acento: #ffffff;
+    --ok: #1d5fc2; --mal: #c0392b; --c-analogia: #1d5fc2; --c-capo: #6a46cf; --c-nuevo: #a8740a;
+    --fuente-titulo: 'Oxanium', sans-serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'Fira Code', monospace;
+    --radio: 6px; --radio-chico: 4px;
+    --mapa-fondo: #e4eaf6; --mapa-enlace: rgba(168,116,10, .5); --mapa-nodo: #14213d; --mapa-nodo-borde: #14213d;
+    --mapa-paquete: #a8740a; --sobre-paquete: #ffffff;
+    --codigo-fondo: #f7f9fd; --k: #a8740a; --t: #1d5fc2; --s: #3d7a16; --n: #c2410c; --c: #6b7a99; --m: #6a46cf;
+    --pista: rgba(168,116,10, .15); --pin: #a8740a; --led: #3d8bff; --icono: #eef2fa;
+  }
+  /* Fondo del sitio: tenue para no competir con el texto ni con los diagramas. */
+  :root { --chip: #0a0f1a; --chip-borde: #34507e; --pista: rgba(242, 193, 78, .07); --lateral-fondo: rgba(7, 16, 31, .82); }
+  [data-tema="claro"] { --chip: #14213d; --chip-borde: #14213d; --pista: rgba(168, 116, 10, .09); --lateral-fondo: rgba(238, 242, 250, .85); }
+  .fondo-sitio { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .fondo-sitio .pulso, .fondo-sitio .pulso2 { opacity: .35; }
+  body { isolation: isolate; }
+  .enlace { stroke-width: 4; stroke-linejoin: round; }
+  .ruta { stroke: var(--mapa-paquete); stroke-width: 4; stroke-linejoin: round; }
+  .nodo-icono, [data-tema="claro"] .nodo-icono { fill: var(--icono); }
+  .nodo.activo .nodo-icono { fill: var(--mapa-paquete); }
+  .pin { stroke: var(--pin); stroke-width: 3; }
+  .pista { fill: none; stroke: var(--pista); stroke-width: 3; }
+  .via { fill: var(--mapa-fondo); stroke: var(--pista); stroke-width: 2; }
+  .led { fill: var(--led); }
+  .muesca { fill: none; stroke: var(--mapa-nodo-borde); stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'serpiente', trazo: 'codo', nodo: 'caja', radioNodo: 3, paquete: 'cuadro', lema: 'Tu código, chip por chip',
+    titular: 'C# hasta <em>el último transistor</em>',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="7" width="26" height="26" rx="3" fill="var(--chip)" stroke="var(--chip-borde)" stroke-width="2"/>
+       <path d="M13 7V3 M20 7V3 M27 7V3 M13 33v4 M20 33v4 M27 33v4 M7 13H3 M7 20H3 M7 27H3 M33 13h4 M33 20h4 M33 27h4" stroke="var(--pin)" stroke-width="2" stroke-linecap="round"/>
+       <text x="20" y="24.5" text-anchor="middle" font-family="var(--fuente-titulo)" font-weight="700" font-size="12" fill="var(--acento)">C#</text></svg>`,
+    despues({ svg, pos, el, gsap, reducido, ORDEN, capaFondo }) {
+      const pistas = ['M0,40 H120 L140,20 H330', 'M0,330 H90 L110,310 H260', 'M800,40 H760 L740,20 H600', 'M800,330 H740 L720,350 H560', 'M380,360 V320 L400,300 V200 H560'];
+      for (const d of pistas) el('path', { class: 'pista', d }, capaFondo);
+      for (const [x, y] of [[330, 20], [260, 310], [600, 20], [560, 350], [560, 200], [120, 40]]) el('circle', { class: 'via', cx: x, cy: y, r: 5 }, capaFondo);
+      for (const k of ORDEN) {
+        const g = svg.querySelector(`.nodo-${k}`);
+        const pins = el('g', {}, null);
+        for (let i = -3; i <= 3; i++) {
+          el('line', { class: 'pin', x1: i * 10, x2: i * 10, y1: -26, y2: -32 }, pins);
+          el('line', { class: 'pin', x1: i * 10, x2: i * 10, y1: 26, y2: 32 }, pins);
+        }
+        g.insertBefore(pins, g.firstChild);
+        el('path', { class: 'muesca', d: 'M-38,-6 A6,6 0 0 1 -38,6' }, g);
+        const led = el('circle', { class: 'led', cx: 30, cy: -18, r: 2.6 }, g);
+        if (!reducido) gsap.to(led, { opacity: .2, duration: .4 + Math.random(), yoyo: true, repeat: -1 });
+      }
+    },
+    portada({ gsap, reducido }) {
+      // Fondo 3, «Pistas con pulso», fijo detrás de todo el sitio y muy tenue.
+      const capa = document.createElement('div');
+      capa.className = 'fondo-sitio';
+      capa.setAttribute('aria-hidden', 'true');
+      let d = '';
+      for (let i = 0; i < 9; i++) { const y = 60 + i * 58; d += `M${760 + i * 18},${y} H${1010 - i * 6} L${1040 - i * 6},${y + 32} H1240 `; }
+      let d2 = '';
+      for (let i = 0; i < 5; i++) { const y = 640 + i * 46; d2 += `M-40,${y} H${120 + i * 14} L${150 + i * 14},${y - 30} H${330 - i * 22} `; }
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 900" preserveAspectRatio="xMaxYMid slice">
+        <path d="${d} ${d2}" fill="none" stroke="var(--pista)" stroke-width="2.5"/>
+        <path class="pulso" d="${d}" fill="none" stroke="var(--acento)" stroke-width="2.5" stroke-dasharray="14 560"/>
+        <path class="pulso2" d="${d2}" fill="none" stroke="var(--l2)" stroke-width="2.5" stroke-dasharray="14 420"/></svg>`;
+      document.body.prepend(capa);
+      if (!reducido) {
+        gsap.to(capa.querySelector('.pulso'), { strokeDashoffset: -574, duration: 5, repeat: -1, ease: 'none' });
+        gsap.to(capa.querySelector('.pulso2'), { strokeDashoffset: -434, duration: 6, repeat: -1, ease: 'none' });
+      }
+    },
+  };
+</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>

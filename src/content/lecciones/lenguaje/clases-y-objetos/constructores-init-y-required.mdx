@@ -1,0 +1,79 @@
+---
+titulo: Constructores, `init` y `required`
+linea: lenguaje
+seccion: clases-y-objetos
+tema: constructores-init-y-required
+minutos: 12
+resumen: 'Cómo garantizar que un objeto nazca en un estado válido: constructores y sobrecargas encadenadas con this, constructores primarios de C# 12, propiedades init que solo se asignan al crear y miembros required.'
+intro: 'Un objeto <code>Cuenta</code> sin titular no tiene sentido. Si dejas que se cree vacío y se complete después, en algún momento alguien va a olvidar completarlo. Los constructores y los miembros <code>required</code> hacen que el objeto tenga todo lo necesario desde que nace.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Constructores
+
+<Ejemplo id="6/constructores" />
+
+Un **constructor** es un método especial que se ejecuta con `new`: tiene el mismo nombre que la clase y no declara tipo de retorno. Recibe lo que el objeto necesita y lo valida antes de que exista.
+
+- Puede haber varios (sobrecarga). Con `: this(…)`, uno llama a otro, así la lógica está en un solo lugar.
+- Si una clase no declara ningún constructor, el compilador agrega uno vacío, sin parámetros.
+- `ToString()` (con `override`, que verás en la sección 7) define cómo se escribe el objeto en un `WriteLine` o una interpolación.
+
+## Constructores primarios
+
+<Ejemplo id="6/constructor-primario" />
+
+<Nuevo version="C# 12" titulo="Constructores primarios en clases">
+  Los parámetros van directamente junto al nombre de la clase: `class Punto(double x, double y)`. Están disponibles en toda la clase: para inicializar propiedades o dentro de los métodos, como `x` e `y` en `Distancia()`. Es la forma corta para las clases que solo guardan lo que reciben.
+</Nuevo>
+
+Los parámetros de un constructor primario no son propiedades: para exponerlos hay que declararlas (`X`, `Y`). Y se pueden modificar dentro de la clase, porque no son `readonly`.
+
+## `init`: asignar solo al crear
+
+<Ejemplo id="6/init-error" />
+
+Una propiedad con `init` en lugar de `set` se puede asignar en el inicializador de objeto (`new Libro { Titulo = … }`) o en el constructor, y después nunca más. El objeto queda **inmutable** desde afuera.
+
+## `required`: obligatorio en el inicializador
+
+<Ejemplo id="6/init-required" />
+
+`required` obliga a quien crea el objeto a asignar esa propiedad. Si se olvida, no compila:
+
+<Ejemplo id="6/required-falta" />
+
+`required` e `init` juntos dan objetos que nacen completos y no cambian después, sin escribir un constructor largo con muchos parámetros.
+
+<Nota titulo="¿Constructor o required?">
+  Un constructor es mejor cuando hay que **validar** o calcular algo al crear. `required` es mejor para objetos con muchos datos, donde un constructor de ocho parámetros sería difícil de leer (`new Libro("…", "…", 2012, …)`: ¿cuál era cuál?).
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="ctor-predice"
+    ejemplo="6/constructores"
+    explicacion="El constructor de un parámetro llama al de dos con saldo 0. <code>WriteLine</code> usa el <code>ToString()</code> de la clase."
+  />
+  <Detective
+    id="ctor-detective"
+    ejemplo="6/required-falta"
+    pregunta="¿Cómo se arregla?"
+    opciones={['Quitando <code>init</code>', 'Asignando también <code>Autor</code> en el inicializador', 'Agregando <code>new()</code>', 'Cambiando <code>var</code> por <code>Libro</code>']}
+    correcta={1}
+    explicacion="<code>Autor</code> es <code>required</code>: hay que darle un valor al crear el objeto, por ejemplo <code>new Libro { Titulo = &quot;C# in Depth&quot;, Autor = &quot;Jon Skeet&quot; }</code>."
+  />
+  <Opciones
+    id="ctor-init"
+    pregunta="¿Cuándo se puede asignar una propiedad declarada con <code>{ get; init; }</code>?"
+    opciones={['Siempre', 'Solo al crear el objeto: en el inicializador o en el constructor', 'Nunca', 'Solo desde métodos <code>static</code>']}
+    correcta={1}
+    explicacion="<code>init</code> es un <code>set</code> que solo funciona durante la creación del objeto."
+  />
+</Ejercicios>

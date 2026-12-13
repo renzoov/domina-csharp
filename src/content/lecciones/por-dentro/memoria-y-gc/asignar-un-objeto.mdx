@@ -1,0 +1,78 @@
+---
+titulo: Asignar un objeto
+linea: por-dentro
+seccion: memoria-y-gc
+tema: asignar-un-objeto
+minutos: 10
+resumen: 'Qué pasa exactamente en un new: el puntero de asignación, el encabezado y el puntero al MethodTable de cada objeto, cuánto ocupa un objeto vacío, el heap de objetos grandes y el de objetos fijados.'
+intro: 'Crear un objeto en .NET es sorprendentemente barato: mucho más que en C con <code>malloc</code>. El truco está en cómo el CLR reparte la memoria del heap, y en que el costo verdadero se paga después, cuando hay que recolectar.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+## El puntero de asignación
+
+Cada hilo recibe del GC un pedazo de la generación 0 (un *allocation context*). Asignar un objeto es:
+
+1. Mirar dónde está el **puntero de asignación**.
+2. Si queda espacio, el objeto va ahí y el puntero se corre lo que mide el objeto.
+3. Poner la memoria en cero (ya viene limpia) y escribir el encabezado.
+
+No hay que buscar un hueco libre ni bloquear a otros hilos: son unas pocas instrucciones. Solo cuando el pedazo se acaba, el hilo le pide otro al GC, y si la generación 0 se llenó, empieza una recolección.
+
+## Lo que mide un objeto
+
+<Ejemplo id="28/asignar" fijo />
+
+Un objeto sin campos ocupa **24 bytes** en un proceso de 64 bits:
+
+| Parte | Tamaño | Para qué |
+|---|---|---|
+| Encabezado (*object header*) | 8 bytes | Bloqueos con `lock`, el hash code, marcas del GC |
+| Puntero al **MethodTable** | 8 bytes | Dice de qué tipo es el objeto: sus métodos, su tamaño, sus campos |
+| Campos | Al menos 8 bytes | Los datos; el mínimo se reserva aunque no haya campos |
+
+La referencia que guardas en una variable apunta al puntero al MethodTable; el encabezado está justo antes. Gracias al MethodTable, el runtime siempre sabe de qué tipo es cada objeto, y por eso existen `GetType()`, `is` y los casts seguros.
+
+<Nota titulo="Muchos objetos chicos">
+  Una clase con un solo `int` ocupa 24 bytes para guardar 4. En código normal no importa. En un bucle que crea millones de objetos de vida corta, sí: es trabajo para el GC. Ahí convienen las `struct`, los arreglos de valores y `Span<T>`, que verás en la sección 17.
+</Nota>
+
+## El heap de objetos grandes
+
+Los objetos de **85 000 bytes o más** (casi siempre arreglos grandes) no van a la generación 0: van al **LOH** (*Large Object Heap*), que se recolecta junto con la generación 2 y por defecto no se compacta, porque mover un bloque de megabytes es caro.
+
+Hay otro heap especial, el **POH** (*Pinned Object Heap*, desde .NET 5), para objetos que tienen que quedarse quietos en memoria porque código nativo trabaja con su dirección.
+
+<BajoElCapo titulo="new es casi gratis; recolectar, no tanto">
+  El costo de un objeto no está en el `new` sino en lo que provoca: cada objeto acerca la próxima recolección. Por eso la cifra que más importa en el rendimiento de .NET es la **tasa de asignación**, los bytes por segundo que asigna el programa. Puedes verla con `dotnet-counters` o, desde el código, con `GC.GetAllocatedBytesForCurrentThread()`, como en el ejemplo.
+</BajoElCapo>
+
+<Ejercicios>
+  <Escribe
+    id="asig-bytes"
+    pregunta="¿Cuántos bytes ocupa un <code>new object()</code> en un proceso de 64 bits? (escribe solo el número)"
+    respuestas={['24']}
+    ejemplo="Un número"
+    pistas={['Encabezado, puntero al MethodTable y un mínimo para los campos.', '8 + 8 + 8.']}
+    explicacion="8 bytes de encabezado, 8 del puntero al MethodTable y 8 que se reservan como mínimo para campos."
+  />
+  <Opciones
+    id="asig-loh"
+    pregunta="¿Dónde se crea un <code>new byte[200_000]</code>?"
+    opciones={['En la pila', 'En la generación 0', 'En el heap de objetos grandes (LOH)', 'En el POH']}
+    correcta={2}
+    explicacion="Supera los 85 000 bytes, así que va directo al LOH, que se considera parte de la generación 2."
+  />
+  <Opciones
+    id="asig-rapido"
+    pregunta="¿Por qué asignar un objeto en .NET suele ser más rápido que un <code>malloc</code> de C?"
+    opciones={['Porque .NET no pone la memoria en cero', 'Porque solo corre un puntero: el espacio libre siempre está junto, gracias a que el GC compacta', 'Porque los objetos van a la pila', 'Porque el JIT elimina los <code>new</code>']}
+    correcta={1}
+    explicacion="Como el GC compacta, la memoria libre de la generación 0 es un solo bloque contiguo. <code>malloc</code>, en cambio, tiene que buscar un hueco del tamaño adecuado entre otros."
+  />
+</Ejercicios>

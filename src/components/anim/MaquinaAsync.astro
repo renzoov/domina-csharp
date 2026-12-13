@@ -1,0 +1,51 @@
+---
+// La máquina de estados de async: el compilador convierte el método en un objeto con un campo
+// «estado», las variables locales como campos y un MoveNext que retoma donde quedó en cada await.
+import AnimPasos from '../AnimPasos.astro';
+
+const LINEAS = [
+  '<tspan class="k">async</tspan> <tspan class="ty">Task</tspan>&lt;<tspan class="k">int</tspan>&gt; <tspan class="m">SumarAsync</tspan>()',
+  '{',
+  '    <tspan class="k">int</tspan> total = <tspan class="n">1</tspan>;',
+  '    <tspan class="k">await</tspan> <tspan class="m">PrimeraAsync</tspan>();',
+  '    total += <tspan class="n">10</tspan>;',
+  '    <tspan class="k">await</tspan> <tspan class="m">SegundaAsync</tspan>();',
+  '    total += <tspan class="n">100</tspan>;',
+  '    <tspan class="k">return</tspan> total;',
+  '}',
+];
+const L = (i: number) => 66 + i * 28;
+// Resaltar desde la línea i, n líneas
+const res = (i: number, n: number) => ({ o: 1, y: (i - 2) * 28, a: { height: n * 28 - 2 } });
+
+const pasos = [
+  { t: 'Lo que escribes y lo que se compila', x: 'El compilador convierte <code>SumarAsync</code> en una clase oculta, <code>&lt;SumarAsync&gt;d__0</code>. Las variables locales pasan a ser <b>campos</b> (así sobreviven entre una pausa y otra) y hay un campo <code>estado</code> que recuerda por dónde iba.', e: {} },
+  { t: '1 · Alguien llama a SumarAsync', x: 'Se crea la máquina con <code>estado = -1</code> y se llama a <code>MoveNext</code>, que corre el código hasta el primer <code>await</code>, en el hilo de quien llamó.', e: { resalte: res(2, 2), maq: { s: 'on' }, tot: { txt: '1', s: 'on' }, quien: { txt: 'hilo del llamador: ejecuta MoveNext' } } },
+  { t: '2 · El primer await no terminó', x: '<code>PrimeraAsync</code> todavía no terminó. La máquina guarda <code>estado = 0</code> y el <i>awaiter</i>, registra «cuando termines, llama a mi <code>MoveNext</code>» y <b>retorna</b>. El llamador recibe una <code>Task&lt;int&gt;</code> sin terminar y sigue con lo suyo: ningún hilo queda esperando.', e: { resalte: res(3, 1), tot: { s: '' }, est: { txt: '0', s: 'on' }, aw: { txt: 'PrimeraAsync', s: 'on' }, quien: { txt: 'nadie: la máquina está en pausa' }, maq: { s: '' }, tarea: { o: 1, txt: 'Task<int>: sin terminar' } } },
+  { t: '3 · PrimeraAsync terminó', x: 'La continuación llama otra vez a <code>MoveNext</code>, a menudo en un hilo del pool. Un <code>switch (estado)</code> salta directo a la línea después del primer <code>await</code>: <code>total</code> pasa a 11. En el segundo <code>await</code> se repite la historia, con <code>estado = 1</code>.', e: { resalte: res(4, 2), maq: { s: 'on' }, est: { txt: '1' }, tot: { txt: '11', s: 'on' }, aw: { txt: 'SegundaAsync' }, quien: { txt: 'hilo del pool: MoveNext otra vez' } } },
+  { t: '4 · SegundaAsync terminó', x: 'Último <code>MoveNext</code>: salta después del segundo <code>await</code>, suma 100 y llega al <code>return</code>. La máquina marca <code>estado = -2</code> (terminada) y completa la <code>Task</code> con 111: quien la esperaba con <code>await</code> recibe el resultado.', e: { resalte: res(6, 2), est: { txt: '-2', s: 'ok' }, tot: { txt: '111', s: 'ok' }, aw: { txt: '—', s: '' }, maq: { s: 'ok' }, tarea: { txt: 'Task<int>: terminada, 111', s: 'ok' }, quien: { txt: 'hilo del pool: completa la Task' } } },
+];
+---
+<AnimPasos titulo="La máquina de estados de async" pasos={pasos} viewBox="0 0 800 330" etiqueta="A la izquierda el método async; a la derecha, el objeto que genera el compilador con sus campos estado, total y awaiter">
+  <text class="et" x="20" y="30">LO QUE ESCRIBES</text>
+  <rect class="resalte" data-k="resalte" x="14" y={L(2) - 19} width="330" height="26" rx="4" data-o="0" />
+  {LINEAS.map((l, i) => <text class="cod" x="24" y={L(i)} set:html={l} style="white-space:pre" xml:space="preserve" />)}
+
+  <text class="et" x="400" y="30">LO QUE GENERA EL COMPILADOR</text>
+  <g data-k="maq">
+    <rect class="caja" x="400" y="44" width="380" height="166" rx="6" />
+    <text class="t" x="416" y="72">&lt;SumarAsync&gt;d__0</text>
+    <text class="t chico tenue" x="416" y="92">void MoveNext() {"{"} switch (estado) … {"}"}</text>
+    <text class="t chico tenue" x="416" y="124">estado</text>
+    <text class="t chico tenue" x="416" y="156">total</text>
+    <text class="t chico tenue" x="416" y="188">awaiter</text>
+  </g>
+  <text class="t" x="520" y="124" data-k="est">-1</text>
+  <text class="t" x="520" y="156" data-k="tot">0</text>
+  <text class="t" x="520" y="188" data-k="aw">—</text>
+
+  <text class="et" x="400" y="240">QUIÉN EJECUTA</text>
+  <text class="cod" x="400" y="264" data-k="quien">—</text>
+  <text class="et" x="400" y="294">LO QUE TIENE EL LLAMADOR</text>
+  <text class="cod" x="400" y="318" data-k="tarea" data-o="0">Task&lt;int&gt;</text>
+</AnimPasos>

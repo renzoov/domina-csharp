@@ -1,0 +1,39 @@
+---
+titulo: Lambdas modernas
+linea: lenguaje
+seccion: delegados-lambdas-y-eventos
+tema: lambdas-modernas
+minutos: 7
+resumen: 'Lo que ganaron las lambdas desde C# 10: tipo natural para usar var, tipo de retorno explícito, parámetros por defecto y params (C# 12), y modificadores como out sin escribir los tipos (C# 14).'
+intro: 'Las lambdas de C# 3 necesitaban siempre un tipo de destino: <code>var f = x =&gt; x * 2;</code> no compilaba. Las últimas versiones las fueron acercando a los métodos normales.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="12/lambdas-modernas" />
+
+<Nuevo version="C# 10" titulo="Tipo natural">
+  Si los parámetros tienen tipo, la lambda tiene un **tipo natural**: `var sumar = (int a, int b) => a + b;` es un `Func<int, int, int>`. Lo mismo con un grupo de métodos: `var otraVez = Doblar;`. Y se puede escribir el tipo de retorno antes de los parámetros: `object (string s) => …`.
+</Nuevo>
+
+<Nuevo version="C# 12" titulo="Valores por defecto y params">
+  Una lambda puede tener parámetros opcionales (`string nombre = "mundo"`) y `params`, igual que un método.
+</Nuevo>
+
+<Ejemplo id="12/modificadores-lambda" />
+
+<Nuevo version="C# 14" titulo="Modificadores sin tipos">
+  Antes, para usar `out`, `ref` o `in` en un parámetro de una lambda había que escribir los tipos de **todos** los parámetros. Desde C# 14 alcanza con el modificador: `(text, out result) => …`, y los tipos se deducen del delegado.
+</Nuevo>
+
+<Ejercicios>
+  <Opciones
+    id="lm-var"
+    pregunta="¿Cuál de estas líneas compila?"
+    opciones={['<code>var f = x =&gt; x * 2;</code>', '<code>var f = (int x) =&gt; x * 2;</code>', '<code>var f = =&gt; 2;</code>', 'Ninguna']}
+    correcta={1}
+    explicacion="Con el tipo del parámetro escrito, la lambda tiene tipo natural (<code>Func&lt;int, int&gt;</code>). Sin él, el compilador no puede saber qué es <code>x</code>."
+  />
+</Ejercicios>

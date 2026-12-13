@@ -1,0 +1,48 @@
+---
+titulo: Patrones de lista
+linea: lenguaje
+seccion: pattern-matching
+tema: patrones-de-lista
+minutos: 8
+resumen: 'Comprobar la forma de un arreglo o una lista en un patrón: elementos en orden, el slice .. para «lo que sea en el medio», capturar el primero y el último, e interpretar comandos.'
+intro: 'Muchos datos llegan como secuencias: los argumentos de un comando, las partes de una línea, los dígitos de un código. Los patrones de lista permiten preguntar «¿empieza con 1?», «¿tiene exactamente dos elementos?» o «¿cuál es el último?» en una sola expresión.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="9/lista" />
+
+- `[]` coincide con una secuencia vacía.
+- `[var unico]`, con una de exactamente un elemento, que se captura.
+- `[1, 2]`, con exactamente esos dos valores.
+- `..` (el *slice*) representa «cero o más elementos». Puede aparecer una vez: `[1, ..]` es «empieza con 1» y `[var primero, .., var ultimo]` es «tiene al menos dos; dame el primero y el último».
+
+Cada posición es un patrón completo: puedes poner `> 0`, `not 5` o `string { Length: > 3 }`.
+
+## Interpretar comandos
+
+<Ejemplo id="9/lista-comandos" />
+
+Un caso donde los patrones de lista brillan: dividir una línea en palabras y decidir qué hacer según su forma. `.. var resto` captura lo que queda en un arreglo nuevo.
+
+<Nuevo version="C# 11" titulo="Patrones de lista">
+  Llegaron en C# 11. Funcionan con cualquier tipo que tenga un indexador y `Length` o `Count`: arreglos, `List<T>`, `string`, `Span<T>`.
+</Nuevo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="lista-predice"
+    ejemplo="9/lista"
+    explicacion="Cada arreglo prueba los brazos en orden: el vacío, el de un elemento, el que es exactamente [1, 2], el que empieza con 1 y, por último, cualquiera con al menos dos elementos."
+  />
+  <Opciones
+    id="lista-patron"
+    pregunta="¿Qué arreglos coinciden con <code>[_, _, ..]</code>?"
+    opciones={['Los de exactamente dos elementos', 'Los de dos o más elementos', 'Los vacíos', 'Todos']}
+    correcta={1}
+    explicacion="Dos posiciones obligatorias, cualesquiera, y después cero o más elementos."
+  />
+</Ejercicios>

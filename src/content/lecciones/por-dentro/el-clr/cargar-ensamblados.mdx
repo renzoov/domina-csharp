@@ -1,0 +1,55 @@
+---
+titulo: Cargar ensamblados
+linea: por-dentro
+seccion: el-clr
+tema: cargar-ensamblados
+minutos: 8
+resumen: 'Cuándo y cómo el runtime carga un ensamblado: carga perezosa al compilar el primer método que lo necesita, la búsqueda por identidad, AssemblyLoadContext para aislar y descargar código (plugins), y su diferencia con los viejos AppDomains.'
+intro: 'Tu programa referencia decenas de ensamblados, pero el runtime no los carga todos al arrancar. Los carga <b>cuando hacen falta</b>, la primera vez. Ver cuándo pasa eso explica parte del costo del arranque y cómo funcionan los plugins.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="26/cargar" fijo />
+
+`System.Runtime.Numerics` se carga **una sola vez**, y antes de que se escriba el resultado: justo cuando el JIT compila `UsarNumeros`, porque necesita saber qué es `BigInteger` para generar el código. La segunda llamada ya lo encuentra cargado.
+
+## Cómo se encuentra
+
+Cuando el JIT encuentra una referencia a un tipo de otro ensamblado:
+
+1. Lee la **AssemblyRef** en los metadatos: nombre, versión, clave pública.
+2. Pregunta al **`AssemblyLoadContext`** si ya está cargado.
+3. Si no, lo busca en la lista que armó el host con el `deps.json` (las *Trusted Platform Assemblies*).
+4. Lo carga (mapea el archivo en memoria) y lo registra.
+
+Si no lo encuentra, aparece `FileNotFoundException: Could not load file or assembly…`, un error clásico cuando falta un `.dll` al copiar una app.
+
+## `AssemblyLoadContext`
+
+Un `AssemblyLoadContext` (ALC) es un «espacio» de ensamblados. Hay uno por defecto, y puedes crear otros para:
+
+- **Plugins**: cargar ensamblados que no conocías al compilar (`alc.LoadFromAssemblyPath(ruta)`).
+- **Aislar versiones**: dos plugins pueden usar versiones distintas de la misma librería, cada uno en su contexto.
+- **Descargar código**: con `isCollectible: true`, un contexto y todo lo que cargó se puede descargar con `Unload()`, para recargar un plugin sin reiniciar la app.
+
+<BajoElCapo titulo="Adiós a los AppDomains">
+  El .NET Framework aislaba código con **AppDomains**: «procesos livianos» dentro de un proceso, con su propia memoria y comunicación por *remoting*. Eran complejos y lentos. .NET Core los eliminó (solo queda uno, `AppDomain.CurrentDomain`, por compatibilidad) y los reemplazó por `AssemblyLoadContext` para cargar y descargar, y procesos separados para aislar de verdad.
+</BajoElCapo>
+
+<Nota titulo="Ver qué hay cargado">
+  `AssemblyLoadContext.Default.Assemblies` lista los ensamblados cargados. En la salida, 29 al empezar: CoreLib, los de la app y los que usa el propio entorno de ejecución del sitio.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="carga-cuando"
+    pregunta="¿Cuándo se carga el ensamblado de una librería que tu programa referencia?"
+    opciones={['Siempre al arrancar', 'La primera vez que se compila con el JIT un método que necesita alguno de sus tipos', 'Al compilar con Roslyn', 'Nunca: se copia dentro de tu .dll']}
+    correcta={1}
+    explicacion="La carga es perezosa: un ensamblado que nunca se usa en una ejecución nunca se carga."
+  />
+</Ejercicios>

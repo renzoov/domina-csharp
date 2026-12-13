@@ -1,0 +1,62 @@
+---
+titulo: Leer IL de verdad
+linea: por-dentro
+seccion: el-ensamblado
+tema: leer-il-de-verdad
+minutos: 10
+resumen: 'IL real generado por Roslyn: variables locales, un bucle for traducido a saltos, llamadas con call y callvirt, newobj, box, ldstr, la diferencia entre Debug y Release, y cómo verlo con ILSpy o SharpLab.'
+intro: 'Con lo que sabes de la máquina de pila, ya puedes leer el IL que genera el compilador para métodos reales. Este programa desensambla tres métodos con un bucle, una llamada y un objeto.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="25/il-real" />
+
+## El bucle `for`
+
+`SumarHasta` usa cuatro variables locales (`loc.0` a `loc.3`): `total`, `i`, y dos que agregó el compilador. El `for` se convierte en:
+
+1. `IL_0001`–`IL_0004`: `total = 0`, `i = 1`.
+2. `IL_0005`: `br.s IL_000F`: saltar **a la condición**, al final.
+3. `IL_0007`–`IL_000E`: el cuerpo (`total += i`) y el incremento (`i++`).
+4. `IL_000F`–`IL_0018`: la condición. `cgt` + `ceq 0` calcula `!(i > n)`, es decir `i <= n`, y `brtrue.s IL_0007` vuelve al cuerpo si se cumple.
+
+Poner la condición al final es un truco habitual: así, en cada vuelta hay un solo salto.
+
+## Llamadas y objetos
+
+- `Saludar`: `ldstr` apila el literal (un token en el heap #US), `ldarg.0` el nombre, `call String.Concat` los une, `call Console.WriteLine` lo escribe.
+- `Empaquetar`: `newobj` crea la lista llamando a su constructor; `dup` la duplica (una copia para llamar a `Add` y otra para devolver); `box Int32` empaqueta el entero (sección 8 del lenguaje); `callvirt` llama al método de instancia.
+
+`callvirt` se usa para casi todos los métodos de instancia, incluso los no virtuales, porque además comprueba que el objeto no sea `null`.
+
+<Nota titulo="Debug contra Release">
+  El verificador de este sitio compila en **Debug**: por eso aparecen `nop` (lugares donde el depurador puede detenerse), variables extra como `loc.2` y `loc.3`, y un `br.s` a la instrucción siguiente. En Release, `SumarHasta` queda en unos 20 bytes sin nada de eso.
+</Nota>
+
+<Nota titulo="Para explorar">
+  [SharpLab](https://sharplab.io) muestra el IL (y el código máquina del JIT) de lo que escribas, en vivo, en modo Debug o Release. Es la mejor forma de responder «¿qué genera el compilador para esto?».
+</Nota>
+
+<Nota titulo="Tu propio IL">
+  [Rayos C#](/rayos) muestra el IL de lo que escribas, desensamblado en tu navegador, con las mismas instrucciones que viste aquí.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="ilr-callvirt"
+    pregunta="¿Por qué el compilador usa <code>callvirt</code> incluso para métodos de instancia que no son virtuales?"
+    opciones={['Por error', 'Porque <code>callvirt</code> comprueba que el objeto no sea null antes de llamar', 'Porque es más rápido', 'Porque <code>call</code> no admite métodos de instancia']}
+    correcta={1}
+    explicacion="Así, llamar a un método sobre null lanza <code>NullReferenceException</code> enseguida, como exige C#."
+  />
+  <Opciones
+    id="ilr-box"
+    pregunta="¿Qué instrucción delata un boxing en el IL?"
+    opciones={['<code>newobj</code>', '<code>box</code>', '<code>ldstr</code>', '<code>dup</code>']}
+    correcta={1}
+    explicacion="<code>box</code> copia un tipo por valor a un objeto nuevo en el heap."
+  />
+</Ejercicios>

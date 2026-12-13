@@ -1,0 +1,4 @@
+∞
+-∞
+NaN
+Excepción no controlada: System.DivideByZeroException: Attempted to divide by zero.

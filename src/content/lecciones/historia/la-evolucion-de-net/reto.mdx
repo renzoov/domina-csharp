@@ -1,0 +1,45 @@
+---
+titulo: 'Reto de la sección: La evolución de .NET'
+linea: historia
+seccion: la-evolucion-de-net
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 29: los orígenes de .NET, Framework, Mono y Xamarin, .NET Core, el .NET unificado y la evolución de C#.'
+intro: 'Veinticuatro años de historia en unas pocas preguntas. Si las respondes, puedes ubicar cualquier tutorial, libro o proyecto viejo que encuentres en su momento de la historia.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+import Escribe from '../../../../components/ejercicios/Escribe.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Ordena
+    id="reto29-orden"
+    pregunta="Ordena estos hitos en el tiempo."
+    elementos={['Se presenta .NET en la PDC', 'Sale .NET Framework 1.0', 'Mono 1.0', '.NET Core 1.0', '.NET 5 unifica la plataforma', 'Sale .NET 11']}
+    explicacion="2000, 2002, 2004, 2016, 2020 y 2026."
+  />
+  <Opciones
+    id="reto29-tutorial"
+    pregunta="Encuentras un tutorial que empieza con un <code>.csproj</code> que dice <code>&lt;TargetFramework&gt;netcoreapp3.1&lt;/TargetFramework&gt;</code>. ¿Qué sabes de él?"
+    opciones={['Que es de .NET Framework', 'Que es de la época de .NET Core, alrededor de 2020, y que esa versión ya no tiene soporte', 'Que es de .NET 11', 'Que solo funciona en Linux']}
+    correcta={1}
+    explicacion="<code>netcoreapp3.1</code> es .NET Core 3.1, de diciembre de 2019. Su soporte terminó en 2022. Hoy pondrías <code>net10.0</code> o <code>net11.0</code>."
+  />
+  <Escribe
+    id="reto29-creador"
+    pregunta="¿Cuál es el apellido del arquitecto principal de C#, creador también de Turbo Pascal, Delphi y TypeScript?"
+    respuestas={['Hejlsberg']}
+    ejemplo="Un apellido"
+    pistas={['Es danés.', 'Su nombre es Anders.']}
+    explicacion="Anders Hejlsberg."
+  />
+  <Opciones
+    id="reto29-movil"
+    pregunta="¿Por qué hubo C# en el iPhone desde 2009, mucho antes de que .NET fuera multiplataforma?"
+    opciones={['Porque Apple lo incluyó en iOS', 'Gracias a Mono (MonoTouch, después Xamarin), que compilaba C# por adelantado', 'Porque Silverlight funcionaba en el iPhone', 'No lo hubo']}
+    correcta={1}
+    explicacion="MonoTouch compilaba C# a código nativo por adelantado, porque iOS no permite un JIT. Xamarin lo continuó, y Microsoft lo compró en 2016."
+  />
+</Ejercicios>

@@ -1,0 +1,176 @@
+---
+// Esqueleto de toda la web, como en las webs hermanas: barra lateral fija con el logo y el temario de la
+// línea (plegada en el teléfono), arriba a la derecha las líneas y el modo claro/oscuro, y el contenido.
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import FondoPistas from '../components/FondoPistas.astro';
+import SelectorLineas from '../components/SelectorLineas.astro';
+import { lineaDe } from '../data/temario';
+import { REPO, REPORTAR } from '../data/sitio';
+import fTitulo from '@fontsource/oxanium/files/oxanium-latin-700-normal.woff2?url';
+import fTexto from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+import fTexto6 from '@fontsource/inter/files/inter-latin-600-normal.woff2?url';
+import fMono from '@fontsource/fira-code/files/fira-code-latin-400-normal.woff2?url';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  /** Línea activa en el selector (y color del menú) */
+  linea?: string;
+  noindex?: boolean;
+}
+const { titulo, descripcion, linea, noindex } = Astro.props;
+const canonica = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site).href;
+const l = lineaDe(linea);
+const conLado = Astro.slots.has('lado');
+const FUENTES = [fTitulo, fTexto, fTexto6, fMono];
+---
+<!doctype html>
+<html lang="es" style={`--linea:${l?.color ?? 'var(--l1)'}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      // Antes de pintar: el modo guardado o, si no hay, el del sistema. Así no parpadea.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('domina-csharp:tema'); } catch (e) {}
+        if (t !== 'claro' && t !== 'oscuro') t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
+        document.documentElement.dataset.tema = t;
+      })();
+    </script>
+    {FUENTES.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonica} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#07101f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef2fa" media="(prefers-color-scheme: light)" />
+    <meta property="og:site_name" content="domina.csharp" />
+    <meta property="og:locale" content="es_LA" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <link rel="sitemap" href="/sitemap.xml" />
+  </head>
+  <body>
+    <FondoPistas />
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class:list={['marco', { 'sin-lado': !conLado }]}>
+      {conLado && (
+        <aside class="lado" aria-label="Barra lateral">
+          <div class="lado-fijo">
+            <Logo />
+            <slot name="lado" />
+          </div>
+        </aside>
+      )}
+      <div class="zona">
+        <header class="cabecera">
+          {!conLado && <Logo />}
+          <div class="derecha"><SelectorLineas linea={linea} /></div>
+        </header>
+        <slot />
+        <footer class="pie">
+          <p class="pie-fin" aria-hidden="true"><span><b>Proceso finalizado</b> · código de salida <em>0</em></span></p>
+          <div class="pie-filas">
+            <div class="pie-texto">
+              <p><b>domina<span>.</span>csharp</b> · C# de cero a C# 15, y lo que pasa por dentro. En español, gratis y paso a paso. Tu progreso se guarda solo en este navegador.</p>
+              <p class="pie-autor">
+                Creado por <span class="firma" data-descifra="@renzoov" aria-label="@renzoov"><span aria-hidden="true">@renzoov</span></span>
+                <a class="pie-github" href={REPO} target="_blank" rel="noopener noreferrer" title="Código en GitHub">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                  <span class="solo-lector">Código del sitio en GitHub (se abre en otra pestaña)</span>
+                </a>
+              </p>
+            </div>
+            <nav class="pie-enlaces" aria-label="Enlaces del pie">
+              <a href="/glosario">Glosario</a>
+              <a href="/creditos">Créditos y licencias</a>
+              <a href={REPORTAR} target="_blank" rel="noopener noreferrer">Reportar un problema<span class="solo-lector"> (se abre en otra pestaña)</span></a>
+            </nav>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </body>
+  <script>
+    // Firma del pie: se descifra al entrar en pantalla y después cada tanto
+    const firma = document.querySelector<HTMLElement>('[data-descifra]');
+    if (firma && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const nombre = firma.dataset.descifra!;
+      const caja = firma.firstElementChild as HTMLElement;
+      const AZAR = '01{}[]<>;=#ABCDEFILNRSTX';
+      let corriendo = false;
+      const descifrar = () => {
+        if (corriendo) return;
+        corriendo = true;
+        let f = 0;
+        const paso = () => {
+          const fijas = Math.floor(f / 3);
+          const resto = Array.from({ length: nombre.length - fijas }, () => AZAR[(Math.random() * AZAR.length) | 0]).join('');
+          caja.innerHTML = `<span class="ya">${nombre.slice(0, fijas)}</span>${resto}`;
+          if (fijas < nombre.length) { f++; setTimeout(paso, 45); } else corriendo = false;
+        };
+        paso();
+      };
+      let reloj = 0;
+      new IntersectionObserver(([e]) => {
+        clearInterval(reloj);
+        if (e.isIntersecting) { descifrar(); reloj = window.setInterval(descifrar, 4500); }
+      }).observe(firma);
+    }
+  </script>
+</html>
+
+<style>
+  .marco { display: grid; grid-template-columns: var(--ancho-lado) minmax(0, 1fr); min-height: 100vh; }
+  .sin-lado { grid-template-columns: minmax(0, 1fr); }
+  .lado { position: relative; }
+  .lado-fijo {
+    position: fixed; top: 0; bottom: 0; left: 0; width: var(--ancho-lado);
+    display: flex; flex-direction: column; gap: 18px; padding: 22px 16px 28px 18px;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--borde-fuerte) transparent;
+    background: var(--lateral-fondo); backdrop-filter: blur(3px);
+    border-right: 1px solid var(--borde); z-index: 5;
+  }
+  .zona { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+  .cabecera { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px 24px; padding: 16px var(--margen) 0; }
+  .sin-lado .cabecera { justify-content: space-between; }
+  .derecha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .pie { margin-top: auto; padding: 0 var(--margen) 28px; }
+  .pie-fin { display: flex; align-items: center; gap: 14px; margin: 44px 0 0; font: 400 .82rem/1.4 var(--mono); color: var(--texto-3); }
+  .pie-fin::before, .pie-fin::after { content: ''; flex: 1; min-width: 24px; border-top: 1px solid var(--borde-fuerte); }
+  .pie-fin b { color: var(--l2); font-weight: 600; }
+  .pie-fin em { font-style: normal; color: var(--ok); }
+  .pie-filas { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-top: 16px; }
+  .pie-texto p { margin: 0; font: 400 .84rem/1.5 var(--mono); color: var(--texto-3); max-width: 70ch; }
+  .pie-texto b { color: var(--texto); font-weight: 600; }
+  .pie-texto b span { color: var(--acento); }
+  .pie-autor { display: flex; align-items: center; gap: 10px; margin-top: 12px !important; }
+  .firma { font: 600 1.05rem/1 var(--mono); color: var(--acento); letter-spacing: .04em; white-space: pre; }
+  .firma :global(.ya) { color: var(--texto); }
+  .pie-github { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--texto-2); border: 1px solid transparent; transition: color .2s, background .2s, border-color .2s, box-shadow .2s, transform .2s; }
+  .pie-github svg { width: 22px; height: 22px; fill: currentColor; transition: filter .2s; }
+  /* Al pasar el mouse (o con el teclado) se enciende en oro, con brillo, y se inclina */
+  .pie-github:hover, .pie-github:focus-visible {
+    color: var(--acento); border-color: color-mix(in srgb, var(--acento) 55%, transparent);
+    background: color-mix(in srgb, var(--acento) 12%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--acento) 40%, transparent); transform: translateY(-2px) rotate(-8deg);
+  }
+  .pie-github:hover svg, .pie-github:focus-visible svg { filter: drop-shadow(0 0 4px var(--acento)); }
+  @media (prefers-reduced-motion: reduce) { .pie-github:hover, .pie-github:focus-visible { transform: none; } }
+  .pie-enlaces { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .pie-enlaces a { font: 600 .92rem/1.2 var(--mono); color: var(--l2); }
+  .pie-enlaces a:hover { color: var(--texto); }
+
+  .saltar { position: absolute; left: -9999px; top: 8px; z-index: 20; background: var(--acento); color: var(--sobre-acento); padding: 8px 12px; border-radius: 6px; }
+  .saltar:focus { left: 8px; }
+
+  @media (max-width: 960px) {
+    .marco { grid-template-columns: minmax(0, 1fr); }
+    .lado-fijo { position: static; width: auto; padding: 14px var(--margen); gap: 4px; border-right: 0; border-bottom: 1px solid var(--borde); }
+    .cabecera { justify-content: center; padding-top: 12px; }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+titulo: '`async` y `await`'
+linea: lenguaje
+seccion: asincronia
+tema: async-y-await
+minutos: 10
+resumen: 'Escribir código asíncrono que se lee como síncrono: qué hace async, qué pasa exactamente en un await (el método se suspende y devuelve el control), excepciones en tareas, y por qué evitar async void.'
+intro: 'Antes de C# 5 (2012), el código asíncrono era una maraña de <i>callbacks</i>. <code>async</code> y <code>await</code> permiten escribirlo de arriba abajo, como si fuera síncrono, y el compilador se encarga del resto.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="18/async-await" />
+
+Sigue los números:
+
+1. El programa llama a `DescargarAsync`. **El método corre de forma normal** hasta su primer `await`: escribe el paso 2.
+2. En `await Task.Delay(200)`, la tarea no terminó: el método se **suspende** y devuelve una `Task<string>` sin terminar.
+3. El llamador sigue con lo suyo (paso 3) y después hace `await descarga`: ahora es él quien se suspende.
+4. Cuando el `Delay` termina, `DescargarAsync` **se retoma** justo después del `await` (paso 4) y hace `return`.
+5. Eso completa la tarea, y el llamador se retoma con el resultado (paso 5).
+
+`async` en la firma solo habilita `await` dentro del método y hace que el `return` complete la tarea. Por convención, los métodos asíncronos terminan en `Async`.
+
+## Excepciones
+
+<Ejemplo id="18/excepcion-async" />
+
+Una excepción dentro de un método `async` no se lanza al llamarlo: queda **guardada en la tarea**, que pasa a `Faulted`. Se relanza al hacer `await`, así que un `try`/`catch` alrededor del `await` funciona como siempre.
+
+<Nota titulo="Nunca async void" tipo="cuidado">
+  Un método `async void` no devuelve tarea: nadie puede esperarlo ni capturar sus excepciones, que terminan cerrando el programa. Solo se usa para manejadores de eventos de interfaz gráfica (`async void Boton_Click(…)`). En todo lo demás, `async Task`.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="aa-predice"
+    ejemplo="18/async-await"
+    explicacion="El método asíncrono corre hasta el primer <code>await</code> (paso 2) y devuelve el control; el llamador escribe el paso 3; al terminar la espera se retoma el método (4) y después el llamador (5)."
+    pistas={['Un método <code>async</code> no se suspende al empezar, sino en su primer <code>await</code> pendiente.']}
+  />
+  <Laboratorio
+    id="aa-lab"
+    ejemplo="18/lab-pedidos"
+    enunciado="Consulta los tres precios <b>a la vez</b> y muestra la suma. Si las consultas van una tras otra, tardará más de 500 ms."
+    explicacion="Lanzar las tres tareas antes de esperar y esperarlas juntas con <code>Task.WhenAll</code>, que devuelve un arreglo con los resultados."
+    pistas={['<code>await Task.WhenAll(PrecioAsync(&quot;café&quot;), …)</code>', '<code>WhenAll</code> con <code>Task&lt;decimal&gt;</code> devuelve un <code>decimal[]</code>.']}
+  />
+</Ejercicios>

@@ -1,0 +1,12 @@
+Ada → pedido 101 (S/ 50)
+Ada → pedido 103 (S/ 20)
+Grace → pedido 102 (S/ 30)
+--
+Ada: S/ 70 (pedidos: 2)
+Grace: S/ 30 (pedidos: 1)
+Linus: S/ 0 (pedidos: 0)
+--
+Ada: 101
+Ada: 103
+Grace: 102
+Linus: sin pedidos

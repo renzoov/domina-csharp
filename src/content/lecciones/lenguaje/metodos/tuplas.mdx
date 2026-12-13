@@ -1,0 +1,69 @@
+---
+titulo: Tuplas y deconstrucción
+linea: lenguaje
+seccion: metodos
+tema: tuplas
+minutos: 10
+resumen: 'Agrupar varios valores sin crear una clase: tuplas con y sin nombres, devolver varios resultados desde un método, deconstruir en variables, intercambiar valores y descartar lo que no hace falta.'
+intro: 'Un método devuelve un solo valor. ¿Y si necesitas devolver tres, como el mínimo, el máximo y el promedio? Podrías usar <code>out</code>, o crear una clase solo para eso. Las <b>tuplas</b> son una forma más liviana: varios valores juntos, listos para separar.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Una tupla
+
+<Ejemplo id="3/tuplas" />
+
+Una tupla agrupa varios valores entre paréntesis, cada uno con su tipo: `(string, int)`. Sin nombres, sus elementos se llaman `Item1`, `Item2`… Es mucho más claro darles nombre: `(string Nombre, int Edad)`. Con `var`, los nombres se escriben en los valores: `(X: 3, Y: 4)`.
+
+Dos tuplas se comparan con `==` elemento por elemento, y al escribirlas se ven como `(3, 4)`.
+
+## Devolver varios valores
+
+<Ejemplo id="3/tupla-retorno" />
+
+El tipo de retorno es una tupla con nombres, `(int Min, int Max, double Promedio)`, y el `return` arma la tupla. Quien llama recibe los tres valores juntos.
+
+## Deconstruir
+
+`var (minimo, maximo, promedio) = Estadisticas(ventas);` **deconstruye** la tupla: crea tres variables y reparte los valores en orden. Así no hace falta guardar la tupla para después sacar cada parte.
+
+<Ejemplo id="3/deconstruccion" />
+
+- `(a, b) = (b, a)` intercambia dos variables en una línea, sin variable temporal.
+- `_` es un **descarte**: ocupa el lugar de un valor que no te interesa.
+- `foreach` también puede deconstruir: cada elemento de un diccionario se separa en clave y valor.
+
+<Nota titulo="¿Tupla o clase?">
+  Las tuplas son ideales para datos que viajan juntos un momento: el resultado de un método, un par de valores en un bucle. Si el grupo tiene un significado propio que se usa en muchas partes del programa (un `Cliente`, un `Punto`), merece un tipo con nombre: un `record`, que verás en la sección 8.
+</Nota>
+
+<BajoElCapo titulo="Los nombres no existen al ejecutar">
+  Una tupla es una estructura de .NET llamada `ValueTuple<T1, T2, …>`, y sus campos se llaman siempre `Item1`, `Item2`… Los nombres como `Nombre` o `Min` son un regalo del compilador: los usa al compilar y, para que otros proyectos los vean, los guarda en un atributo. Por eso `(X: 3, Y: 4) == (3, 4)` es `true`: para el runtime son la misma `ValueTuple<int, int>`. Y como es una estructura, no un objeto, una tupla no reserva memoria en el heap.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="tup-predice"
+    ejemplo="3/deconstruccion"
+    explicacion="El intercambio deja a = 2 y b = 1. La segunda deconstrucción descarta el año y se queda con nombre y ciudad. El <code>foreach</code> separa cada par del diccionario en el orden en que se agregaron."
+  />
+  <Opciones
+    id="tup-nombres"
+    pregunta="<code>var t = (Nombre: &quot;Ada&quot;, Edad: 36);</code> ¿Cuál de estas expresiones da 36?"
+    opciones={['<code>t.Edad</code>', '<code>t.Item2</code>', '<code>t[1]</code>', 'Las dos primeras']}
+    correcta={3}
+    explicacion="Los nombres son alias de <code>Item1</code>, <code>Item2</code>…, que siguen existiendo. Las tuplas no se indexan con corchetes."
+  />
+  <Opciones
+    id="tup-swap"
+    pregunta="¿Qué hace <code>(x, y) = (y, x);</code>?"
+    opciones={['Nada', 'Intercambia los valores de <code>x</code> e <code>y</code>', 'Crea una tupla nueva y la descarta', 'Es un error de compilación']}
+    correcta={1}
+    explicacion="Primero se arma la tupla de la derecha con los valores actuales; después se deconstruye en <code>x</code> e <code>y</code>, en ese orden."
+  />
+</Ejercicios>

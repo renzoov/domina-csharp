@@ -1,0 +1,60 @@
+---
+titulo: Declarar una `union`
+linea: lenguaje
+seccion: uniones
+tema: declarar-una-union
+minutos: 10
+resumen: 'La sintaxis union Nombre(Caso1, Caso2): conversiones implícitas desde cada caso, la propiedad Value, casos de cualquier tipo, y el error al asignar algo que no es un caso.'
+intro: 'C# 15 agrega una palabra clave nueva, <code>union</code>: un tipo cuyo valor es exactamente uno de una lista de tipos. Se declara en una línea y se usa como cualquier otro tipo.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+<Ejemplo id="10/union" />
+
+`union Mascota(Perro, Gato);` declara que una `Mascota` es un `Perro` **o** un `Gato`, y nada más:
+
+- **Conversión implícita**: `Mascota m = new Perro("Firulais");` funciona directamente. No hace falta envolver nada.
+- **Patrones sobre el contenido**: `m switch { Perro p => …, Gato g => … }` pregunta qué hay adentro. No hace falta `_`: el compilador sabe que no hay otros casos.
+- **`Value`**: la propiedad que guarda el contenido, como `object?`.
+
+<Nuevo version="C# 15" titulo="union">
+  Las uniones llegaron en C# 15 con .NET 11. En este sitio puedes usarlas en cualquier editor.
+</Nuevo>
+
+## Casos de cualquier tipo
+
+<Ejemplo id="10/union-casos-sin-relacion" />
+
+Los casos no necesitan tener nada en común: pueden ser `string`, `int`, `double`, una clase de .NET como `Uri`, tus records, interfaces, parámetros genéricos u otras uniones. Algo imposible con una jerarquía de clases.
+
+## Solo los casos
+
+<Ejemplo id="10/union-no-caso" />
+
+Asignar algo que no es uno de los casos no compila. Ese es el valor de una unión: el compilador garantiza qué puede haber adentro.
+
+<BajoElCapo titulo="Una unión es un struct">
+  El compilador traduce `union Mascota(Perro, Gato)` a un `struct` marcado con el atributo `[Union]`, que implementa la interfaz `IUnion`, con un constructor por caso y la propiedad `Value` de tipo `object?`. Como `Value` es `object?`, los casos que son tipos por valor (como `int`) se guardan con **boxing**. Si eso importa, puedes escribir tu propia unión sin boxing (lección 5).
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="dec-predice"
+    ejemplo="10/union-casos-sin-relacion"
+    explicacion="Cada valor del arreglo se convierte implícitamente a <code>Entrada</code>, y el <code>switch</code> mira qué tipo hay adentro: el texto «42» es un <code>string</code>, 3.5 un <code>double</code>, 10 un <code>int</code>."
+  />
+  <Detective
+    id="dec-detective"
+    ejemplo="10/union-no-caso"
+    pregunta="¿Por qué no compila?"
+    opciones={['Porque falta <code>new</code>', 'Porque <code>string</code> no es uno de los casos de <code>Mascota</code>', 'Porque las uniones no aceptan records', 'Porque falta un <code>switch</code>']}
+    correcta={1}
+    explicacion="Solo hay conversión implícita desde los tipos listados en la unión: <code>Perro</code> y <code>Gato</code>."
+  />
+</Ejercicios>

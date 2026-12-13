@@ -1,0 +1,1 @@
+(2,1): error CS8852: Solo se puede asignar la propiedad o el indizador de solo inicialización "Libro.Titulo" en un inicializador de objeto o en "this" o "base" en un constructor de instancia o un descriptor de acceso "init".

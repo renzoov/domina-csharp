@@ -1,0 +1,231 @@
+---
+// Página de una lección (o del reto de la sección). Arriba el cartel con las paradas de la sección, el
+// título y la intro; después el cuerpo (MDX: ejemplos, recuadros, animaciones); al final las vecinas.
+// En pantallas anchas, «¡A practicar!» va fijo en la columna derecha; en las demás, al final.
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import MenuLinea from '../../../components/MenuLinea.astro';
+import { lineaDe, recorrido, ruta, SLUG_RETO, TITULO_RETO, tituloHtml, tituloPlano } from '../../../data/temario';
+import { reportarLeccion } from '../../../data/sitio';
+
+export async function getStaticPaths() {
+  const lecciones = await getCollection('lecciones');
+  return lecciones.map((leccion) => {
+    const l = lineaDe(leccion.data.linea);
+    const s = l?.secciones.find((x) => x.slug === leccion.data.seccion);
+    const esReto = leccion.data.reto && leccion.data.tema === SLUG_RETO;
+    if (!s || (!esReto && !s.lecciones.some((x) => x.slug === leccion.data.tema))) {
+      throw new Error(`La lección ${leccion.id} no está en src/data/temario.ts (${leccion.data.linea}/${leccion.data.seccion}/${leccion.data.tema})`);
+    }
+    return { params: { linea: leccion.data.linea, seccion: leccion.data.seccion, tema: leccion.data.tema }, props: { leccion } };
+  });
+}
+
+interface Props { leccion: CollectionEntry<'lecciones'> }
+const { leccion } = Astro.props;
+const d = leccion.data;
+const { Content } = await render(leccion);
+const l = lineaDe(d.linea)!;
+const s = l.secciones.find((x) => x.slug === d.seccion)!;
+const publicadas = new Set((await getCollection('lecciones')).map((x) => ruta(x.data.linea, x.data.seccion, x.data.tema)));
+const idx = s.lecciones.findIndex((x) => x.slug === d.tema);
+const aqui = ruta(d.linea, d.seccion, d.tema);
+const todo = recorrido(l);
+const pos = todo.findIndex((r) => r.ruta === aqui);
+const anterior = todo[pos - 1] && publicadas.has(todo[pos - 1].ruta) ? todo[pos - 1] : null;
+const proxima = todo[pos + 1] ?? null;
+const siguiente = proxima && publicadas.has(proxima.ruta) ? proxima : null;
+const titulo = d.reto ? `${TITULO_RETO}: ${s.titulo}` : d.titulo;
+const urlReporte = reportarLeccion(aqui, tituloPlano(titulo));
+const paradas = [
+  ...s.lecciones.map((x) => ({ ruta: ruta(l.slug, s.slug, x.slug), titulo: tituloPlano(x.titulo), reto: false })),
+  { ruta: ruta(l.slug, s.slug, SLUG_RETO), titulo: TITULO_RETO, reto: true },
+].map((e) => ({ ...e, aqui: e.ruta === aqui, publicada: publicadas.has(e.ruta) }));
+---
+<Base titulo={`${tituloPlano(titulo)} · domina.csharp`} descripcion={d.resumen} linea={d.linea}>
+  <MenuLinea slot="lado" l={l} seccion={s.slug} aqui={aqui} />
+
+  <main id="contenido" class:list={['leccion', { 'es-reto': d.reto }]} data-ruta={aqui} tabindex="-1">
+    <div class="texto" data-pagefind-body data-pagefind-filter={`linea:${l.titulo}`} data-pagefind-meta={`seccion:${d.reto ? 'Reto' : 'Sección'} ${s.n} · ${s.titulo}`}>
+      <nav class="cartel" aria-label="Dónde estás" data-pagefind-ignore>
+        <span class="c-donde">Línea {l.n} · Sección {s.n} · {s.titulo}</span>
+        <ol class="c-via">
+          {paradas.map((e) => (
+            <li class:list={[{ aqui: e.aqui, reto: e.reto }]}>
+              {e.publicada && !e.aqui
+                ? <a href={e.ruta} data-parada={e.ruta} title={e.titulo}><span class="solo-lector">{e.titulo}</span></a>
+                : <span data-parada={e.ruta} title={e.titulo} aria-current={e.aqui ? 'page' : undefined}><span class="solo-lector">{e.titulo}{e.aqui ? ' (estás aquí)' : e.publicada ? '' : ' (próximamente)'}</span></span>}
+            </li>
+          ))}
+        </ol>
+        <span class="c-leccion">{d.reto ? TITULO_RETO : `Lección ${idx + 1} de ${s.lecciones.length}`}</span>
+        <span class="c-min">{d.minutos} min</span>
+        {d.version && <span class="c-version">{d.version}</span>}
+      </nav>
+      <h1 data-pagefind-meta="title" set:html={tituloHtml(titulo)} />
+      <p class="intro" set:html={d.intro} />
+
+      <div class="prosa"><Content /></div>
+
+      <p class="reporte" data-pagefind-ignore>
+        ¿Viste un error en esta {d.reto ? 'página' : 'lección'}? <a href={urlReporte} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="solo-lector"> (se abre en otra pestaña)</span></a> y lo corrijo.
+      </p>
+
+      {!d.reto && (
+        <label class="marcar" data-pagefind-ignore>
+          <input type="checkbox" data-check-leida />
+          <span class="l-caja" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4" /></svg></span>
+          <span class="l-texto">
+            <span class="l-titulo"><span class="l-no">Marcar como leída</span><span class="l-si">Lección leída</span></span>
+            <span class="l-sub">Sección {s.n} · <b data-l-cuenta>0</b>/{s.lecciones.length} lecciones leídas</span>
+          </span>
+        </label>
+      )}
+
+      <nav data-pagefind-ignore class="vecinas" aria-label="Lecciones vecinas">
+        {anterior ? (
+          <a href={anterior.ruta} class="vecina ant" rel="prev">
+            <span class="v-pre">{anterior.seccion.slug !== s.slug ? `Sección ${anterior.seccion.n}` : 'Anterior'}</span>
+            <span class="v-titulo">‹ <Fragment set:html={tituloHtml(anterior.titulo)} /></span>
+          </a>
+        ) : (
+          <a href={`/${l.slug}#${s.slug}`} class="vecina ant">
+            <span class="v-pre">Temario</span><span class="v-titulo">‹ Todas las secciones</span>
+          </a>
+        )}
+        {siguiente ? (
+          <a href={siguiente.ruta} class="vecina sig" rel="next">
+            <span class="v-pre">{siguiente.seccion.slug !== s.slug ? `Sección ${siguiente.seccion.n} · ${siguiente.seccion.titulo}` : siguiente.reto ? 'Cierre de la sección' : 'Siguiente'}</span>
+            <span class="v-titulo"><Fragment set:html={tituloHtml(siguiente.titulo)} /> ›</span>
+          </a>
+        ) : (
+          <span class="vecina sig cerrada">
+            <span class="v-pre">{proxima ? 'Siguiente · en obras' : 'Fin de la línea'}</span>
+            <span class="v-titulo">{proxima ? <Fragment set:html={tituloHtml(proxima.titulo)} /> : '¡Llegaste al final!'}</span>
+          </span>
+        )}
+      </nav>
+    </div>
+    {!d.reto && <aside class="lado-practica" aria-label="Ejercicios de la lección" data-lado-practica></aside>}
+  </main>
+  <script is:inline>
+    // En línea: antes del primer pintado, así nada salta al cargar. Con pantalla ancha la práctica va a la
+    // columna derecha, fija y con su scroll; si no, se queda al final de la lección, donde está en el HTML.
+    (function () {
+      var practica = document.getElementById('practica');
+      var lado = document.querySelector('[data-lado-practica]');
+      if (practica && lado) {
+        var origen = document.createComment('practica');
+        practica.before(origen);
+        var ancho = matchMedia('(min-width: 1360px)');
+        var ubicar = function () {
+          if (ancho.matches && practica.parentElement !== lado) lado.append(practica);
+          else if (!ancho.matches && practica.parentElement === lado) origen.after(practica);
+          lado.classList.toggle('con-practica', ancho.matches);
+        };
+        ubicar();
+        ancho.addEventListener('change', ubicar);
+      }
+    })();
+  </script>
+</Base>
+
+<script>
+  import { leidas, marcarLeida, marcarVisitada } from '../../../scripts/progreso';
+  const main = document.querySelector<HTMLElement>('main[data-ruta]');
+  const aqui = main?.dataset.ruta ?? '';
+  if (aqui) marcarVisitada(aqui);
+  const check = document.querySelector<HTMLInputElement>('[data-check-leida]');
+  const pintar = () => {
+    const ya = leidas();
+    const paradas = [...document.querySelectorAll<HTMLElement>('.cartel [data-parada]')];
+    paradas.forEach((e) => e.classList.toggle('leida', ya.has(e.dataset.parada!)));
+    if (check) check.checked = ya.has(aqui);
+    const cuenta = document.querySelector<HTMLElement>('[data-l-cuenta]');
+    if (cuenta) cuenta.textContent = String(paradas.filter((e) => !e.closest('.reto') && ya.has(e.dataset.parada!)).length);
+  };
+  pintar();
+  check?.addEventListener('change', () => marcarLeida(aqui, check.checked));
+  document.addEventListener('domina:progreso', pintar);
+</script>
+
+<style>
+  .leccion { display: grid; grid-template-columns: minmax(0, 880px) minmax(340px, 1fr); column-gap: 36px; align-items: start; padding: 10px var(--margen) 64px; outline: none; }
+  .texto { min-width: 0; }
+  .lado-practica { align-self: stretch; min-width: 0; }
+  .lado-practica:not(.con-practica) { display: none; }
+  .lado-practica :global(.practica) { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  @media (max-width: 1359px) { .leccion { grid-template-columns: minmax(0, 1fr); } .texto { max-width: 900px; width: 100%; } }
+  .texto :global(.practica) { margin-top: 44px; }
+  .es-reto { grid-template-columns: minmax(0, 960px); }
+
+  /* Cartel: las paradas de la sección como pines de un chip; la actual brilla, las leídas se rellenan */
+  .cartel { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font: 600 .78rem/1.2 var(--mono); color: var(--texto); }
+  .c-donde { color: var(--linea); }
+  .c-via { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; }
+  .c-via li { display: flex; align-items: center; }
+  .c-via li + li::before { content: ''; width: clamp(6px, 2vw, 16px); height: 2px; background: var(--pista-mapa); }
+  .c-via a, .c-via li > span { display: grid; place-items: center; width: 20px; height: 20px; }
+  .c-via a::before, .c-via li > span::before { content: ''; width: 10px; height: 10px; border-radius: 2px; border: 2px solid var(--linea); background: var(--fondo); transition: transform .15s, box-shadow .15s; }
+  .c-via a:hover::before, .c-via a:focus-visible::before { transform: scale(1.3); box-shadow: 0 0 8px var(--linea); }
+  .c-via .leida::before { background: var(--linea); }
+  .c-via li.reto > *::before { border-style: dashed; }
+  .c-via li.aqui > span::before { width: 13px; height: 13px; border-color: var(--acento); background: var(--acento); box-shadow: 0 0 10px var(--acento); }
+  .c-leccion { color: var(--texto); }
+  .c-min { font-weight: 400; color: var(--texto-3); }
+  .c-version { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--l2); color: var(--l2); font-weight: 400; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 14px 0 12px; }
+  h1 :global(code) { color: var(--acento); }
+  .intro { font-size: 1.08rem; color: var(--texto-2); max-width: var(--medida); margin: 0; }
+  .intro :global(b) { color: var(--texto); }
+
+  .prosa { color: var(--texto-2); }
+  .prosa :global(h2) { font-size: clamp(1.4rem, 2.6vw, 1.8rem); margin: 44px 0 12px; color: var(--texto); }
+  .prosa :global(h2::before) { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 2px; background: var(--acento); vertical-align: 4px; }
+  .prosa :global(h3) { font-size: 1.2rem; margin: 30px 0 8px; color: var(--texto); }
+  .prosa :global(p), .prosa :global(li) { max-width: var(--medida); }
+  .prosa :global(strong) { color: var(--texto); font-weight: 600; }
+  .prosa :global(strong.inicio) { color: var(--acento); }
+  .prosa :global(em) { color: var(--texto); }
+  .prosa :global(a.glosa) { color: inherit; text-decoration: underline dotted var(--l2); text-underline-offset: 4px; }
+  .prosa :global(a.glosa:hover) { color: var(--l2); }
+  .prosa > :global(ul), .prosa :global(.r-cuerpo > ul) { padding-left: 22px; }
+  .prosa > :global(ul > li::marker) { color: var(--acento); }
+  .prosa > :global(ol) { list-style: none; counter-reset: punto; padding-left: 0; }
+  .prosa > :global(ol > li) { counter-increment: punto; position: relative; padding-left: 42px; margin: 10px 0; }
+  .prosa > :global(ol > li::before) { content: counter(punto); position: absolute; left: 0; top: .1em; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radio-chico); border: 1px solid color-mix(in srgb, var(--acento) 60%, transparent); background: color-mix(in srgb, var(--acento) 12%, transparent); color: var(--acento); font: 600 .82rem/1 var(--mono); }
+  .prosa :global(pre.astro-code) { max-width: min(100%, 86ch); }
+  .prosa :global(table) { display: block; max-width: min(100%, 86ch); overflow-x: auto; margin: 20px 0; border-collapse: collapse; font-size: .92rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); }
+  .prosa :global(th), .prosa :global(td) { padding: 8px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
+  .prosa :global(th) { color: var(--texto); font-weight: 600; background: var(--superficie-2); }
+  .prosa :global(tr:last-child td) { border-bottom: 0; }
+
+  .reporte { margin: 48px 0 0; padding-top: 18px; border-top: 1px dashed var(--borde-fuerte); max-width: var(--medida); font: 400 .84rem/1.5 var(--mono); color: var(--texto-3); }
+  .reporte a { color: var(--texto); font-weight: 600; }
+  .marcar { position: relative; display: flex; align-items: center; gap: 16px; margin-top: 28px; padding: 16px 20px; border-radius: var(--radio); cursor: pointer; border: 1px dashed var(--borde-fuerte); background: var(--superficie); transition: border-color .2s, background-color .2s; }
+  .marcar:hover { border-color: var(--ok); }
+  .marcar input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .marcar:has(input:focus-visible) { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .l-caja { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radio-chico); border: 2px solid var(--ok); background: var(--fondo); transition: background-color .2s; }
+  .l-caja svg { width: 18px; height: 18px; fill: none; stroke: var(--fondo); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .25s .05s; }
+  .l-texto { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .l-titulo { font: 700 1.05rem/1.25 var(--titulo); color: var(--texto); }
+  .l-sub { font: 400 .78rem/1.3 var(--mono); color: var(--texto-3); }
+  .l-sub b { color: var(--ok); font-weight: 600; }
+  .l-si { display: none; }
+  .marcar:has(input:checked) { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--superficie)); }
+  .marcar:has(input:checked) .l-caja { background: var(--ok); }
+  .marcar:has(input:checked) .l-caja svg { stroke-dashoffset: 0; }
+  .marcar:has(input:checked) .l-no { display: none; }
+  .marcar:has(input:checked) .l-si { display: inline; color: var(--ok); }
+  .vecinas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .vecina { display: flex; flex-direction: column; gap: 4px; min-height: 80px; justify-content: center; padding: 14px 18px; border-radius: var(--radio); text-decoration: none; color: var(--texto); background: var(--superficie); border: 1px solid var(--borde-fuerte); }
+  .vecina.sig { text-align: right; border-color: color-mix(in srgb, var(--linea) 55%, transparent); }
+  a.vecina:hover { color: var(--texto); border-color: var(--linea); }
+  .v-pre { font: 400 .72rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
+  .sig .v-pre { color: var(--linea); }
+  .v-titulo { font: 700 1.08rem/1.25 var(--titulo); overflow-wrap: anywhere; }
+  .v-titulo :global(code) { background: none; padding: 0; }
+  .cerrada { border-style: dashed; } .cerrada .v-titulo { color: var(--texto-3); }
+  @media (max-width: 700px) { .vecinas { grid-template-columns: minmax(0, 1fr); } .vecina.sig { order: -1; } }
+</style>

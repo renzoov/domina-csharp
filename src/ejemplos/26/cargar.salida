@@ -1,0 +1,6 @@
+Ensamblados cargados al empezar: 29
+Uso BigInteger por primera vez…
+  cargado: System.Runtime.Numerics
+  2^100 = 1267650600228229401496703205376
+Lo uso otra vez…
+  2^100 = 1267650600228229401496703205376

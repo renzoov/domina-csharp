@@ -1,0 +1,5 @@
+Punto { X = 0, Y = 0 } → origen
+Punto { X = 3, Y = 0 } → sobre el eje X
+Punto { X = 0, Y = -2 } → sobre el eje Y
+Punto { X = 4, Y = 4 } → en la diagonal
+Punto { X = 1, Y = 5 } → en otra parte

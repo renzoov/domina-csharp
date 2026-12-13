@@ -1,0 +1,96 @@
+---
+titulo: Bucles `while`, `do`, `for` y `foreach`
+linea: lenguaje
+seccion: control-de-flujo
+tema: bucles
+minutos: 13
+resumen: 'Repetir código: while mientras se cumpla una condición, do while para ejecutar al menos una vez, for con contador, foreach para recorrer colecciones, y los errores típicos: el bucle infinito y el «uno de más».'
+intro: 'Sumar mil números, recorrer una lista de clientes, pedir una contraseña hasta que sea correcta: todo eso es repetir. C# tiene cuatro bucles, y cada uno encaja mejor en un tipo de repetición.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## `while`: mientras se cumpla
+
+<Ejemplo id="2/while" />
+
+`while (condición) { … }` revisa la condición y, si es verdadera, ejecuta el bloque; después vuelve a revisarla, y así hasta que sea falsa. Cada repetición se llama **iteración** o vuelta. Si la condición es falsa desde el principio, el bloque no se ejecuta ni una vez.
+
+Algo dentro del bucle tiene que acercar la condición a `false` (aquí, `saldo -= 30`). Si no, el bucle no termina nunca: es un **bucle infinito**. En el editor de este sitio, un programa que tarda demasiado se detiene solo; en tu computadora, lo detienes con <kbd>Ctrl</kbd> + <kbd>C</kbd>.
+
+## `do while`: al menos una vez
+
+<Ejemplo id="2/do-while" />
+
+`do { … } while (condición);` ejecuta el bloque **primero** y revisa la condición **después**. Siempre da al menos una vuelta. Aquí eso importa: el 0 tiene un dígito, y con un `while` normal habría dado cero vueltas. También es el bucle natural para «preguntar hasta que la respuesta sea válida». Ojo con el `;` final, que es obligatorio.
+
+## `for`: con contador
+
+<Ejemplo id="2/for" />
+
+El `for` junta en una línea las tres partes de un bucle con contador, separadas por `;`:
+
+1. **Inicio**: `int i = 1`, se ejecuta una vez, antes de empezar.
+2. **Condición**: `i <= 5`, se revisa antes de cada vuelta.
+3. **Paso**: `i++`, se ejecuta al final de cada vuelta.
+
+El contador puede avanzar como quieras (`i -= 3`) y los bucles se pueden anidar: por cada fila, el bucle interno recorre todas las columnas.
+
+## `foreach`: recorrer una colección
+
+<Ejemplo id="2/foreach" />
+
+`foreach (tipo elemento in colección)` da una vuelta por cada elemento, sin contador ni posiciones. Funciona con arreglos, listas, textos (letra por letra) y cualquier colección de .NET. Si no necesitas la posición, es el bucle más claro y el más difícil de equivocar.
+
+`c - '0'` convierte el carácter de un dígito en su número: los caracteres `'0'` a `'9'` son consecutivos, así que `'7' - '0'` es 7.
+
+## El error del «uno de más»
+
+<Ejemplo id="2/fuera-de-rango" />
+
+El arreglo tiene 3 elementos, en las posiciones 0, 1 y 2. Con `i <= notas.Length`, el bucle llega a `i = 3`, que no existe. Es el error de bucles más común de todos (*off-by-one*). Para recorrer posiciones, la condición es `i < notas.Length`, o mejor aún, un `foreach`.
+
+<Nota titulo="¿Qué bucle elijo?">
+  ¿Recorres una colección? `foreach`. ¿Sabes cuántas vueltas das o necesitas la posición? `for`. ¿Repites hasta que pase algo? `while`. ¿Y tiene que pasar al menos una vez? `do while`.
+</Nota>
+
+<BajoElCapo titulo="Todos los bucles son iguales por dentro">
+  Para el procesador no hay `for` ni `while`: solo comparaciones y saltos hacia atrás. Roslyn traduce los cuatro bucles a la misma forma en IL. Un `foreach` sobre un arreglo se convierte en un `for` con índice; sobre una lista, en llamadas a `GetEnumerator()` y `MoveNext()`, como verás en la sección 14. El JIT, además, puede **eliminar** las comprobaciones de rango dentro de un bucle cuando demuestra que el índice nunca se sale.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="bu-predice"
+    ejemplo="2/predice-bucle"
+    explicacion="x pasa de 1 a 3 (se escribe), de 3 a 9 (<code>continue</code>: no se escribe) y de 9 a 27 (se escribe). Con 27 la condición <code>x &lt; 20</code> es falsa y el bucle termina."
+    pistas={['Anota el valor de <code>x</code> después de cada multiplicación.', '<code>continue</code> salta el resto de la vuelta (lo verás en la próxima lección).']}
+  />
+  <Detective
+    id="bu-detective"
+    ejemplo="2/fuera-de-rango"
+    pregunta="Escribe las tres notas y después falla. ¿Por qué?"
+    opciones={['El arreglo está vacío', 'La condición <code>i &lt;= notas.Length</code> deja llegar a la posición 3, que no existe', 'Falta inicializar <code>i</code>', '<code>Console.WriteLine</code> no puede escribir arreglos']}
+    correcta={1}
+    explicacion="Las posiciones van de 0 a <code>Length - 1</code>. La condición correcta es <code>i &lt; notas.Length</code>."
+  />
+  <Opciones
+    id="bu-do"
+    pregunta="¿Cuántas veces se ejecuta el bloque de <code>do { … } while (false);</code>?"
+    opciones={['Ninguna', 'Una', 'Infinitas', 'No compila']}
+    correcta={1}
+    explicacion="<code>do while</code> revisa la condición después de cada vuelta, así que la primera vuelta siempre ocurre."
+  />
+  <Laboratorio
+    id="bu-lab"
+    ejemplo="2/lab-fizzbuzz"
+    enunciado="El clásico FizzBuzz: del 1 al 15, escribe «Fizz» para los múltiplos de 3, «Buzz» para los de 5, «FizzBuzz» para los de ambos y el número en los demás casos."
+    explicacion="El orden de las condiciones es la clave: el caso de los múltiplos de 15 tiene que ir primero, porque también es múltiplo de 3 y de 5."
+    pistas={['Un número es múltiplo de 3 si <code>i % 3 == 0</code>.', 'Revisa primero si es múltiplo de los dos (de 15).']}
+  />
+</Ejercicios>

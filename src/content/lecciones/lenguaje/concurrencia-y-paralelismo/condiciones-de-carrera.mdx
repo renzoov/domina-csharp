@@ -1,0 +1,54 @@
+---
+titulo: Condiciones de carrera
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: condiciones-de-carrera
+minutos: 8
+resumen: 'Qué pasa cuando varios hilos modifican el mismo dato: contador++ no es atómico, incrementos perdidos, por qué el error es intermitente, y las tres salidas: no compartir, inmutabilidad o sincronizar.'
+intro: 'Cuatro hilos suman 100 000 cada uno a un contador. El resultado debería ser 400 000. Casi nunca lo es, y cada ejecución da un número distinto. Es una <b>condición de carrera</b>, el error más traicionero de la programación concurrente.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Nota titulo="Ejemplos con hilos reales">
+  Este sitio ejecuta C# en tu navegador con WebAssembly, que usa un solo hilo. Los ejemplos que dependen de varios hilos muestran la salida de una ejecución real en .NET y no tienen botón de editar.
+</Nota>
+
+<Ejemplo id="19/carrera" fijo />
+
+`contador++` parece una operación, pero son tres:
+
+1. Leer el valor de memoria a un registro.
+2. Sumarle 1.
+3. Escribirlo de vuelta.
+
+Si dos hilos leen el mismo valor (digamos 41) antes de que alguno escriba, los dos escriben 42: se perdió un incremento. Con millones de operaciones, se pierden miles.
+
+| Hilo A | Hilo B | contador |
+|---|---|---|
+| lee 41 | | 41 |
+| | lee 41 | 41 |
+| escribe 42 | | 42 |
+| | escribe 42 | 42 ← debería ser 43 |
+
+## Por qué es tan difícil
+
+El resultado depende de **cómo se intercalen** los hilos, que cambia en cada ejecución, con la carga del equipo, con el número de núcleos. Un programa puede funcionar mil veces en tu computadora y fallar en producción. Agregar un `Console.WriteLine` para depurar puede cambiar los tiempos y hacer que el error desaparezca.
+
+<Nota titulo="Las tres salidas">
+  1. **No compartir**: que cada hilo trabaje con sus propios datos y se combinen al final.
+  2. **No modificar**: los datos inmutables (sección 17) se pueden compartir sin riesgo.
+  3. **Sincronizar**: si hay que compartir y modificar, proteger el acceso (próximas lecciones).
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="cc-por"
+    pregunta="¿Por qué <code>contador++</code> pierde incrementos con varios hilos?"
+    opciones={['Por un error de .NET', 'Porque es leer, sumar y escribir: dos hilos pueden leer el mismo valor antes de que el otro escriba', 'Porque <code>int</code> es muy chico', 'Porque los hilos son lentos']}
+    correcta={1}
+    explicacion="La operación no es atómica: otro hilo puede meterse entre la lectura y la escritura."
+  />
+</Ejercicios>

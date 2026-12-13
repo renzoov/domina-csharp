@@ -1,0 +1,1 @@
+(2,14): error CS0266: No se puede convertir implícitamente el tipo 'double' en 'int'. Ya existe una conversión explícita (compruebe si le falta una conversión)

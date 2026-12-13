@@ -1,0 +1,94 @@
+---
+titulo: Booleanos y operadores
+linea: lenguaje
+seccion: fundamentos
+tema: booleanos-y-operadores
+minutos: 10
+resumen: 'El tipo bool, los operadores de comparación y lógicos (&&, ||, !), la evaluación en cortocircuito, los operadores de asignación compuesta, ++ y --, y la precedencia.'
+intro: 'Un programa decide todo el tiempo: ¿el usuario es mayor de edad?, ¿quedan intentos?, ¿la contraseña es correcta? Cada pregunta así tiene una respuesta de sí o no, y en C# esa respuesta es un <code>bool</code>. Los operadores son las herramientas para hacer esas preguntas y combinarlas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Comparar
+
+<Ejemplo id="1/booleanos" />
+
+| Operador | Pregunta | Ejemplo |
+|---|---|---|
+| `==` | ¿son iguales? | `edad == 21` |
+| `!=` | ¿son distintos? | `edad != 21` |
+| `<` `>` | ¿menor? ¿mayor? | `edad > 17` |
+| `<=` `>=` | ¿menor o igual? ¿mayor o igual? | `edad >= 18` |
+
+Cada comparación da un `bool`: `true` o `false`. Ojo con la diferencia entre `=` (asignar) y `==` (comparar).
+
+## Combinar: `&&`, `||` y `!`
+
+- `a && b` (**y**): es `true` solo si los dos son `true`.
+- `a || b` (**o**): es `true` si al menos uno es `true`.
+- `!a` (**no**): invierte el valor.
+
+## Cortocircuito
+
+`&&` y `||` evalúan la parte derecha **solo si hace falta**:
+
+<Ejemplo id="1/cortocircuito" />
+
+En `texto != null && texto.Length > 3`, como `texto` es `null`, la izquierda da `false` y el resultado ya es `false` sin mirar la derecha. Por eso no hay error al pedir `Length` de algo que no existe. Del mismo modo, en `true || Revisar()` el método ni se llama; en `false || Revisar()`, sí. Es una herramienta que vas a usar mucho para protegerte de valores nulos.
+
+## Asignación compuesta, `++` y `--`
+
+<Ejemplo id="1/operadores" />
+
+`x += 5` es una forma corta de `x = x + 5`, y lo mismo con `-=`, `*=`, `/=` y `%=`. `i++` suma 1 a `i`, e `i--` resta 1. La diferencia entre `i++` y `++i` solo importa si usas el valor en la misma expresión: `i++` usa el valor **anterior** y después suma; `++i` suma primero y usa el valor **nuevo**.
+
+<Nota titulo="Una cosa por línea">
+  `Console.WriteLine(i++)` funciona, pero obliga a pensar. En código real, escribe `i++;` en su propia línea y úsalo después.
+</Nota>
+
+## Precedencia
+
+Como en matemáticas, `*` y `/` van antes que `+` y `-`: `2 + 3 * 4` es 14. Las comparaciones van después de la aritmética, y `&&` antes que `||`. Cuando dudes, usa paréntesis: no cuestan nada y aclaran la intención.
+
+| Prioridad | Operadores |
+|---|---|
+| 1 (primero) | `!` `++` `--` y el `-` de signo |
+| 2 | `*` `/` `%` |
+| 3 | `+` `-` |
+| 4 | `<` `>` `<=` `>=` |
+| 5 | `==` `!=` |
+| 6 | `&&` |
+| 7 | `\|\|` |
+| 8 (último) | `=` `+=` `-=` … |
+
+<BajoElCapo titulo="Un bool no es un número">
+  En C, `0` es falso y cualquier otro número es verdadero, y por eso `if (x = 5)` compila y causa errores difíciles de encontrar. En C# un `bool` es un tipo aparte: `if (x = 5)` es un error de compilación (CS0029), porque `x = 5` da un `int`. En memoria, un `bool` ocupa un byte.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="op-predice"
+    ejemplo="1/operadores"
+    explicacion="10 + 5 = 15, × 2 = 30, − 1 = 29. <code>i++</code> escribe 5 y deja <code>i</code> en 6; <code>++i</code> lo pasa a 7 y escribe 7. Al final, la multiplicación va antes que la suma (14) salvo que haya paréntesis (20)."
+    pistas={['<code>i++</code> usa el valor y después suma; <code>++i</code> suma y después usa.']}
+  />
+  <Opciones
+    id="op-and"
+    pregunta="<code>int edad = 16; bool permiso = true;</code> ¿Cuánto vale <code>edad >= 18 || permiso</code>?"
+    opciones={['<code>true</code>', '<code>false</code>', 'Error de compilación', '<code>16</code>']}
+    correcta={0}
+    explicacion="<code>edad >= 18</code> es <code>false</code>, pero con <code>||</code> basta que uno sea verdadero, y <code>permiso</code> lo es."
+  />
+  <Opciones
+    id="op-corto"
+    pregunta="¿Por qué <code>lista != null && lista.Count > 0</code> no falla cuando <code>lista</code> es <code>null</code>?"
+    opciones={['Porque <code>Count</code> de algo nulo vale 0', 'Porque <code>&&</code> no evalúa la derecha si la izquierda ya es <code>false</code>', 'Porque C# ignora los errores dentro de un <code>bool</code>', 'Sí falla']}
+    correcta={1}
+    explicacion="Es la evaluación en cortocircuito: con la izquierda en <code>false</code>, el resultado ya es <code>false</code> y nunca se pide <code>Count</code>."
+  />
+</Ejercicios>

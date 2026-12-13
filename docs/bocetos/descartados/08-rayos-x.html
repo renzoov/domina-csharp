@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 08 · Rayos X · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Rayos X: una barra de escaneo atraviesa el código y deja ver su esqueleto. */
+  :root {
+    --fondo: #05080f; --superficie: #0a1120; --superficie-2: #111b30; --hundido: rgba(0, 0, 0, .35);
+    --borde: rgba(110, 200, 255, .12); --borde-fuerte: rgba(110, 200, 255, .28);
+    --texto: #e3f1ff; --texto-2: #9fb8d4; --texto-3: #64809f;
+    --l1: #6ec8ff; --l2: #9d7bff; --l3: #5effd1; --acento: #6ec8ff; --sobre-acento: #021325;
+    --ok: #5effd1; --mal: #ff8aa0; --c-analogia: #5effd1; --c-capo: #9d7bff; --c-nuevo: #6ec8ff;
+    --fuente-titulo: 'Space Grotesk', sans-serif; --fuente-texto: 'Inter', sans-serif; --fuente-mono: 'JetBrains Mono', monospace;
+    --radio: 10px; --radio-chico: 6px; --titulo-espaciado: -0.02em;
+    --mapa-fondo: #040812; --mapa-enlace: rgba(110, 200, 255, .3); --mapa-nodo: #0a1426; --mapa-nodo-borde: #2b4f78;
+    --mapa-paquete: #e3f1ff; --sobre-paquete: #021325;
+    --codigo-fondo: #03060d; --k: #6ec8ff; --t: #9d7bff; --s: #5effd1; --n: #ffb38a; --c: #4d6684; --m: #9d7bff;
+    --brillo: rgba(110, 200, 255, .55);
+  }
+  [data-tema="claro"] {
+    --fondo: #eef2f7; --superficie: #ffffff; --superficie-2: #e1e8f1; --hundido: rgba(10, 40, 90, .05);
+    --borde: rgba(20, 60, 120, .13); --borde-fuerte: rgba(20, 60, 120, .28);
+    --texto: #0b1a2e; --texto-2: #3a4d66; --texto-3: #6b7f98;
+    --l1: #0a6fc2; --l2: #6a3fe0; --l3: #0b8f72; --acento: #0a6fc2; --sobre-acento: #ffffff;
+    --ok: #0b8f72; --mal: #c62848; --c-analogia: #0b8f72; --c-capo: #6a3fe0; --c-nuevo: #0a6fc2;
+    --mapa-fondo: #f7f9fc; --mapa-enlace: rgba(10, 111, 194, .35); --mapa-nodo: #ffffff; --mapa-nodo-borde: #9db3cc;
+    --mapa-paquete: #0a6fc2; --sobre-paquete: #ffffff;
+    --codigo-fondo: #f8fafd; --k: #0a6fc2; --t: #6a3fe0; --s: #0b7a62; --n: #c2410c; --c: #94a3b8; --m: #6a3fe0;
+    --brillo: rgba(10, 111, 194, .3);
+  }
+  :root:not([data-tema="claro"]) .portada h1 em { text-shadow: 0 0 24px var(--brillo); }
+  :root:not([data-tema="claro"]) .nodo.activo .nodo-forma { filter: drop-shadow(0 0 8px var(--brillo)); }
+  .enlace { stroke-width: 1.5; }
+  .ruta { stroke-width: 2.5; filter: drop-shadow(0 0 4px var(--brillo)); }
+  .hueso { fill: none; stroke: var(--borde-fuerte); stroke-width: 1; }
+  .escaner { fill: url(#haz); }
+  .barrido { stroke: var(--acento); stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'serpiente', trazo: 'curva', nodo: 'octogono', paquete: 'punto', lema: 'Radiografía de C#',
+    titular: 'Una <em>radiografía</em> de cada línea de C#',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="none" stroke="var(--borde-fuerte)" stroke-width="2"/>
+      <path d="M14 12 L9 20 L14 28 M26 12 L31 20 L26 28" fill="none" stroke="var(--texto)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3 20 H37" stroke="var(--acento)" stroke-width="2"/></svg>`,
+    despues({ svg, el, gsap, reducido, capaFondo, ORDEN }) {
+      const defs = el('defs', {}, svg);
+      defs.innerHTML = '<linearGradient id="haz" x1="0" x2="1"><stop offset="0" stop-color="var(--acento)" stop-opacity="0"/><stop offset=".85" stop-color="var(--acento)" stop-opacity=".16"/><stop offset="1" stop-color="var(--acento)" stop-opacity=".5"/></linearGradient>';
+      for (const k of ORDEN) {
+        const g = svg.querySelector(`.nodo-${k}`);
+        el('circle', { class: 'hueso', r: 18 }, g);
+        g.appendChild(g.querySelector('.nodo-icono'));
+      }
+      const escaner = el('g', {}, svg);
+      el('rect', { class: 'escaner', x: -90, y: 0, width: 90, height: 360 }, escaner);
+      el('line', { class: 'barrido', x1: 0, x2: 0, y1: 0, y2: 360 }, escaner);
+      if (!reducido) gsap.fromTo(escaner, { x: -10 }, { x: 900, duration: 4.5, repeat: -1, ease: 'none', repeatDelay: 1.2 });
+      else escaner.remove();
+    },
+    portada({ capa, gsap, reducido }) {
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMid slice">
+        <defs><linearGradient id="hp" x1="0" x2="1"><stop offset="0" stop-color="var(--acento)" stop-opacity="0"/><stop offset="1" stop-color="var(--acento)" stop-opacity=".25"/></linearGradient></defs>
+        <g font-family="JetBrains Mono" font-size="15" fill="var(--texto-3)" opacity=".55">
+          <text x="820" y="150">int Sumar(int a, int b) =&gt; a + b;</text><text x="820" y="200">ldarg.0  ldarg.1  add  ret</text>
+          <text x="820" y="250">lea eax, [rcx+rdx]</text><text x="820" y="300">48 8D 04 11 C3</text></g>
+        <g class="hp"><rect x="-140" y="90" width="140" height="240" fill="url(#hp)"/><line x1="0" x2="0" y1="90" y2="330" stroke="var(--acento)" stroke-width="2"/></g></svg>`;
+      if (!reducido) gsap.fromTo(capa.querySelector('.hp'), { x: 760 }, { x: 1240, duration: 3.5, repeat: -1, ease: 'sine.inOut', yoyo: true });
+    },
+  };
+</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>

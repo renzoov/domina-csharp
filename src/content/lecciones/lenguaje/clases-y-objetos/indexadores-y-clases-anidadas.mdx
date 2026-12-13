@@ -1,0 +1,53 @@
+---
+titulo: Indexadores y clases anidadas
+linea: lenguaje
+seccion: clases-y-objetos
+tema: indexadores-y-clases-anidadas
+minutos: 8
+resumen: 'Dos herramientas para diseñar clases: indexadores, para que tus objetos se usen con corchetes como un arreglo o un diccionario, y clases anidadas, para tipos de ayuda que solo le importan a una clase.'
+intro: 'Con una lista escribes <code>lista[2]</code>; con un diccionario, <code>dic["clave"]</code>. Tus propias clases también pueden usar corchetes, y pueden tener clases adentro para las piezas que nadie más necesita ver.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Indexadores
+
+<Ejemplo id="6/indexador" />
+
+Un **indexador** se declara como una propiedad llamada `this` con parámetros entre corchetes: `public int this[int i]`. Tiene `get` y `set`, como una propiedad. Puede haber varios, con distintos tipos de parámetro (sobrecarga): aquí, uno por número de día y otro por nombre.
+
+## Clases anidadas
+
+<Ejemplo id="6/anidada" />
+
+`Nodo` está declarada **dentro** de `ListaEnlazada`, y es `private`: solo la lista la conoce. Quien usa la lista ve `Agregar` e `Imprimir`, y no sabe ni le importa que por dentro hay nodos encadenados. Una clase anidada puede acceder a los miembros privados de la clase que la contiene.
+
+<Nota titulo="Una lista enlazada">
+  El ejemplo es una **lista enlazada**: cada nodo guarda un valor y una referencia al siguiente. Agregar al final recorre toda la cadena; por eso `List<T>`, con su arreglo interno, suele ser más rápida. .NET trae su propia versión, `LinkedList<T>`, para los casos en que conviene insertar en el medio sin correr elementos.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="idx-predice2"
+    ejemplo="6/indexador"
+    explicacion="El indexador de texto busca la posición del día y guarda las horas. <code>semana[4]</code> lee por número: el índice 4 es el viernes."
+  />
+  <Opciones
+    id="idx-decl"
+    pregunta="¿Cómo se declara un indexador?"
+    opciones={['<code>public int Indexador[int i]</code>', '<code>public int this[int i] { get; set; }</code>', '<code>public int [](int i)</code>', '<code>public indexer int(int i)</code>']}
+    correcta={1}
+    explicacion="Un indexador es una propiedad sin nombre, con <code>this</code> y los parámetros entre corchetes."
+  />
+  <Laboratorio
+    id="clase-lab"
+    ejemplo="6/lab-rectangulo"
+    enunciado="Escribe la clase <code>Rectangulo</code> con un constructor (ancho y alto) y tres propiedades de solo lectura: <code>Area</code>, <code>Perimetro</code> y <code>EsCuadrado</code>."
+    explicacion="Con un constructor primario, los parámetros quedan disponibles en toda la clase, y cada propiedad es una expresión: <code>public double Area =&gt; ancho * alto;</code>."
+    pistas={['Prueba con un constructor primario: <code>class Rectangulo(double ancho, double alto)</code>.', 'Las propiedades calculadas se escriben con <code>=&gt;</code>.']}
+  />
+</Ejercicios>

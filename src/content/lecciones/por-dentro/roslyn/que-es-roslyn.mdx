@@ -1,0 +1,62 @@
+---
+titulo: ¿Qué es Roslyn?
+linea: por-dentro
+seccion: roslyn
+tema: que-es-roslyn
+minutos: 8
+resumen: 'El compilador de C# escrito en C#: su historia, sus fases (léxico, sintaxis, semántica, lowering y emisión), por qué es también una librería, y quién lo usa: el editor, los analizadores, los generadores y este sitio.'
+intro: 'Cada vez que compilas, alguien convierte tu texto en un <code>.dll</code>. Ese alguien es <b>Roslyn</b>, el compilador de C# y Visual Basic. Lo especial es que no es una caja negra: es una librería que cualquier programa puede usar, y está escrito en el mismo C# que compila.'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+## De `csc.exe` a una plataforma
+
+El primer compilador de C# (2000) estaba escrito en C++. Hacía su trabajo, pero era una caja negra: recibía archivos y devolvía un ensamblado. El editor de Visual Studio tenía que reimplementar por su cuenta buena parte del análisis para colorear, autocompletar o refactorizar.
+
+En 2014, Microsoft publicó **Roslyn** como código abierto: un compilador reescrito en C# que expone **cada fase como una API**. Desde Visual Studio 2015 (C# 6) es el compilador oficial. Hoy está en [github.com/dotnet/roslyn](https://github.com/dotnet/roslyn).
+
+## Las fases
+
+| Fase | Entrada | Salida | Lección |
+|---|---|---|---|
+| **Léxico** | Texto | Tokens | Léxico: de texto a tokens |
+| **Sintaxis** (*parser*) | Tokens | Árbol de sintaxis | El árbol de sintaxis |
+| **Semántica** (*binding*) | Árbol + referencias | Símbolos, tipos, errores | Semántica, símbolos y tipos |
+| **Lowering** | Árbol enlazado | Árbol de construcciones simples | Lowering |
+| **Emisión** | Árbol simplificado | IL + metadatos en un `.dll` | Emitir IL y metadatos |
+
+## Una librería, no solo un programa
+
+Como cada fase es una API pública (`Microsoft.CodeAnalysis.CSharp` en NuGet), Roslyn está detrás de mucho más que `dotnet build`:
+
+- **El editor**: el coloreado, los errores en vivo, el autocompletado y las refactorizaciones de Visual Studio, Rider y VS Code usan el mismo compilador.
+- **Analizadores y generadores de código** (sección 21 del lenguaje).
+- **Herramientas**: `dotnet format`, scripting con C#, Try .NET, SharpLab.
+- **Este sitio**: el botón «Editar y ejecutar» carga Roslyn compilado a WebAssembly en tu navegador y compila tu código ahí mismo.
+
+<BajoElCapo titulo="Inmutable y concurrente">
+  Todas las estructuras de Roslyn (árboles, compilaciones, símbolos) son **inmutables**. Cambiar una letra crea un árbol nuevo que comparte casi todo con el anterior. Así, el editor puede analizar en varios hilos sin candados, y volver a compilar solo lo que cambió mientras escribes.
+</BajoElCapo>
+
+<Nota titulo="Compilado en sí mismo">
+  Roslyn está escrito en C# y se compila con… Roslyn. Se llama *bootstrapping*: la primera versión se compiló con el compilador viejo de C++, y desde ahí cada versión compila la siguiente.
+</Nota>
+
+<Ejercicios>
+  <Ordena
+    id="roslyn-fases"
+    pregunta="Ordena las fases de Roslyn, desde el texto hasta el .dll."
+    elementos={['Léxico (tokens)', 'Sintaxis (árbol)', 'Semántica (símbolos y tipos)', 'Lowering', 'Emisión (IL y metadatos)']}
+  />
+  <Opciones
+    id="roslyn-editor"
+    pregunta="¿Por qué el editor puede mostrar los mismos errores que la compilación mientras escribes?"
+    opciones={['Porque compila en la nube', 'Porque usa el mismo compilador, Roslyn, como librería', 'Porque adivina', 'Porque tiene su propio compilador más rápido']}
+    correcta={1}
+    explicacion="Desde Roslyn, el editor y la línea de comandos comparten el mismo análisis."
+  />
+</Ejercicios>

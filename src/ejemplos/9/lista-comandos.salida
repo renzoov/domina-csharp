@@ -1,0 +1,6 @@
+> ayuda          comandos: suma, saluda, repite
+> suma 2 3       5
+> saluda Ada     ¡Hola, Ada!
+> suma 1         suma necesita dos números
+> repite 3 eco   eco eco eco
+>                (vacío)

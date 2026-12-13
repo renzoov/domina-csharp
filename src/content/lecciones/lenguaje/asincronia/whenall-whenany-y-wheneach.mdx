@@ -1,0 +1,54 @@
+---
+titulo: '`WhenAll`, `WhenAny` y `WhenEach`'
+linea: lenguaje
+seccion: asincronia
+tema: whenall-whenany-y-wheneach
+minutos: 9
+resumen: 'Combinar varias tareas: esperar a todas con WhenAll, a la primera con WhenAny, procesarlas a medida que terminan con WhenEach (.NET 9), y qué pasa con las excepciones cuando fallan varias.'
+intro: 'Lanzar varias tareas a la vez es fácil: llamas a los métodos sin <code>await</code>. Lo interesante es cómo esperarlas: a todas, a la primera, o de a una a medida que terminan.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="18/whenall" />
+
+| Método | Termina cuando | Devuelve |
+|---|---|---|
+| `Task.WhenAll` | Terminan **todas** | Los resultados, **en el orden en que pasaste las tareas** |
+| `Task.WhenAny` | Termina **la primera** | La tarea que terminó (de ahí el `await await`) |
+| `Task.WhenEach` | Va entregando cada una al terminar | Un `IAsyncEnumerable<Task<T>>` para `await foreach` |
+
+<Nuevo version=".NET 9" titulo="Task.WhenEach">
+  Antes, procesar tareas a medida que terminaban requería un bucle con `WhenAny` y quitar la tarea terminada de una lista. `WhenEach` lo resuelve en un `await foreach`.
+</Nuevo>
+
+`WhenAny` sirve para quedarse con la respuesta más rápida (consultar dos servidores y usar el primero) o para implementar un límite de tiempo a mano.
+
+## Cuando fallan varias
+
+<Ejemplo id="18/whenall-errores" />
+
+Si fallan varias tareas, `await Task.WhenAll(…)` lanza **solo la primera** excepción. Todas están guardadas en la tarea combinada: `tarea.Exception.InnerExceptions`.
+
+<Nota titulo="No lances mil a la vez">
+  `WhenAll` con 10 000 descargas lanza las 10 000 a la vez y puede saturar el servidor o la red. Para limitar cuántas corren al mismo tiempo, se usa `Parallel.ForEachAsync` con `MaxDegreeOfParallelism` o un `SemaphoreSlim` (sección 19).
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="wa-predice"
+    ejemplo="18/whenall"
+    explicacion="La primera en terminar es Cusco (100 ms). <code>WhenAll</code> devuelve los resultados en el orden de las tareas, no en el que terminaron. <code>WhenEach</code> los entrega por orden de llegada."
+  />
+  <Opciones
+    id="wa-orden"
+    pregunta="<code>await Task.WhenAll(lenta, rapida)</code> devuelve un arreglo. ¿En qué orden están los resultados?"
+    opciones={['Primero el de la rápida', 'En el mismo orden en que se pasaron las tareas', 'Aleatorio', 'Ordenados alfabéticamente']}
+    correcta={1}
+    explicacion="<code>WhenAll</code> respeta el orden de los argumentos, sin importar cuál terminó primero."
+  />
+</Ejercicios>

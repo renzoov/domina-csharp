@@ -1,0 +1,2 @@
+(1,15): error CS1003: Error de sintaxis, se esperaba ','
+(3,19): error CS0103: El nombre 'totl' no existe en el contexto actual

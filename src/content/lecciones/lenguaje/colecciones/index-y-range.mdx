@@ -1,0 +1,57 @@
+---
+titulo: '`Index` y `Range`'
+linea: lenguaje
+seccion: colecciones
+tema: index-y-range
+minutos: 7
+resumen: 'Contar desde el final con ^ y tomar tramos con .., en arreglos, textos y listas; los tipos Index y Range, y qué se copia al cortar.'
+intro: '¿El último elemento? <code>arr[arr.Length - 1]</code>. ¿Del segundo al cuarto? Un bucle o un método con tres argumentos. Desde C# 8 hay una forma mucho más directa de decirlo: índices desde el final y rangos.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="4/indices" />
+
+## Desde el final: `^`
+
+`^1` es el último elemento, `^2` el penúltimo, y así. Se cuenta desde 1 porque `^0` sería «uno después del último»: la posición donde termina la colección, útil en rangos pero no para leer.
+
+## Tramos: `..`
+
+`inicio..fin` toma desde `inicio` **incluido** hasta `fin` **excluido**:
+
+- `1..4` son los índices 1, 2 y 3.
+- `..2` va desde el principio: índices 0 y 1.
+- `^2..` va hasta el final: los dos últimos.
+- `..` solo es todo.
+
+Que el final quede afuera tiene una ventaja: el largo del tramo es `fin - inicio`, y `..n` siempre da los primeros `n`.
+
+Funciona con arreglos, con `string` (`palabra[..5]`), con `Span<T>` y, para leer un índice desde el final, con `List<T>`.
+
+## Los tipos `Index` y `Range`
+
+`^1` y `2..^2` son valores de los tipos `Index` y `Range`: se pueden guardar en variables y pasar a métodos, como en la última línea del ejemplo.
+
+<Nota titulo="Un rango de un arreglo es una copia">
+  `letras[1..4]` crea un arreglo **nuevo** con esos elementos; cambiarlo no toca el original. Con `string` también se crea un texto nuevo. Si quieres un tramo sin copiar, usa `letras.AsSpan(1..4)`, que verás en la sección de alto rendimiento.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="idx-predice"
+    ejemplo="4/indices"
+    explicacion="<code>^1</code> es «e» y <code>^2</code> es «d». <code>1..4</code> son los índices 1, 2 y 3 («bcd»), <code>..2</code> los dos primeros y <code>^2..</code> los dos últimos. En el texto, <code>..5</code> da «trans» y <code>^4..</code> da «stor». <code>2..^2</code> es solo el índice 2: «c»."
+    pistas={['El final de un rango nunca se incluye.', '<code>^1</code> es el último.']}
+  />
+  <Opciones
+    id="idx-rango"
+    pregunta="Con <code>int[] a = [10, 20, 30, 40, 50];</code>, ¿qué da <code>a[1..^1]</code>?"
+    opciones={['[10, 20, 30, 40]', '[20, 30, 40]', '[20, 30, 40, 50]', '[30]']}
+    correcta={1}
+    explicacion="Desde el índice 1 (20) hasta el último excluido (50 queda afuera): 20, 30 y 40. Es la forma de «quitar el primero y el último»."
+  />
+</Ejercicios>

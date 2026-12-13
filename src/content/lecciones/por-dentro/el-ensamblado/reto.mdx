@@ -1,0 +1,35 @@
+---
+titulo: 'Reto de la sección: El ensamblado'
+linea: por-dentro
+seccion: el-ensamblado
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 25: el contenido de un .dll, el apphost, el IL como máquina de pila y los archivos de configuración del host.'
+intro: 'Abrir un ensamblado y entender lo que hay dentro quita mucha magia a .NET. Estos casos lo ponen a prueba.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Ordena
+    id="reto25-il"
+    pregunta="Ordena el IL de <code>return (a + b) * 2;</code>"
+    elementos={['<code>ldarg.0</code>', '<code>ldarg.1</code>', '<code>add</code>', '<code>ldc.i4.2</code>', '<code>mul</code>', '<code>ret</code>']}
+  />
+  <Opciones
+    id="reto25-falta"
+    pregunta="Copias solo <code>Saludo.exe</code> a otra carpeta y no arranca. ¿Por qué?"
+    opciones={['El .exe está dañado', 'El .exe es el apphost: necesita <code>Saludo.dll</code> (tu código) y los archivos .json a su lado', 'Falta el .pdb', 'Hay que reiniciar']}
+    correcta={1}
+    explicacion="Salvo que publiques como archivo único o con Native AOT, el .exe solo arranca el runtime y carga el .dll."
+  />
+  <Opciones
+    id="reto25-tabla"
+    pregunta="¿En qué parte del ensamblado está la lista de ensamblados de los que depende?"
+    opciones={['En el IL', 'En la tabla AssemblyRef de los metadatos', 'En el PDB', 'En el heap #US']}
+    correcta={1}
+    explicacion="Cada AssemblyRef guarda la identidad (nombre, versión, clave) de un ensamblado referenciado."
+  />
+</Ejercicios>

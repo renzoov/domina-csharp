@@ -1,0 +1,76 @@
+---
+titulo: Optimizaciones del JIT
+linea: por-dentro
+seccion: jit-y-aot
+tema: optimizaciones-del-jit
+minutos: 9
+resumen: 'Lo que hace el JIT en Tier1: asignar registros, inlining, eliminar comprobaciones de límites, plegar constantes, desvirtualizar, promover structs, sacar código de los bucles, y cómo escribir código que el JIT optimiza bien.'
+intro: 'Entre el <code>Sumar</code> de 18 bytes y el de 4, el JIT aplicó una serie de optimizaciones. Conocerlas explica por qué cierto código C# es más rápido que otro que parece equivalente.'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+| Optimización | Qué hace | Ejemplo |
+|---|---|---|
+| **Asignación de registros** | Guarda variables en registros del procesador en vez de en memoria | Tier0 guarda `a` y `b` en la pila; Tier1 los usa directo de `ecx` y `edx` |
+| **Inlining** | Reemplaza la llamada por el cuerpo del método | Una propiedad `get => campo` desaparece: queda la lectura del campo |
+| **Eliminación de límites** | Quita la comprobación `índice < Length` si puede probar que siempre se cumple | `for (int i = 0; i < xs.Length; i++) xs[i]` |
+| **Plegado de constantes** | Calcula al compilar lo que ya se sabe | Un `static readonly` ya inicializado se trata como constante |
+| **Desvirtualización** | Convierte una llamada virtual en directa | Clases `sealed`, tipo conocido, o el tipo más frecuente con PGO |
+| **Promoción de structs** | Guarda los campos de un struct en registros separados | Un `Punto` local nunca toca la memoria |
+| **Sacar invariantes de bucles** | Calcula una vez fuera del bucle lo que no cambia dentro | `xs.Length` se lee una sola vez |
+| **Objetos en la pila** | Si un objeto creado con `new` nunca sale del método (*escape analysis*), lo crea en la pila: sin asignar en el heap ni trabajo para el GC | Un `new` usado solo dentro del método; .NET 10 lo extendió a arreglos chicos y delegados |
+| **Eliminación de código muerto** | Quita ramas que nunca se ejecutan | `if (Vector256.IsHardwareAccelerated)` se resuelve al compilar |
+
+## La comprobación de límites que desaparece
+
+En Tier0, cada `xs[i]` de `SumarArreglo` compara el índice con el largo y salta a `CORINFO_HELP_RNGCHKFAIL` (la `IndexOutOfRangeException`) si se pasa. En Tier1 esa comparación **no está**: como el bucle va de 0 a `xs.Length`, el JIT sabe que `i` siempre es válido. Además, reemplazó el índice por un puntero que avanza de a 4 bytes y un contador que baja hasta cero:
+
+```text
+; SumarArreglo en Tier1 (28 bytes)
+       xor      eax, eax                  ; t = 0
+       mov      edx, dword ptr [rcx+0x08] ; edx = xs.Length
+       test     edx, edx
+       jle      SHORT FIN                 ; arreglo vacío
+       add      rcx, 16                   ; rcx = &xs[0]
+BUCLE:
+       movsxd   r8, dword ptr [rcx]       ; leer xs[i] como long
+       add      rax, r8                   ; t += xs[i]
+       add      rcx, 4                    ; siguiente elemento
+       dec      edx
+       jne      SHORT BUCLE
+FIN:
+       ret
+```
+
+Por eso conviene escribir los bucles con la forma que el JIT reconoce: `i < xs.Length`, o mejor aún, `foreach` o un `Span<T>`.
+
+<BajoElCapo titulo="Cada versión, más optimizaciones">
+  Cada versión de .NET trae decenas de optimizaciones nuevas del JIT: más casos de comprobaciones de límites eliminadas, más desvirtualización, mejor uso de instrucciones vectoriales. Stephen Toub publica cada año un artículo larguísimo («Performance Improvements in .NET») con todas. Actualizar suele hacer más rápido el mismo código sin cambiar una línea.
+</BajoElCapo>
+
+<Nota titulo="Ayudar al JIT">
+  - `sealed` en las clases que no se heredan: permite desvirtualizar.
+  - `static readonly` para configuración que no cambia: se vuelve constante en Tier1.
+  - Métodos chicos: se pueden hacer *inline* (el JIT evita los grandes).
+  - `[MethodImpl(MethodImplOptions.AggressiveInlining)]` solo si mediste que ayuda.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="opt-limites"
+    pregunta="¿En cuál de estos casos puede el JIT eliminar la comprobación de límites de <code>xs[i]</code>?"
+    opciones={['<code>for (int i = 0; i &lt; xs.Length; i++) t += xs[i];</code>', '<code>for (int i = 0; i &lt; n; i++) t += xs[i];</code> con <code>n</code> recibido como parámetro', '<code>t += xs[Random.Shared.Next()];</code>', 'En ninguno']}
+    correcta={0}
+    explicacion="Solo en el primero puede probar que <code>i</code> está siempre dentro del arreglo."
+  />
+  <Opciones
+    id="opt-sealed"
+    pregunta="¿Por qué marcar una clase como <code>sealed</code> puede hacer más rápido el código que la usa?"
+    opciones={['Ocupa menos memoria', 'El JIT puede convertir sus llamadas virtuales en directas y hacer inlining', 'El GC la recoge antes', 'No tiene efecto']}
+    correcta={1}
+    explicacion="Sin derivadas posibles, el método concreto se conoce al compilar."
+  />
+</Ejercicios>

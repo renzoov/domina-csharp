@@ -1,0 +1,49 @@
+---
+titulo: '`IEnumerable` contra `IQueryable`'
+linea: lenguaje
+seccion: iteradores-y-linq
+tema: ienumerable-contra-iqueryable
+minutos: 8
+resumen: 'La misma consulta LINQ puede ejecutarse en memoria (IEnumerable, con delegados) o traducirse a otro lenguaje (IQueryable, con expression trees). Por qué importa con Entity Framework y el error de mezclarlas.'
+intro: 'Con una lista, <code>Where</code> recorre los elementos y llama a tu lambda. Con una tabla de una base de datos, eso sería traer millones de filas para filtrarlas en tu programa. <code>IQueryable</code> resuelve ese problema.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="14/iqueryable" />
+
+Los dos `Where` se escriben igual, pero son métodos distintos:
+
+| | `IEnumerable<T>` | `IQueryable<T>` |
+|---|---|---|
+| `Where` está en | `System.Linq.Enumerable` | `System.Linq.Queryable` |
+| La lambda llega como | `Func<T, bool>`: código | `Expression<Func<T, bool>>`: datos (sección 12) |
+| Quién ejecuta | Tu programa, elemento por elemento | Un **proveedor**, que traduce el árbol (a SQL, por ejemplo) |
+| Ejemplo típico | Listas, arreglos | Entity Framework, MongoDB |
+
+El `IQueryable` del ejemplo no ejecutó nada: guardó la consulta como un árbol, `System.Int32[].Where(n => (n > 6))`. Recién al recorrerlo, el proveedor lo ejecuta. Con Entity Framework, ese árbol se convierte en `SELECT … WHERE n > 6`, y la base de datos hace el trabajo.
+
+<Nota titulo="El AsEnumerable que trae toda la tabla" tipo="cuidado">
+  En cuanto una consulta pasa a `IEnumerable` (con `AsEnumerable()`, `ToList()` o un método que solo existe en memoria), todo lo que sigue se ejecuta en tu programa. `db.Clientes.ToList().Where(c => c.Pais == "PE")` trae **todos** los clientes y filtra en memoria. `db.Clientes.Where(c => c.Pais == "PE").ToList()` filtra en la base de datos. El orden importa.
+</Nota>
+
+Entity Framework se verá en detalle en domina-net. Lo que importa aquí: la misma sintaxis de LINQ sirve para dos mundos, y el tipo (`IEnumerable` o `IQueryable`) decide dónde se ejecuta.
+
+<Ejercicios>
+  <Opciones
+    id="iq-donde"
+    pregunta="Con Entity Framework, ¿cuál de estas consultas filtra en la base de datos?"
+    opciones={['<code>db.Pedidos.ToList().Where(p =&gt; p.Total &gt; 100)</code>', '<code>db.Pedidos.Where(p =&gt; p.Total &gt; 100).ToList()</code>', '<code>db.Pedidos.AsEnumerable().Where(p =&gt; p.Total &gt; 100)</code>', 'Las tres']}
+    correcta={1}
+    explicacion="Solo en la segunda el <code>Where</code> se aplica sobre el <code>IQueryable</code>. En las otras, primero se traen todos los pedidos."
+  />
+  <Opciones
+    id="iq-lambda"
+    pregunta="¿Por qué <code>Queryable.Where</code> recibe un <code>Expression&lt;Func&lt;T, bool&gt;&gt;</code>?"
+    opciones={['Por rendimiento en memoria', 'Para que el proveedor pueda leer la condición y traducirla', 'Por compatibilidad', 'No lo recibe']}
+    correcta={1}
+    explicacion="Un <code>Func</code> es código compilado, opaco. Un árbol de expresión describe la condición y se puede traducir a SQL."
+  />
+</Ejercicios>

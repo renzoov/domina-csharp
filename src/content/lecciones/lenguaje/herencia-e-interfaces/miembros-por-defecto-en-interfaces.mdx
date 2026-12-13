@@ -1,0 +1,42 @@
+---
+titulo: Miembros por defecto y estáticos en interfaces
+linea: lenguaje
+seccion: herencia-e-interfaces
+tema: miembros-por-defecto-en-interfaces
+minutos: 7
+resumen: 'Interfaces con métodos que ya traen implementación, para agregar funciones sin romper a quienes ya la implementan; miembros estáticos y static abstract en interfaces.'
+intro: 'Si publicas una interfaz y mil clases la implementan, agregarle un método rompe esas mil clases: ninguna lo tiene. Desde C# 8, una interfaz puede traer una implementación por defecto para sus métodos nuevos.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="7/interfaz-defecto" />
+
+- `Error` tiene cuerpo dentro de la interfaz: `RegistroConsola` no lo implementa y funciona igual. Si quisiera, podría escribir su propia versión.
+- El método por defecto solo se ve a través de la interfaz: por eso la variable es `IRegistro` y no `RegistroConsola`.
+- `static IRegistro Crear()` es un miembro **estático** de la interfaz: se llama `IRegistro.Crear()`, como en una clase.
+
+<Nuevo version="C# 8 y C# 11" titulo="Interfaces con más poder">
+  Los métodos por defecto llegaron en C# 8. En C# 11 se sumaron los miembros `static abstract`: la interfaz exige que el **tipo** tenga un método estático u operador, por ejemplo `+`. Es la base de la matemática genérica (sección 11), donde un método puede sumar cualquier tipo numérico.
+</Nuevo>
+
+<Nota titulo="No es herencia múltiple">
+  Los métodos por defecto no convierten a las interfaces en clases: no pueden tener campos de instancia ni constructores. Úsalos para hacer crecer una interfaz sin romper a nadie, no para compartir lógica que debería estar en una clase base.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="def-para"
+    pregunta="¿Para qué sirven, sobre todo, los métodos por defecto en interfaces?"
+    opciones={['Para reemplazar a las clases abstractas', 'Para agregar métodos a una interfaz ya publicada sin romper a las clases que la implementan', 'Para tener campos en las interfaces', 'Para hacer métodos privados']}
+    correcta={1}
+    explicacion="Las clases que ya implementaban la interfaz heredan la implementación por defecto y siguen compilando."
+  />
+</Ejercicios>

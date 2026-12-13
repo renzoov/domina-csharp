@@ -1,0 +1,48 @@
+---
+// La pila de evaluación del IL, instrucción por instrucción, para (a + b) * 2 con a = 3 y b = 4.
+import AnimPasos from '../AnimPasos.astro';
+
+const IL = [
+  ['IL_0000', 'ldarg.0'],
+  ['IL_0001', 'ldarg.1'],
+  ['IL_0002', 'add'],
+  ['IL_0003', 'ldc.i4.2'],
+  ['IL_0004', 'mul'],
+  ['IL_0005', 'ret'],
+];
+const L = (i: number) => 104 + i * 30;
+const linea = (i: number) => ({ o: 1, y: i * 30 });
+const S0 = 224, S1 = 174; // y de las casillas de la pila (la 0 abajo)
+
+const pasos = [
+  { t: 'Calcular(3, 4)', x: 'Roslyn compiló <code>(a + b) * 2</code> en seis instrucciones de IL. Los argumentos están en su lugar (<code>a = 3</code>, <code>b = 4</code>), y la <b>pila de evaluación</b> empieza vacía.', e: {} },
+  { t: '1 · ldarg.0', x: '«Cargar el argumento 0»: copia <code>a</code> a la cima de la pila.', e: { resalte: linea(0), s0: { o: 1, x: 0, y: 0, s: 'on' }, arga: { s: 'on' } } },
+  { t: '2 · ldarg.1', x: 'Copia <code>b</code> encima. Ahora hay dos valores apilados.', e: { resalte: linea(1), arga: { s: '' }, argb: { s: 'on' }, s0: { s: '' }, s1: { o: 1, x: 0, y: 0, s: 'on' } } },
+  { t: '3 · add', x: '<code>add</code> no dice qué sumar: <b>saca los dos de arriba</b>, los suma y apila el resultado. Del 3 y el 4 queda un 7.', e: { resalte: linea(2), argb: { s: '' }, s1: { y: S0 - S1, o: 0, s: '' }, v0: { txt: '7' }, s0: { s: 'on', d: 0.3 } } },
+  { t: '4 · ldc.i4.2', x: '«Cargar la constante entera 2». Es una instrucción de un solo byte: las constantes chicas tienen su propia instrucción.', e: { resalte: linea(3), s0: { s: '' }, s1: { y: 0, o: 1, s: 'on' }, v1: { txt: '2' } } },
+  { t: '5 · mul', x: 'Saca el 2 y el 7, multiplica y apila 14.', e: { resalte: linea(4), s1: { y: S0 - S1, o: 0, s: '' }, v0: { txt: '14' }, s0: { s: 'on', d: 0.3 } } },
+  { t: '6 · ret', x: '<code>ret</code> devuelve lo que quedó en la cima. La pila termina vacía, como empezó. El JIT, después, traduce todo esto a registros del procesador: en x64, estas seis instrucciones quedan en dos o tres.', e: { resalte: linea(5), s0: { y: -150, o: 0, s: '' }, res: { o: 1, s: 'ok', d: 0.4 } } },
+];
+---
+<AnimPasos titulo="La pila de evaluación del IL" pasos={pasos} viewBox="0 0 800 300" etiqueta="El IL a la izquierda, los argumentos en el centro y la pila de evaluación a la derecha" ancho={640}>
+  <text class="cod" x="20" y="40"><tspan class="k">static int</tspan> <tspan class="m">Calcular</tspan>(<tspan class="k">int</tspan> a, <tspan class="k">int</tspan> b) =&gt; (a + b) * <tspan class="n">2</tspan>;</text>
+  <text class="et" x="20" y="76">IL</text>
+  <rect class="resalte" data-k="resalte" x="14" y={L(0) - 19} width="250" height="27" rx="4" data-o="0" />
+  {IL.map(([et, op], i) => <text class="cod" x="24" y={L(i)}><tspan class="c">{et}:</tspan> <tspan class="k">{op}</tspan></text>)}
+
+  <text class="et" x="330" y="96">ARGUMENTOS</text>
+  <g data-k="arga"><rect class="caja" x="330" y="110" width="150" height="40" rx="4" /><text class="t" x="344" y="135">a (arg 0)</text><text class="t" x="452" y="135">3</text></g>
+  <g data-k="argb"><rect class="caja" x="330" y="160" width="150" height="40" rx="4" /><text class="t" x="344" y="185">b (arg 1)</text><text class="t" x="452" y="185">4</text></g>
+
+  <text class="et" x="566" y="76">PILA DE EVALUACIÓN</text>
+  <path class="region" d="M560,88 V272 H740 V88" />
+  <g data-k="s1" data-o="0" data-x="-245" data-y="-14">
+    <rect class="caja" x="570" y={S1} width="160" height="40" rx="4" />
+    <text class="t c" x="650" y={S1 + 26} data-k="v1">4</text>
+  </g>
+  <g data-k="s0" data-o="0" data-x="-245" data-y="-114">
+    <rect class="caja" x="570" y={S0} width="160" height="40" rx="4" />
+    <text class="t c" x="650" y={S0 + 26} data-k="v0">3</text>
+  </g>
+  <text class="cod" x="650" y="180" data-k="res" data-o="0" style="text-anchor:middle;font-size:17px">devuelve 14</text>
+</AnimPasos>

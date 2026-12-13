@@ -1,0 +1,1 @@
+(2,18): error CS0509: 'Derivada': no puede derivar del tipo sellado 'Base'

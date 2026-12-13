@@ -1,0 +1,74 @@
+---
+titulo: Native AOT y trimming
+linea: por-dentro
+seccion: jit-y-aot
+tema: native-aot-y-trimming
+minutos: 9
+resumen: 'Compilar todo a código máquina antes de distribuir: un ejecutable nativo sin JIT ni IL, cómo el trimming quita lo que no se usa, el arranque y el tamaño medidos, y las restricciones (reflexión, carga dinámica, generadores).'
+intro: 'ReadyToRun precompila, pero sigue necesitando el runtime, el IL y el JIT. <b>Native AOT</b> va hasta el final: compila tu programa y la parte del runtime que usa a un solo ejecutable nativo, como un programa en C o Go.'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Publicar
+
+```bash
+dotnet publish -c Release -r win-x64 -p:PublishAot=true
+```
+
+(En Windows necesita las herramientas de C++ de Visual Studio para enlazar; en Linux, `clang`.)
+
+El compilador **ILC** toma tu IL y el de todas las dependencias, decide qué se usa, lo compila con RyuJIT y lo enlaza con un runtime mínimo (GC, manejo de excepciones, hilos). El resultado es un solo `.exe`.
+
+## Medido
+
+El mismo «Hola, mundo», con el SDK 11.0.101 en Windows x64 (promedio de 10 arranques):
+
+| Publicación | Lo que se entrega | Arranque | Necesita .NET instalado |
+|---|---|---|---|
+| Normal | `.exe` (apphost) + `.dll` + `.json` | ~73 ms | Sí |
+| Native AOT | Un `.exe` de 1,1 MB | ~43 ms | No |
+
+Arranca en poco más de la mitad del tiempo y no necesita nada instalado. Con un programa que hace trabajo de verdad al arrancar, la diferencia es mucho mayor, porque no hay nada que compilar. (La publicación AOT deja también un `.pdb` de varios MB, para depurar; no se distribuye.)
+
+## Trimming
+
+Para que el ejecutable no lleve todo .NET, el compilador hace **trimming**: parte del punto de entrada, sigue todo lo que se llama, y quita lo que nunca se alcanza. Del framework entero queda solo lo que tu programa usa: 1,1 MB.
+
+El trimming también existe sin AOT (`-p:PublishTrimmed=true`), para reducir una app autocontenida.
+
+## Las restricciones
+
+Como todo se decide al compilar:
+
+- **No hay JIT**: no se puede generar código al ejecutar (`Reflection.Emit`, compilar expression trees, cargar ensamblados que no estaban).
+- **La reflexión es limitada**: si algo solo se usa por reflexión (`GetProperty("Nombre")`), el trimming puede haberlo quitado. El compilador avisa con advertencias como `IL2026` e `IL3050`.
+- **La solución son los generadores de código**: `[JsonSerializable]`, `[GeneratedRegex]` y `[LibraryImport]` dejan el código escrito al compilar, y el trimming lo conserva.
+- **No hay PGO dinámico ni Tier1**: el código se optimiza una vez, sin datos de ejecución. En procesos largos, el JIT puede terminar siendo más rápido.
+
+<BajoElCapo titulo="¿Cuándo usarlo?">
+  Herramientas de línea de comandos, funciones en la nube (donde el arranque se paga en cada invocación), contenedores pequeños, y apps que no pueden exigir .NET instalado. ASP.NET Core soporta Native AOT para APIs mínimas. Para una app de escritorio grande o un servidor que corre semanas, el JIT con PGO suele dar mejor rendimiento sostenido.
+</BajoElCapo>
+
+<Nota titulo="Los números de esta lección">
+  Medidos en un equipo con Windows 10 y 4 núcleos. Cada equipo da otros valores, pero la proporción es la típica.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="aot-reflexion"
+    pregunta="Una app con Native AOT usa <code>JsonSerializer.Serialize(obj)</code> sin contexto generado y el compilador avisa con IL2026. ¿Por qué?"
+    opciones={['Un error del serializador', 'El serializador usa reflexión, y el trimming puede quitar los miembros que solo se usan así', 'AOT no soporta JSON', 'Falta un <code>using</code>']}
+    correcta={1}
+    explicacion="La solución es <code>[JsonSerializable]</code> con un <code>JsonSerializerContext</code>, que genera el código al compilar."
+  />
+  <Opciones
+    id="aot-cuando"
+    pregunta="¿En cuál de estos casos conviene más Native AOT?"
+    opciones={['Un servidor que corre semanas sin reiniciar', 'Una herramienta de consola que se ejecuta miles de veces por día y debe arrancar al instante', 'Una app con plugins que se cargan al ejecutar', 'Una app que usa mucho Reflection.Emit']}
+    correcta={1}
+    explicacion="El arranque es donde Native AOT gana más; los plugins y Reflection.Emit no funcionan con él."
+  />
+</Ejercicios>

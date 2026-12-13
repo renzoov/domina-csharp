@@ -1,0 +1,4 @@
+70
+monto ('-5') must be a non-negative and non-zero value. (Parameter 'monto')
+Actual value was -5.
+Saldo insuficiente: hay 100 y se pidió 500

@@ -1,0 +1,92 @@
+---
+titulo: '`runtimeconfig.json`, `deps.json` y NuGet'
+linea: por-dentro
+seccion: el-ensamblado
+tema: runtimeconfig-json-deps-json-y-nuget
+minutos: 8
+resumen: 'Los dos archivos JSON que acompañan a tu .dll: runtimeconfig.json (qué runtime y con qué opciones) y deps.json (qué paquetes y en qué ruta), cómo los genera el SDK, la caché de NuGet y la política de roll-forward.'
+intro: 'Junto a tu <code>.dll</code> hay dos archivos JSON que casi nadie mira. Sin ellos, el host no sabría qué versión de .NET usar ni dónde encontrar los paquetes de NuGet. Son el puente entre tu proyecto y el arranque que viste dos lecciones atrás.'
+---
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## `runtimeconfig.json`
+
+El que genera el SDK 11.0.101 para una app de consola:
+
+```json
+{
+  "runtimeOptions": {
+    "tfm": "net11.0",
+    "framework": {
+      "name": "Microsoft.NETCore.App",
+      "version": "11.0.0"
+    },
+    "configProperties": {
+      "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+      "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false
+    }
+  }
+}
+```
+
+- **`framework`**: el *shared framework* que necesita. Una app de ASP.NET Core pediría también `Microsoft.AspNetCore.App`.
+- **`configProperties`**: opciones del runtime, como el modo del GC (`System.GC.Server`), la globalización invariante o la compilación por niveles. Salen de propiedades del `.csproj`.
+
+**Roll-forward**: si pide la 11.0.0 y tienes la 11.0.3, usa la 11.0.3 (parches de seguridad). Si solo tienes la 12.0, por defecto **no** arranca: un cambio de versión mayor puede romper cosas. Se configura con `RollForward` en el proyecto.
+
+## `deps.json`
+
+Al agregar un paquete (aquí, `Humanizer.Core`), el SDK lo registra:
+
+```json
+"targets": {
+  ".NETCoreApp,Version=v11.0": {
+    "Saludo/1.0.0": {
+      "dependencies": { "Humanizer.Core": "3.0.10" },
+      "runtime": { "Saludo.dll": {} }
+    },
+    "Humanizer.Core/3.0.10": {
+      "runtime": {
+        "lib/net10.0/Humanizer.dll": {
+          "assemblyVersion": "3.0.0.0",
+          "localPath": "Humanizer.dll"
+        }
+      }
+    }
+  }
+}
+```
+
+Dice qué ensamblados forman la app, de qué paquete viene cada uno y en qué ruta están. `hostpolicy` lo usa para armar la lista de ensamblados que el runtime puede cargar (las *Trusted Platform Assemblies*). Fíjate que el paquete trae un `.dll` compilado para `net10.0`: funciona en .NET 11 sin problemas.
+
+## NuGet
+
+Un paquete `.nupkg` es un zip con ensamblados para cada plataforma (`lib/net10.0/`, `lib/netstandard2.0/`…), metadatos y, a veces, analizadores y generadores. `dotnet restore` los descarga a una caché global (`~/.nuget/packages`), y `dotnet build` copia a la carpeta de salida los que corresponden.
+
+<BajoElCapo titulo="Un solo archivo de proyecto">
+  Estos archivos los genera el SDK a partir del `.csproj` y de `obj/project.assets.json`, el resultado de resolver todas las dependencias (incluidas las transitivas). Nunca se editan a mano: si algo está mal, se corrige en el proyecto y se vuelve a compilar.
+</BajoElCapo>
+
+<Nota titulo="Apps de un solo archivo">
+  En una app de archivo (`dotnet run app.cs`, .NET 10), el SDK crea un proyecto virtual con estos mismos archivos en una carpeta temporal. `#:package` agrega un paquete y `#:property` una propiedad, igual que en un `.csproj`.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="rc-roll"
+    pregunta="Tu app pide .NET 11.0.0 y en el equipo solo está instalado .NET 12. Con la configuración por defecto, ¿qué pasa?"
+    opciones={['Arranca con .NET 12', 'No arranca: por defecto no se salta a otra versión mayor', 'Descarga .NET 11 sola', 'Arranca en modo compatible']}
+    correcta={1}
+    explicacion="El roll-forward por defecto solo avanza entre parches y versiones menores de la misma versión mayor."
+  />
+  <Opciones
+    id="rc-deps"
+    pregunta="¿Para qué usa el host el archivo deps.json?"
+    opciones={['Para elegir la versión del runtime', 'Para saber qué ensamblados (propios y de paquetes) forman la app y dónde están', 'Para descargar paquetes', 'Para guardar la configuración del usuario']}
+    correcta={1}
+    explicacion="La versión del runtime sale de runtimeconfig.json; deps.json arma la lista de ensamblados."
+  />
+</Ejercicios>

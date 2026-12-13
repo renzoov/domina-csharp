@@ -1,0 +1,63 @@
+---
+titulo: Clases y objetos
+linea: lenguaje
+seccion: clases-y-objetos
+tema: clases-y-objetos
+minutos: 11
+resumen: 'Qué es una clase y qué es un objeto: datos y comportamiento juntos, crear objetos con new, cada objeto con su propio estado, y por qué asignar un objeto no lo copia.'
+intro: 'Hasta ahora, los datos y lo que se hace con ellos estaban separados: variables por un lado, métodos por otro. Una <b>clase</b> los junta: describe una clase de cosa (un perro, una cuenta, un pedido) con sus datos y lo que sabe hacer. Cada cosa concreta que creas a partir de ella es un <b>objeto</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Tu primera clase
+
+<Ejemplo id="6/clase-basica" />
+
+La clase `Perro` declara:
+
+- **Campos** (`Nombre`, `Edad`): los datos que tiene cada perro.
+- **Métodos** (`Ladrar`, `CumplirAnios`): lo que cada perro sabe hacer. Dentro de un método, `Nombre` es el nombre **de ese perro**.
+
+`new Perro()` crea un objeto, una **instancia** de la clase. Con el punto accedes a sus miembros: `miPerro.Nombre`, `miPerro.Ladrar()`. La forma `new Perro { Nombre = "Toby", Edad = 7 }` es un **inicializador de objeto**: crea el objeto y asigna valores en una sola expresión.
+
+<Analogia titulo="El plano y la casa">
+  La clase es el plano de una casa; los objetos son las casas construidas con ese plano. Todas tienen las mismas habitaciones, pero cada una tiene sus propios muebles, y pintar una no pinta las demás.
+  <Fragment slot="rompe">
+    Una casa tiene una dirección fija. Una variable de tipo clase no **es** el objeto: guarda su dirección. Dos variables pueden apuntar a la misma casa, como verás ahora.
+  </Fragment>
+</Analogia>
+
+## Cada objeto, su estado
+
+<Ejemplo id="6/dos-objetos" />
+
+`a` y `b` son dos objetos distintos, cada uno con su `Valor`. Pero `c = a` no crea un tercer objeto: las clases son **tipos por referencia**, así que `c` es otra referencia al mismo objeto que `a`. Es lo mismo que viste con los arreglos.
+
+<Nota titulo="Nombres">
+  Las clases, los métodos y los miembros públicos van en *PascalCase* (`Perro`, `CumplirAnios`). Un archivo por clase, con el mismo nombre (`Perro.cs`), es la convención en proyectos reales; en estos ejemplos van todas juntas para que puedas ejecutarlas.
+</Nota>
+
+<BajoElCapo titulo="Qué hay en la memoria" mas="/por-dentro/memoria-y-gc/asignar-un-objeto" masTitulo="Asignar un objeto">
+  Cada `new Perro()` reserva en el heap un bloque con el encabezado del objeto, el puntero a la tabla de métodos de `Perro` y los campos (`Nombre`, una referencia, y `Edad`, un `int`). Los métodos **no** se copian en cada objeto: hay una sola copia del código, y cada llamada recibe un parámetro oculto, `this`, que dice sobre qué objeto trabajar.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="obj-predice"
+    ejemplo="6/dos-objetos"
+    explicacion="<code>a</code> suma tres veces y <code>b</code> una. <code>c</code> apunta al mismo objeto que <code>a</code>, así que sumar con <code>c</code> deja los dos en 4."
+  />
+  <Opciones
+    id="obj-que"
+    pregunta="¿Cuál es la relación entre una clase y un objeto?"
+    opciones={['Son lo mismo', 'La clase es la descripción; cada objeto es una instancia concreta creada con <code>new</code>', 'Un objeto es un conjunto de clases', 'La clase existe solo al ejecutar']}
+    correcta={1}
+    explicacion="Una clase se declara una vez; de ella puedes crear cuantos objetos quieras, cada uno con su propio estado."
+  />
+</Ejercicios>

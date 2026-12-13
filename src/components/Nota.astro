@@ -1,0 +1,9 @@
+---
+// Una nota al margen: un consejo, una advertencia o un error típico.
+interface Props { titulo: string; tipo?: 'consejo' | 'cuidado' }
+const { titulo, tipo = 'consejo' } = Astro.props;
+---
+<aside class:list={['recuadro', 'nota', tipo]}>
+  <p class="r-titulo"><span class="r-tipo">{tipo === 'cuidado' ? 'Cuidado' : 'Consejo'}</span> {titulo}</p>
+  <div class="r-cuerpo"><slot /></div>
+</aside>

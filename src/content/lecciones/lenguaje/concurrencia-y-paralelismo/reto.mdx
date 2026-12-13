@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Concurrencia y paralelismo'
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: reto
+minutos: 9
+reto: true
+resumen: 'Reto de la sección 19: hilos, condiciones de carrera, lock, Interlocked, SemaphoreSlim, colecciones concurrentes, Parallel, PLINQ, canales y deadlocks.'
+intro: 'Los errores de concurrencia no aparecen en las pruebas: aparecen en producción, a las 3 de la mañana. Estos casos piden detectarlos leyendo el código.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <Opciones
+    id="reto19-lista"
+    pregunta="<code>Parallel.For(0, 1000, i =&gt; lista.Add(i));</code> con una <code>List&lt;int&gt;</code>. ¿Qué puede pasar?"
+    opciones={['Nada: funciona', 'Elementos perdidos, excepciones o una lista corrupta, porque <code>List</code> no es segura para varios hilos', 'Error de compilación', 'Que salga ordenada']}
+    correcta={1}
+    explicacion="Usa una <code>ConcurrentBag</code>/<code>ConcurrentQueue</code>, o mejor, PLINQ con <code>ToList()</code>."
+  />
+  <Opciones
+    id="reto19-herr"
+    pregunta="Quieres que como máximo 5 tareas usen una API a la vez, y cada tarea hace <code>await</code>. ¿Qué usas?"
+    opciones={['<code>lock</code>', '<code>SemaphoreSlim(5)</code>', '<code>Interlocked</code>', '<code>Thread.Sleep</code>']}
+    correcta={1}
+    explicacion="Un semáforo con 5 permisos, con <code>WaitAsync</code> y <code>Release</code>. También sirve <code>Parallel.ForEachAsync</code> con <code>MaxDegreeOfParallelism = 5</code>."
+  />
+  <Laboratorio
+    id="reto19-lab"
+    ejemplo="retos/r19-banco"
+    enunciado="El método <code>Retirar</code> tiene una condición de carrera: dos retiros a la vez pueden dejar el saldo negativo. Protégelo con el tipo <code>Lock</code>."
+    explicacion="La comprobación y la resta tienen que ocurrir juntas, dentro del mismo <code>lock</code>; si no, otro hilo puede retirar entre una y otra."
+    pistas={['Agrega un campo <code>private readonly Lock candado = new();</code>', 'Envuelve el <code>if</code> y la resta en <code>lock (candado) { … }</code>.']}
+  />
+</Ejercicios>

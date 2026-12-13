@@ -1,0 +1,71 @@
+---
+titulo: Campos, propiedades y `field`
+linea: lenguaje
+seccion: clases-y-objetos
+tema: campos-propiedades-y-field
+minutos: 11
+resumen: 'Por qué los datos de un objeto se exponen con propiedades y no con campos públicos: get y set con validación, propiedades calculadas, autopropiedades, y la palabra clave field de C# 14.'
+intro: 'Con un campo público, cualquiera puede ponerle a un termómetro una temperatura de −500 grados. Una <b>propiedad</b> se usa igual que un campo, pero detrás tiene código: puede validar, calcular o impedir que se escriba.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Una propiedad con validación
+
+<Ejemplo id="6/propiedades" />
+
+- El **campo** `celsius` es `private`: solo la clase lo ve. Guarda el dato.
+- La **propiedad** `Celsius` es pública. Tiene un `get`, que se ejecuta al leerla, y un `set`, que se ejecuta al asignarle un valor. Dentro del `set`, `value` es el valor que se quiere asignar.
+- Como el `set` valida, es imposible que un `Termometro` quede con una temperatura sin sentido.
+- `Fahrenheit` solo tiene `get`: es de **solo lectura** y se calcula cada vez a partir de `celsius`.
+
+Desde afuera, una propiedad se usa como un campo (`t.Celsius = 25`), pero la clase conserva el control.
+
+## Autopropiedades
+
+<Ejemplo id="6/auto-propiedades" />
+
+Cuando la propiedad no necesita lógica, `{ get; set; }` le pide al compilador que cree el campo oculto por ti. Es la forma más común. Con `{ get; }` es de solo lectura (se asigna al crearse el objeto), y con `{ get; private set; }` solo la clase puede cambiarla.
+
+## `field`: lo mejor de las dos
+
+<Ejemplo id="6/field" />
+
+<Nuevo version="C# 14" titulo="La palabra clave field">
+  Antes, para agregar una sola línea de lógica a una autopropiedad había que declarar el campo a mano y escribir el `get` y el `set` completos. Desde C# 14, `field` se refiere al campo oculto que crea el compilador: puedes dejar el `get` automático y escribir solo el `set`.
+</Nuevo>
+
+<Nota titulo="¿Campo o propiedad?">
+  Regla práctica: lo **público** se expone con propiedades y lo **privado** se guarda en campos. Si hoy una propiedad no valida nada, mañana podrás agregarle validación sin cambiar el código que la usa; con un campo público no.
+</Nota>
+
+<BajoElCapo titulo="Una propiedad son dos métodos">
+  Para el runtime, las propiedades no existen como tales: `Celsius` se compila a dos métodos, `get_Celsius()` y `set_Celsius(double value)`, más un registro en los metadatos que los agrupa. El JIT inserta (*inlining*) esos métodos cuando son cortos, así que una propiedad simple cuesta lo mismo que acceder al campo.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="prop-predice"
+    ejemplo="6/propiedades"
+    explicacion="25 °C son 77 °F. Asignar −300 hace que el <code>set</code> lance la excepción antes de cambiar el campo, así que la temperatura sigue en 25."
+  />
+  <Opciones
+    id="prop-value"
+    pregunta="Dentro del <code>set</code> de una propiedad, ¿qué es <code>value</code>?"
+    opciones={['El valor actual de la propiedad', 'El valor que se le está asignando', 'Un campo que hay que declarar', 'El nombre de la propiedad']}
+    correcta={1}
+    explicacion="En <code>t.Celsius = 25</code>, el <code>set</code> se ejecuta con <code>value</code> igual a 25."
+  />
+  <Opciones
+    id="prop-lectura"
+    pregunta="¿Cómo declaras una propiedad que todos pueden leer pero solo la propia clase puede cambiar?"
+    opciones={['<code>public int Edad { get; }</code>', '<code>public int Edad { get; private set; }</code>', '<code>private int Edad { get; set; }</code>', '<code>public int Edad;</code>']}
+    correcta={1}
+    explicacion="El <code>get</code> hereda el <code>public</code> de la propiedad, y el <code>set</code> queda restringido a la clase."
+  />
+</Ejercicios>

@@ -1,0 +1,83 @@
+---
+titulo: '`if` y el operador ternario'
+linea: lenguaje
+seccion: control-de-flujo
+tema: if-y-ternario
+minutos: 9
+resumen: 'Ejecutar código solo si se cumple una condición: if, else, else if encadenados, las llaves, y el operador ternario ?: para elegir entre dos valores.'
+intro: 'Hasta ahora, los programas ejecutaban todas sus líneas de arriba hacia abajo. Con <code>if</code> un programa puede decidir: hacer algo solo cuando se cumple una condición, o elegir entre dos caminos.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## `if` y `else`
+
+<Ejemplo id="2/if" />
+
+`if (condición)` ejecuta lo que sigue **solo si** la condición es `true`. La condición va siempre entre paréntesis y tiene que ser un `bool`. Con `else` agregas lo que se hace en el caso contrario.
+
+Lo que depende del `if` va entre llaves `{ }`. Si es una sola instrucción, las llaves se pueden omitir, como en el segundo `if` del ejemplo.
+
+<Nota titulo="Las llaves, mejor siempre" tipo="cuidado">
+  Sin llaves, solo la **primera** instrucción depende del `if`, aunque la sangría diga otra cosa. Si más tarde agregas una segunda línea «dentro» del `if`, quedará fuera y se ejecutará siempre. Muchos equipos exigen llaves siempre para evitarlo.
+</Nota>
+
+## Varias opciones: `else if`
+
+<Ejemplo id="2/else-if" />
+
+Las condiciones se revisan **en orden**, y se ejecuta solo la primera que se cumple. Con nota 14, la primera condición (`>= 18`) es falsa, la segunda (`>= 14`) es verdadera: se escribe «Bien» y las demás ni se miran. Por eso el orden importa: si pusieras `>= 11` primero, una nota de 19 diría «Aprobado».
+
+<Analogia titulo="Un portero con una lista">
+  Una cadena de `else if` es como un portero que revisa una lista de reglas de arriba hacia abajo y aplica la primera que corresponde. Las de abajo solo se leen si ninguna anterior sirvió.
+  <Fragment slot="rompe">
+    El portero puede dudar; el programa no. Si dos condiciones se cumplen a la vez, gana siempre la que está más arriba, aunque la de abajo fuera «más específica».
+  </Fragment>
+</Analogia>
+
+## El operador ternario `? :`
+
+Cuando solo quieres elegir entre **dos valores**, hay una forma corta:
+
+<Ejemplo id="2/ternario" />
+
+`condición ? valorSiSí : valorSiNo` es una **expresión**: da un valor, que puedes guardar o usar directamente, incluso dentro de una interpolación (entre paréntesis, para que el `:` no se confunda con un formato). Úsalo para cosas cortas; si cada camino tiene varias instrucciones, un `if` se lee mejor.
+
+## Un error que C# no te deja cometer
+
+<Ejemplo id="2/if-asignacion" />
+
+`intentos = 0` es una asignación, no una comparación, y da un `int`, no un `bool`. En otros lenguajes esto compila y es un error famoso; en C#, no. La comparación es `intentos == 0`.
+
+<BajoElCapo titulo="Un if es un salto">
+  El procesador no tiene «if»: tiene saltos. Roslyn traduce `if (temperatura > 30) {…}` a IL como «carga temperatura, carga 30, si **no** es mayor, salta más allá del bloque» (`ble`, *branch if less or equal*). El JIT lo convierte en una comparación (`cmp`) y un salto condicional (`jle`). Los procesadores modernos incluso **adivinan** hacia dónde irá el salto para no detenerse a esperar el resultado.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="if-orden"
+    pregunta="<code>int n = 20;</code> ¿Qué escribe este código? <code>if (n &gt; 5) Console.Write(&quot;A&quot;); else if (n &gt; 10) Console.Write(&quot;B&quot;); else Console.Write(&quot;C&quot;);</code>"
+    opciones={['A', 'B', 'AB', 'C']}
+    correcta={0}
+    explicacion="La primera condición que se cumple gana: 20 > 5 es verdadero, se escribe A y las demás ramas no se revisan."
+  />
+  <PrediceSalida
+    id="if-predice"
+    ejemplo="2/ternario"
+    explicacion="<code>stock</code> es 0, así que la condición es falsa y se elige «Agotado». <code>cantidad</code> es 1: se elige el singular."
+  />
+  <Detective
+    id="if-detective"
+    ejemplo="2/if-asignacion"
+    pregunta="¿Cuál es el problema?"
+    opciones={['Falta <code>else</code>', 'Se usó <code>=</code> (asignar) en vez de <code>==</code> (comparar)', 'Las condiciones no pueden tener números', 'Faltan las llaves']}
+    correcta={1}
+    explicacion="La condición de un <code>if</code> debe ser un <code>bool</code>. <code>intentos == 0</code> lo es; <code>intentos = 0</code> asigna y da un <code>int</code>."
+  />
+</Ejercicios>

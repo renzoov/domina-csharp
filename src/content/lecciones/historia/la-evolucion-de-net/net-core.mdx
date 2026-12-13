@@ -1,0 +1,63 @@
+---
+titulo: '.NET Core: abierto y multiplataforma'
+linea: historia
+seccion: la-evolucion-de-net
+tema: net-core
+minutos: 9
+resumen: 'Cómo Microsoft rehízo .NET desde cero entre 2014 y 2019: código abierto en GitHub, Linux y macOS, la CLI dotnet, ASP.NET Core, .NET Standard, y la llegada de WinForms y WPF en .NET Core 3.0.'
+intro: 'En 2014, una Microsoft con nuevo director anunció algo que pocos años antes parecía imposible: .NET sería de código abierto y funcionaría en Linux y macOS. Para lograrlo había que reescribir buena parte de la plataforma.'
+---
+import Cronologia from '../../../../components/Cronologia.astro';
+import MapaEras from '../../../../components/MapaEras.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<MapaEras actual="core" />
+
+## Un cambio de época
+
+En 2014, Satya Nadella se convirtió en director de Microsoft. La nube (Azure) era el negocio del futuro, y en la nube los servidores eran Linux. Una plataforma solo para Windows ya no alcanzaba. La respuesta fue **.NET Core**: una versión nueva, modular, de código abierto y multiplataforma, que se instala **al lado** de otras versiones en vez de reemplazarlas.
+
+<Cronologia hitos={[
+  { anio: '2014', tipo: 'net', titulo: 'Roslyn abierto y la .NET Foundation', texto: 'En abril, Microsoft publica Roslyn, el compilador de C# y Visual Basic, con licencia Apache 2.0, y crea la .NET Foundation para cuidar los proyectos abiertos.' },
+  { anio: '2014', tipo: 'net', titulo: 'Se anuncia .NET Core', texto: 'En noviembre: el runtime y las librerías, de código abierto en GitHub, para Windows, Linux y macOS.' },
+  { anio: '2016', tipo: 'net', titulo: '.NET Core 1.0', texto: 'En junio, junto con <b>ASP.NET Core 1.0</b>. Llega la CLI <code>dotnet</code>. Le faltan muchas APIs de Framework, y migrar es difícil.' },
+  { anio: '2016', tipo: 'net', titulo: '.NET Standard', texto: 'Una especificación de las APIs que tiene que tener toda implementación de .NET (Framework, Core, Mono), para escribir una librería que funcione en todas.' },
+  { anio: '2017', tipo: 'net', etiqueta: 'C# 7.1', titulo: '.NET Core 2.0', texto: 'Con .NET Standard 2.0, que suma unas 20 000 APIs de Framework. Ahora sí se puede portar la mayoría del código.' },
+  { anio: '2018', tipo: 'net', titulo: '.NET Core 2.1', texto: 'Llegan <code>Span&lt;T&gt;</code> y una ola de mejoras de rendimiento. Empieza la tradición de un artículo anual enorme sobre el rendimiento de cada versión.' },
+  { anio: '2019', tipo: 'net', etiqueta: 'C# 8', titulo: '.NET Core 3.0', texto: 'Windows Forms y WPF llegan a .NET Core (solo en Windows), con compilación por niveles en el JIT y C# 8. En diciembre sale la 3.1, con soporte a largo plazo.' },
+]} />
+
+## Lo que cambió para siempre
+
+- **Desarrollo abierto**: el runtime, las librerías, el compilador y hasta el diseño de cada versión de C# se discuten en GitHub. Cualquiera puede proponer un cambio, y miles de personas de fuera de Microsoft han contribuido.
+- **Versiones lado a lado**: cada aplicación elige su versión de .NET, o la lleva incluida. Actualizar una no rompe otra.
+- **La CLI `dotnet`**: crear, compilar, probar y publicar desde la terminal, en cualquier sistema, sin Visual Studio.
+- **Rendimiento como prioridad**: con el código abierto, el rendimiento se medía en público. ASP.NET Core pasó a estar entre los servidores web más rápidos de los benchmarks.
+
+<Nota titulo="¿Y .NET Standard hoy?">
+  Con un solo .NET desde la versión 5, .NET Standard dejó de crecer: la última es la 2.1. Solo se usa para librerías que todavía tienen que funcionar también en .NET Framework, apuntando a .NET Standard 2.0.
+</Nota>
+
+<BajoElCapo titulo="CoreCLR no era nuevo del todo">
+  El runtime de .NET Core, CoreCLR, no se escribió desde cero: salió del CLR de Framework, del que se quitaron las partes atadas a Windows y las que no se querían mantener (AppDomains, Remoting, Code Access Security). Lo que sí fue nuevo es la forma de distribuirlo y el host `dotnet`, que permite tener muchas versiones instaladas a la vez.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="core-porque"
+    pregunta="¿Cuál fue la razón principal para crear .NET Core en vez de seguir con .NET Framework?"
+    opciones={['Que C# necesitaba un nombre nuevo', 'Que Framework solo funcionaba en Windows y no se podía cambiar a fondo sin romper las aplicaciones existentes', 'Que Framework no tenía recolector de basura', 'Que Java había dejado de existir']}
+    correcta={1}
+    explicacion="Framework estaba instalado en millones de Windows, una sola versión por máquina. Cualquier cambio profundo rompía algo. Empezar una rama nueva permitió hacerla abierta, multiplataforma y con versiones lado a lado."
+  />
+  <Opciones
+    id="core-standard"
+    pregunta="¿Para qué servía .NET Standard?"
+    opciones={['Era otro runtime', 'Definía un conjunto común de APIs para que una librería funcionara en Framework, Core y Mono', 'Era el estándar ECMA de C#', 'Era una versión de Visual Studio']}
+    correcta={1}
+    explicacion="Era un contrato de APIs, no una implementación. Una librería compilada para .NET Standard 2.0 funcionaba en cualquier .NET que lo implementara."
+  />
+</Ejercicios>

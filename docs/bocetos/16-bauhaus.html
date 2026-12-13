@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 16 · Bauhaus · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Figtree:wght@400;600;700&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Bauhaus: círculo, cuadrado y triángulo en rojo, azul y amarillo. Cada programa tiene una forma. */
+  :root {
+    --fondo: #f2efe8; --lateral-fondo: #ebe7dd; --superficie: #fbfaf6; --superficie-2: #e2ddd0; --hundido: rgba(0, 0, 0, .04);
+    --borde: rgba(17, 17, 17, .14); --borde-fuerte: rgba(17, 17, 17, .85);
+    --texto: #111111; --texto-2: #3c3a36; --texto-3: #75716a;
+    --l1: #e63322; --l2: #1f4fd1; --l3: #f2b705; --acento: #1f4fd1; --sobre-acento: #ffffff;
+    --ok: #1f8a4c; --mal: #e63322; --c-analogia: #f2b705; --c-capo: #1f4fd1; --c-nuevo: #e63322;
+    --fuente-titulo: 'Outfit', sans-serif; --fuente-texto: 'Figtree', sans-serif; --fuente-mono: 'Martian Mono', monospace;
+    --radio: 0px; --radio-chico: 0px; --titulo-espaciado: -0.03em;
+    --mapa-fondo: #fbfaf6; --mapa-enlace: #111111; --mapa-nodo: #fbfaf6; --mapa-nodo-borde: #111111;
+    --mapa-paquete: #111111; --sobre-paquete: #ffffff;
+    --codigo-fondo: #fbfaf6; --k: #1f4fd1; --t: #b4170a; --s: #1f7a45; --n: #a06d00; --c: #9b968c; --m: #7a2fb8;
+  }
+  [data-tema="oscuro"] {
+    --fondo: #121212; --lateral-fondo: #161616; --superficie: #1c1c1c; --superficie-2: #262626; --hundido: rgba(255, 255, 255, .03);
+    --borde: rgba(255, 255, 255, .1); --borde-fuerte: rgba(255, 255, 255, .8);
+    --texto: #f4f1ea; --texto-2: #c4bfb4; --texto-3: #888379;
+    --l1: #ff4f3a; --l2: #5b84ff; --l3: #ffcb2e; --acento: #ffcb2e; --sobre-acento: #121212;
+    --ok: #4cd38a; --mal: #ff4f3a; --c-analogia: #ffcb2e; --c-capo: #5b84ff; --c-nuevo: #ff4f3a;
+    --mapa-fondo: #161616; --mapa-enlace: #f4f1ea; --mapa-nodo: #1c1c1c; --mapa-nodo-borde: #f4f1ea;
+    --mapa-paquete: #f4f1ea; --sobre-paquete: #121212;
+    --codigo-fondo: #0e0e0e; --k: #5b84ff; --t: #ff7a66; --s: #6fd39a; --n: #ffcb2e; --c: #6b675f; --m: #c08bff;
+  }
+  .portada h1 { font-weight: 800; text-transform: lowercase; }
+  .portada h1 em { color: var(--l1); }
+  .boton, .tema, .selector button, .camino a, .linea-tarjeta, .tarjeta-extra, .ejercicio, .viaje { border-width: 2px; border-color: var(--borde-fuerte); }
+  .boton.primario { box-shadow: 5px 5px 0 var(--l3); }
+  .linea-tarjeta { border-top-width: 10px; }
+  .linea-tarjeta .num { border-radius: 0; }
+  .linea-tarjeta:nth-child(1) .num { border-radius: 50%; }
+  .linea-tarjeta:nth-child(3) .num { clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; padding-top: 8px; }
+  .enlace { stroke-width: 3; }
+  .ruta { stroke-width: 6; stroke: var(--l1); }
+  .nodo-forma { stroke-width: 3; }
+  .nodo-nombre { font-weight: 800; }
+  .nodo.activo .nodo-forma { stroke: var(--borde-fuerte); stroke-width: 3; }
+  .marcador { border-radius: 0; }
+  .completa .marcador { background: var(--l1); border-color: var(--l1); border-radius: 50%; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'escalera', trazo: 'codo', nodo: 'circulo', paquete: 'cuadro', lema: 'C# en formas simples',
+    titular: 'c# en <em>formas</em> simples',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="var(--l1)"/><rect x="20" y="20" width="17" height="17" fill="var(--l2)"/>
+      <polygon points="3,37 13,21 23,37" fill="var(--l3)"/></svg>`,
+    despues({ svg, ORDEN }) {
+      // Cada programa se pinta con su forma y su color primario.
+      const colores = ['var(--l1)', 'var(--l2)', 'var(--l3)'];
+      ORDEN.forEach((k, i) => {
+        const f = svg.querySelector(`.nodo-${k} .nodo-forma`);
+        f.style.fill = colores[i % 3];
+        if (i % 3 === 1) { f.setAttribute('r', 26); f.style.fill = colores[1]; }
+        svg.querySelector(`.nodo-${k} .nodo-icono`).style.fill = i % 3 === 2 ? '#111' : '#fff';
+      });
+    },
+    portada({ capa, gsap, reducido }) {
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMax slice">
+        <circle class="f1" cx="1060" cy="150" r="110" fill="var(--l1)" opacity=".9"/>
+        <rect class="f2" x="880" y="330" width="190" height="190" fill="var(--l2)" opacity=".9"/>
+        <polygon class="f3" points="1080,560 1180,380 1200,560" fill="var(--l3)" opacity=".9"/>
+        <line x1="840" x2="1200" y1="300" y2="300" stroke="var(--texto)" stroke-width="3"/></svg>`;
+      if (!reducido) {
+        gsap.from(capa.querySelector('.f1'), { scale: 0, transformOrigin: 'center', duration: .8, ease: 'back.out(1.6)' });
+        gsap.from(capa.querySelector('.f2'), { x: 200, duration: .8, delay: .15, ease: 'power3.out' });
+        gsap.from(capa.querySelector('.f3'), { y: 200, duration: .8, delay: .3, ease: 'power3.out' });
+        gsap.to(capa.querySelector('.f1'), { y: 14, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 1 });
+      }
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

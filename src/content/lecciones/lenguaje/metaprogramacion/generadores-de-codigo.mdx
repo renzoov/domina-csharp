@@ -1,0 +1,100 @@
+---
+titulo: Generadores de código
+linea: lenguaje
+seccion: metaprogramacion
+tema: generadores-de-codigo
+minutos: 9
+resumen: 'Código que escribe código al compilar: qué es un source generator, los que trae .NET (Regex, JSON, LibraryImport, logging), cómo usarlos con partial, y la estructura de un generador incremental propio.'
+intro: 'La reflexión examina el código al ejecutar, con su costo. Un <b>generador de código</b> (<i>source generator</i>) lo examina <b>al compilar</b> y escribe código C# nuevo que se compila junto con el tuyo. Mismo resultado, sin costo al ejecutar.'
+---
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Usar uno
+
+El patrón es siempre el mismo: declaras un miembro `partial` con un atributo, y el generador escribe la otra mitad.
+
+```csharp
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+var json = JsonSerializer.Serialize(new Pedido(1, "Ada"), ContextoJson.Default.Pedido);
+Console.WriteLine(json);
+
+record Pedido(int Numero, string Cliente);
+
+[JsonSerializable(typeof(Pedido))]
+partial class ContextoJson : JsonSerializerContext;   // el generador escribe el resto
+```
+
+| Generador de .NET | Atributo | Reemplaza |
+|---|---|---|
+| Expresiones regulares | `[GeneratedRegex]` | Interpretar el patrón al ejecutar |
+| JSON | `[JsonSerializable]` | Reflexión sobre las propiedades |
+| P/Invoke | `[LibraryImport]` | Marshalling generado al ejecutar |
+| Logging | `[LoggerMessage]` | Formatear mensajes con boxing |
+| Configuración, validación | `[OptionsValidator]` y otros | Reflexión |
+
+En Visual Studio o Rider puedes ver el código generado (en el proyecto, *Dependencies → Analyzers*): es C# normal que puedes leer y depurar.
+
+<Nota titulo="No se puede ejecutar aquí">
+  El compilador de este sitio corre Roslyn en el navegador sin generadores, así que estos ejemplos no se pueden ejecutar aquí. En un proyecto de .NET funcionan tal cual.
+</Nota>
+
+## Escribir uno
+
+Un generador es una clase en un proyecto aparte (una librería para `netstandard2.0` que referencia `Microsoft.CodeAnalysis.CSharp`), marcada con `[Generator]`:
+
+```csharp
+[Generator]
+public class GeneradorSaludos : IIncrementalGenerator
+{
+    public void Initialize(IncrementalGeneratorInitializationContext contexto)
+    {
+        // 1. Encontrar las clases marcadas con [Saludable]
+        var clases = contexto.SyntaxProvider.ForAttributeWithMetadataName(
+            "Saludable",
+            predicate: static (nodo, _) => nodo is ClassDeclarationSyntax,
+            transform: static (ctx, _) => ctx.TargetSymbol.Name);
+
+        // 2. Escribir un archivo nuevo por cada una
+        contexto.RegisterSourceOutput(clases, static (salida, nombre) =>
+            salida.AddSource($"{nombre}.g.cs", $$"""
+                partial class {{nombre}}
+                {
+                    public string Saludar() => "Hola desde {{nombre}}";
+                }
+                """));
+    }
+}
+```
+
+El generador recibe el código del proyecto ya analizado por Roslyn (árboles de sintaxis y símbolos, sección 24), y agrega archivos nuevos. **No puede modificar** el código existente, solo agregar. Por eso todo gira alrededor de `partial`.
+
+<Nuevo version=".NET 6" titulo="Generadores incrementales">
+  Los primeros generadores (.NET 5) se ejecutaban enteros con cada tecla que apretabas en el editor. `IIncrementalGenerator` arma una cadena de pasos con caché: solo recalcula lo que cambió. Es la única forma recomendada hoy.
+</Nuevo>
+
+<BajoElCapo titulo="Dónde corre" mas="/por-dentro/roslyn/que-es-roslyn" masTitulo="Qué es Roslyn">
+  El generador se carga dentro del compilador, como un analizador. Corre después del análisis semántico y antes de emitir el IL: el código que agrega se analiza y compila con el resto, como si lo hubieras escrito tú.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="gen-modificar"
+    pregunta="¿Puede un generador de código modificar un método que escribiste?"
+    opciones={['Sí, puede reescribir cualquier cosa', 'No: solo puede agregar archivos nuevos; por eso se apoya en <code>partial</code>', 'Solo los métodos privados', 'Solo al ejecutar']}
+    correcta={1}
+    explicacion="Los generadores solo agregan código. Para «completar» algo tuyo, tú declaras la parte <code>partial</code> y el generador escribe la otra."
+  />
+  <Opciones
+    id="gen-ventaja"
+    pregunta="¿Qué gana <code>[JsonSerializable]</code> frente a la reflexión?"
+    opciones={['Nada', 'El código de serialización se genera al compilar: arranca más rápido y funciona con Native AOT y trimming', 'Acepta más tipos', 'Escribe JSON más corto']}
+    correcta={1}
+    explicacion="La reflexión descubre las propiedades al ejecutar. El generador ya lo hizo al compilar."
+  />
+</Ejercicios>

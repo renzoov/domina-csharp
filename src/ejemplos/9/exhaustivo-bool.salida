@@ -1,0 +1,4 @@
+llueve=True  frío=True  → abrigo y paraguas
+llueve=True  frío=False → paraguas
+llueve=False frío=True  → abrigo
+llueve=False frío=False → polo

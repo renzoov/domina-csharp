@@ -1,0 +1,67 @@
+---
+titulo: Cómo se llama a un método
+linea: por-dentro
+seccion: el-clr
+tema: como-se-llama-a-un-metodo
+minutos: 9
+resumen: 'Qué pasa en una llamada: el stub de precode que dispara el JIT la primera vez, las llamadas directas, el despacho virtual por la tabla de la MethodTable, el despacho de interfaces con stubs, y la desvirtualización del JIT.'
+intro: 'En el IL, una llamada es <code>call</code> o <code>callvirt</code> con un token. Pero el procesador necesita una dirección de memoria a la que saltar. ¿Cuál, si el método todavía no fue compilado? ¿Y si es virtual, y depende del tipo real del objeto?'
+---
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## La primera llamada
+
+Al cargar un tipo, ninguno de sus métodos está compilado. Cada uno apunta a un pequeño trozo de código nativo, el **precode** (o *stub*), que dice «compílame».
+
+1. La primera vez que se llama, el precode invoca al **JIT**.
+2. El JIT compila el IL a código máquina y lo guarda.
+3. El precode se **actualiza** para saltar directo al código compilado.
+4. Las llamadas siguientes van directo, sin pasar por el JIT.
+
+Con la compilación por niveles (sección 27), esto pasa dos veces: primero una versión rápida de compilar, y después, si el método se usa mucho, una optimizada.
+
+## Tres tipos de llamada
+
+**Directa** (métodos estáticos, no virtuales, `sealed`): la dirección se conoce. Es un `call` del procesador a una dirección fija.
+
+**Virtual**: el método depende del tipo **real** del objeto.
+
+1. Leer la MethodTable del objeto (sus primeros 8 bytes).
+2. Ir a la **tabla de métodos virtuales** (*vtable*) de esa MethodTable.
+3. Leer la entrada del método (cada `override` tiene la misma posición en la tabla de la clase base y de las derivadas).
+4. Saltar a esa dirección.
+
+Son dos o tres lecturas de memoria extra: rápido, pero impide que el JIT haga *inlining*.
+
+**Por interfaz**: una clase puede implementar muchas interfaces, en cualquier orden, así que no hay una posición fija. CoreCLR usa **virtual stub dispatch**: un stub que recuerda el último tipo visto y su método (una caché), y solo busca en las tablas si cambia el tipo.
+
+<Analogia titulo="Una guía telefónica">
+  Una llamada directa es tener el número anotado. Una virtual es buscar en la guía de la empresa del objeto, en una página que siempre está en el mismo lugar. Una por interfaz es preguntar en recepción, que recuerda a quién te pasó la última vez.
+  <Fragment slot="rompe">
+    Una guía no se reescribe sola. El JIT, en cambio, puede reemplazar una llamada virtual por una directa si descubre de qué tipo es el objeto.
+  </Fragment>
+</Analogia>
+
+<BajoElCapo titulo="Desvirtualización" mas="/por-dentro/jit-y-aot/optimizaciones-del-jit" masTitulo="Optimizaciones del JIT">
+  Si el JIT puede probar el tipo exacto (la clase es `sealed`, o el objeto se acaba de crear con `new`), convierte la llamada virtual en directa e incluso la reemplaza por el cuerpo del método (*inlining*). Con PGO dinámico, también **adivina**: si en el 95 % de las llamadas el objeto es de un tipo, genera «si es ese tipo, llamada directa; si no, la virtual». Por eso marcar clases como `sealed` puede hacer el código más rápido.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="llamada-primera"
+    pregunta="¿Qué pasa la primera vez que se llama a un método?"
+    opciones={['Se interpreta el IL', 'El precode llama al JIT, que lo compila, y se actualiza para saltar al código compilado', 'Se carga desde un archivo de código máquina', 'Nada especial']}
+    correcta={1}
+    explicacion="Es la compilación «justo a tiempo»: cada método se compila cuando hace falta."
+  />
+  <Opciones
+    id="llamada-sealed"
+    pregunta="¿Por qué marcar una clase como <code>sealed</code> puede acelerar las llamadas a sus métodos virtuales?"
+    opciones={['No las acelera', 'Porque el JIT sabe que no hay overrides posibles y puede hacer llamadas directas e inlining', 'Porque ocupa menos memoria', 'Porque evita el GC']}
+    correcta={1}
+    explicacion="Sin clases derivadas posibles, el método que se ejecuta está determinado: se puede desvirtualizar."
+  />
+</Ejercicios>

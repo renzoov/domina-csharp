@@ -1,0 +1,7 @@
+string texto = "el perro y el gato y el loro Perro gato El";
+
+// Las 3 palabras más frecuentes, con su cantidad
+var top = Enumerable.Empty<KeyValuePair<string, int>>();
+
+foreach (var (palabra, veces) in top)
+    Console.WriteLine($"{palabra}: {veces}");

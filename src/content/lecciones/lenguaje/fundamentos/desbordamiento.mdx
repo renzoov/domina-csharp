@@ -1,0 +1,90 @@
+---
+titulo: Desbordamiento y `checked`
+linea: lenguaje
+seccion: fundamentos
+tema: desbordamiento
+minutos: 9
+resumen: 'Qué pasa cuando un número no cabe en su tipo: el desbordamiento silencioso de los enteros, checked y unchecked, la OverflowException, el infinito y NaN de double, y la división por cero.'
+intro: 'Un <code>int</code> tiene 4 bytes. ¿Qué pasa si le sumas 1 al número más grande que cabe? En matemáticas el resultado existe; en tu procesador, no hay dónde guardarlo. C# te deja elegir qué hacer en ese caso.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Dar la vuelta
+
+<Ejemplo id="1/desborde" />
+
+`int.MaxValue + 1` no da 2 147 483 648: da el número **más negativo** posible. Y un `byte` con 250 + 10 da 4. Cuando un entero se pasa de su rango, por defecto **da la vuelta** sin avisar, como el cuentakilómetros de un auto viejo que pasa de 99 999 a 00 000.
+
+<Analogia titulo="El cuentakilómetros">
+  Un cuentakilómetros de cinco dígitos no puede mostrar 100 000: vuelve a 00 000 y sigue contando. Los enteros de C# hacen lo mismo con sus bits.
+  <Fragment slot="rompe">
+    Con los enteros con signo la vuelta no lleva a cero, sino al valor más negativo, porque la mitad de las combinaciones de bits se usan para los negativos (es la representación llamada complemento a dos).
+  </Fragment>
+</Analogia>
+
+Este comportamiento es rápido (el procesador lo hace así de forma natural), pero peligroso: un saldo, un contador o un cálculo de tamaño que desborda en silencio produce resultados absurdos que nadie nota hasta mucho después.
+
+## `checked`: que falle en voz alta
+
+<Ejemplo id="1/checked" />
+
+Dentro de `checked(...)`, si una operación entera desborda, se lanza una `OverflowException` y el programa se detiene en ese punto, en vez de seguir con un valor equivocado. `unchecked(...)` hace lo contrario: permite la vuelta explícitamente, para cuando la quieres (por ejemplo, al calcular un código *hash*).
+
+También existe la forma de bloque, y aplica a las conversiones entre tipos:
+
+<Ejemplo id="1/checked-bloque" />
+
+8 200 millones no caben en un `int`. Sin comprobar, la conversión se queda con los 32 bits de abajo y da un número negativo sin sentido; con `checked`, avisa. El bloque `try`/`catch` captura la excepción para que el programa siga: lo verás en la sección 5.
+
+<Nota titulo="Activarlo en todo el proyecto">
+  Con `<CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>` en el `.csproj`, toda la aritmética entera se comprueba por defecto. Es común activarlo en la configuración Debug para detectar desbordamientos mientras desarrollas.
+</Nota>
+
+## Las constantes se revisan al compilar
+
+Si el desbordamiento se puede calcular antes de ejecutar, el compilador no te deja seguir:
+
+<Ejemplo id="1/constante-desborda" />
+
+## `double` no desborda igual
+
+Los números de coma flotante tienen valores especiales para lo que no se puede representar:
+
+<Ejemplo id="1/dividir-cero" />
+
+Dividir un `double` por cero da **infinito** (`∞`) o **NaN** (*Not a Number*, «no es un número», para 0/0). No hay excepción: el cálculo sigue, y el NaN contagia a todo lo que toque. Pero dividir un **entero** por cero sí lanza `DivideByZeroException`, porque los enteros no tienen forma de representar el infinito.
+
+<BajoElCapo titulo="El bit de desborde del procesador">
+  Cuando el procesador suma dos enteros, además del resultado actualiza unas banderas, entre ellas la de *overflow*. Sin `checked`, el JIT genera solo la instrucción `add` y nadie mira esa bandera. Con `checked`, Roslyn emite la instrucción de IL `add.ovf` en lugar de `add`, y el JIT la traduce a `add` seguida de un salto condicional (`jo`, *jump if overflow*) que lanza la excepción. Cuesta un poco, pero muy poco.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="desb-predice"
+    ejemplo="1/desborde"
+    explicacion="Sumarle 1 a <code>int.MaxValue</code> da la vuelta al mínimo, <code>-2147483648</code>. En un <code>byte</code> (0 a 255), 250 + 10 = 260, que da la vuelta a 260 − 256 = 4."
+    pistas={['Un <code>byte</code> tiene 256 valores posibles: del 0 al 255.']}
+  />
+  <Opciones
+    id="desb-checked"
+    pregunta="¿Qué hace <code>checked(a * b)</code> si el resultado no cabe en un <code>int</code>?"
+    opciones={['Devuelve <code>int.MaxValue</code>', 'Da la vuelta al número más negativo', 'Lanza una <code>OverflowException</code>', 'Convierte el resultado a <code>long</code>']}
+    correcta={2}
+    explicacion="<code>checked</code> convierte el desbordamiento silencioso en una excepción, para que el error no pase desapercibido."
+  />
+  <Detective
+    id="desb-cero"
+    ejemplo="1/dividir-cero"
+    pregunta="Las tres primeras divisiones funcionan y la última lanza una excepción. ¿Por qué?"
+    opciones={['Porque <code>cero</code> es una variable y no una constante', 'Porque la última es una división entre enteros, que no tienen infinito', 'Porque NaN no se puede escribir dos veces', 'Porque <code>10</code> es demasiado grande']}
+    correcta={1}
+    explicacion="<code>double</code> tiene valores especiales (∞, NaN). Los enteros no, así que dividir un entero por cero lanza <code>DivideByZeroException</code>."
+  />
+</Ejercicios>

@@ -1,0 +1,54 @@
+---
+titulo: '`Resultado` y `Opcion` con uniones'
+linea: lenguaje
+seccion: estilo-funcional
+tema: resultado-y-opcion-con-uniones
+minutos: 10
+resumen: 'Encadenar operaciones que pueden fallar sin if anidados: Map y Luego (bind) sobre Resultado<T> y Opcion<T> escritos con uniones de C# 15, el «ferrocarril» de éxitos y errores.'
+intro: 'En la sección 10 escribiste <code>Resultado&lt;T&gt;</code> con una unión. Sola, obliga a un <code>switch</code> después de cada paso. Con dos métodos, <code>Map</code> y <code>Luego</code>, los pasos se encadenan y el error viaja solo hasta el final.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="17/resultado-encadenar" />
+
+- **`Map(f)`**: si hay un valor, le aplica `f` (que no puede fallar) y lo vuelve a envolver. Si hay un error, lo deja pasar.
+- **`Luego(f)`** (en otros lenguajes, *bind* o *flatMap*): igual, pero `f` devuelve otro `Resultado`, porque **puede fallar**.
+
+`Parsear(entrada).Luego(Validar).Map(e => e * 12)` se lee como una receta, sin un solo `if`. Si `Parsear` falla, `Validar` y la multiplicación no se ejecutan: el error llega intacto al `switch` final.
+
+<Analogia titulo="Dos vías de tren">
+  Imagina dos vías paralelas: la del éxito y la del error. Cada paso es un desvío: si funciona, el tren sigue por la vía del éxito; si falla, cambia a la del error y ya no vuelve. Al final, ves en qué vía llegó.
+  <Fragment slot="rompe">
+    Un tren real podría volver a la vía principal. Aquí no: una vez en error, los pasos siguientes no corren. Para recuperarse de un error, hace falta un método aparte.
+  </Fragment>
+</Analogia>
+
+## `Opcion<T>`
+
+<Ejemplo id="17/opcion-encadenar" />
+
+Lo mismo para valores que pueden faltar: buscar el usuario, después su dirección, después la ciudad. Cualquier paso puede no tener valor, y `ValorO` da uno por defecto al final. Es lo que en C# se hace también con `?.` y `??` para referencias anulables.
+
+<Nota titulo="¿Cuándo usarlo?">
+  Este estilo brilla cuando hay varios pasos que pueden fallar por razones esperadas (validación, datos que faltan). Para errores excepcionales (sin disco, sin red), las excepciones siguen siendo lo habitual en C#. Librerías como LanguageExt traen versiones completas de estos tipos.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="ro-predice"
+    ejemplo="17/resultado-encadenar"
+    explicacion="«25» pasa los dos pasos y se multiplica por 12. «abc» falla al parsear, y los pasos siguientes no corren. −3 y 200 se parsean pero no pasan la validación."
+  />
+  <Opciones
+    id="ro-map"
+    pregunta="¿Cuándo usas <code>Luego</code> en lugar de <code>Map</code>?"
+    opciones={['Siempre', 'Cuando la función del paso devuelve otro <code>Resultado</code>, porque ella misma puede fallar', 'Cuando el valor es un número', 'Nunca: son iguales']}
+    correcta={1}
+    explicacion="Con <code>Map</code> y una función que devuelve <code>Resultado</code>, quedaría un <code>Resultado&lt;Resultado&lt;T&gt;&gt;</code>. <code>Luego</code> lo aplana."
+  />
+</Ejercicios>

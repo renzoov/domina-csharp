@@ -1,0 +1,56 @@
+---
+titulo: Qué se copia al asignar
+linea: lenguaje
+seccion: valor-y-referencia
+tema: que-se-copia-al-asignar
+minutos: 9
+resumen: 'La regla que explica la mitad de los errores de principiante: los tipos por valor copian su contenido y los tipos por referencia copian la referencia. Asignar, pasar a un método y devolver son la misma operación.'
+intro: 'Ya lo viste con arreglos y con clases: a veces cambiar una copia cambia el original, y a veces no. No es magia ni capricho: depende de una sola pregunta. ¿El tipo es por valor o por referencia?'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="8/copiar" />
+
+| | Tipos por valor | Tipos por referencia |
+|---|---|---|
+| Qué son | `struct`, `enum`, los numéricos, `bool`, `char`, las tuplas | `class`, `record`, `interface`, arreglos, `string`, delegados |
+| La variable contiene | El dato | Una referencia al objeto |
+| Al asignar se copia | Todo el dato | Solo la referencia |
+| Valor por defecto | Todo en cero | `null` |
+
+**Pasar a un método es asignar**: el parámetro recibe una copia de lo que tenga la variable. Por eso `Aclarar` cambia su copia del color y el original queda en 255, mientras que `Pintar` recibe una copia de la referencia y modifica el mismo lienzo. (Con `ref`, como viste en la sección 3, se pasa la variable misma.)
+
+<Analogia titulo="Fotocopia o dirección">
+  Un tipo por valor es una hoja: asignar la fotocopia. Un tipo por referencia es la dirección de una casa: asignar copia la dirección, y las dos notas llevan a la misma casa.
+  <Fragment slot="rompe">
+    `string` es por referencia, pero nunca vas a notar que dos variables comparten un texto: los `string` son **inmutables**, y cualquier «cambio» crea un texto nuevo. Por eso se comportan como si fueran por valor.
+  </Fragment>
+</Analogia>
+
+<BajoElCapo titulo="Dónde vive cada uno" mas="/por-dentro/memoria-y-gc/pila-y-heap" masTitulo="La pila y el heap">
+  Un tipo por valor vive donde vive su contenedor: una variable local en la pila (o en un registro), un campo dentro del objeto que lo contiene. Un tipo por referencia siempre vive en el heap, y lo que se mueve de un lado a otro es su dirección: 8 bytes en un proceso de 64 bits, sin importar el tamaño del objeto.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="copia-predice"
+    ejemplo="8/copiar"
+    explicacion="El color se copia entero: cambiar <code>c2</code> o el parámetro de <code>Aclarar</code> no afecta a <code>c1</code>. El lienzo se comparte: <code>l2</code> y el parámetro de <code>Pintar</code> apuntan al mismo objeto que <code>l1</code>."
+  />
+  <Opciones
+    id="copia-tipo"
+    pregunta="¿Cuál de estos es un tipo por valor?"
+    opciones={['<code>string</code>', '<code>int[]</code>', '<code>DateTime</code>', '<code>List&lt;int&gt;</code>']}
+    correcta={2}
+    explicacion="<code>DateTime</code> es un <code>struct</code>. <code>string</code>, los arreglos y <code>List&lt;T&gt;</code> son clases."
+  />
+</Ejercicios>

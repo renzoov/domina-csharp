@@ -1,0 +1,4 @@
+Llamada 1: incluye compilar con el JIT, lenta
+Llamada 2: código ya compilado, rápida
+Llamada 3: código ya compilado, rápida
+Llamada 4: código ya compilado, rápida

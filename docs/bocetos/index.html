@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-csharp · 10 bocetos de diseño</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1012; color: #e9e8e4; font: 16px/1.55 system-ui, sans-serif; padding: 36px clamp(16px, 4vw, 56px) 70px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .intro { color: #a9a9a4; max-width: 76ch; margin: 0 0 18px; }
+  .controles { display: flex; gap: 8px; margin-bottom: 28px; align-items: center; }
+  .controles span { color: #8a8a85; font-size: .9rem; margin-right: 4px; }
+  .controles button { font: inherit; font-size: .9rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .2); background: none; color: #e9e8e4; cursor: pointer; }
+  .controles button[aria-pressed="true"] { background: #e9e8e4; color: #0f1012; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 26px; }
+  .tarjeta { background: #17181b; border: 1px solid rgba(255, 255, 255, .09); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .vista { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; background: #000; }
+  .vista iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .info h2 { margin: 0; font-size: 1.12rem; }
+  .info h2 span { color: #8a8a85; font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .info p { margin: 0; color: #a9a9a4; font-size: .92rem; }
+  .muestras { display: flex; gap: 5px; }
+  .muestras i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .15); }
+  .ficha { font-size: .8rem; color: #8a8a85; }
+  .enlaces { margin-top: auto; display: flex; gap: 8px; }
+  .enlaces a { color: #0f1012; background: #e9e8e4; text-decoration: none; font-weight: 700; padding: 6px 14px; border-radius: 6px; font-size: .9rem; }
+  .enlaces a + a { background: none; color: #e9e8e4; border: 1px solid rgba(255, 255, 255, .25); }
+</style>
+</head>
+<body>
+<h1>10 bocetos para domina-csharp</h1>
+<p class="intro">Ronda 2: los dos que te quedaste (01 y 03) y ocho nuevos (11 a 18). Todos con la estructura de tus otros domina: el temario siempre a la izquierda y, a la derecha, la página de bienvenida (al entrar o al hacer clic en el logo) o la lección «De Program.cs a la CPU». Abre cada uno, prueba el modo claro y oscuro, pulsa «Empieza desde cero» o una sección del lateral para ver la lección, y el logo para volver.</p>
+<p class="intro"><a href="final/index.html" style="color:#f2c14e;font-weight:700">→ El sitio completo: elige la tipografía</a> · <a href="placa/index.html" style="color:#7fd6ff;font-weight:700">→ Placa de circuito en 8 paletas (A a H)</a></p>
+<div class="controles" role="group" aria-label="Modo de las miniaturas"><span>Miniaturas en:</span><button type="button" data-tema="oscuro" aria-pressed="true">Modo oscuro</button><button type="button" data-tema="claro" aria-pressed="false">Modo claro</button></div>
+<div class="rejilla" id="rejilla"></div>
+<script>
+  const BOCETOS = [
+    ['01-sala-de-maquinas', 'Sala de máquinas', 'Cada programa es un manómetro con la aguja viva, y el código viaja por tuberías de latón. Engranajes que giran en la portada.', ['#111315', '#e0a84a', '#6cc6b8', '#b89cff'], 'Big Shoulders Display · IBM Plex Sans · IBM Plex Mono'],
+    ['03-placa-de-circuito', 'Placa de circuito', 'Cada programa es un chip con patas y LED; el código corre por pistas de cobre con un pulso de luz.', ['#08130e', '#e8a25a', '#6edca0', '#b8a1ff'], 'Oxanium · Inter · Fira Code'],
+    ['11-osciloscopio', 'Osciloscopio', 'El viaje es una señal sobre la retícula de un instrumento de medición, con eje de tiempo y lecturas. En la bienvenida, una onda viva.', ['#0a0f12', '#39f5c1', '#ffc857', '#b69cff'], 'Rajdhani · Inter · Share Tech Mono'],
+    ['12-relojeria', 'Relojería', 'Un mecanismo de precisión: los programas están montados en una esfera con rubíes, tornillos y numerales romanos. Ruedas que avanzan a saltos.', ['#0e0d0c', '#d9b26b', '#e0596f', '#a993f0'], 'Playfair Display · DM Sans · DM Mono'],
+    ['13-panel-de-control', 'Panel de control', 'El sinóptico de una central: cada programa es una lámpara del tablero que se enciende al pasar el código. Palancas en la bienvenida.', ['#1a2328', '#ffb53a', '#5fe08a', '#b9a1ff'], 'Michroma · IBM Plex Sans · IBM Plex Mono'],
+    ['14-oblea-de-silicio', 'Oblea de silicio', 'La foto de un chip por dentro: bloques iridiscentes, una oblea que gira y un degradado violeta-turquesa-ámbar.', ['#0b0a18', '#a98bff', '#43e0d0', '#ffc36b'], 'Syne · Manrope · JetBrains Mono'],
+    ['15-imprenta', 'Imprenta', 'Tipos móviles, tinta roja y negra sobre papel crema. El compilador compone tu código como un cajista. Claro por defecto.', ['#f3ecdc', '#1b1512', '#d0261c', '#1d4e89'], 'Abril Fatface · Libre Franklin · Courier Prime'],
+    ['16-bauhaus', 'Bauhaus', 'Círculo, cuadrado y triángulo en rojo, azul y amarillo. Cada programa tiene su forma y su color primario. Claro por defecto.', ['#f2efe8', '#e63322', '#1f4fd1', '#f2b705'], 'Outfit · Figtree · Martian Mono'],
+    ['17-brutalista', 'Brutalista', 'Sin adornos: bordes gruesos, sombras duras y amarillo de obra. Todo se ve como es, hasta el metal.', ['#f5f5f0', '#0a0a0a', '#ffe500', '#ff3d00'], 'Archivo Black · Archivo · Space Mono'],
+    ['18-aurora', 'Aurora', 'Luces suaves que se mueven detrás de paneles de vidrio esmerilado. Moderno y tranquilo, con violeta y turquesa.', ['#080a14', '#8b7bff', '#3ee6c4', '#ff8fc7'], 'Plus Jakarta Sans · Geist Mono'],
+  ];
+  const rejilla = document.getElementById('rejilla');
+  const pintar = (tema) => {
+    rejilla.innerHTML = BOCETOS.map(([archivo, nombre, texto, colores, fuentes]) => `
+      <article class="tarjeta">
+        <div class="vista"><iframe src="${archivo}.html?tema=${tema}" title="Vista previa: ${nombre}" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="info">
+          <h2><span>${archivo.slice(0, 2)}</span>${nombre}</h2>
+          <p>${texto}</p>
+          <div class="muestras">${colores.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</div>
+          <div class="ficha">${fuentes}</div>
+          <div class="enlaces"><a href="${archivo}.html?tema=oscuro">Abrir en oscuro ›</a><a href="${archivo}.html?tema=claro">Abrir en claro ›</a></div>
+        </div>
+      </article>`).join('');
+    escalar();
+  };
+  const escalar = () => document.querySelectorAll('.vista').forEach((v) => { v.querySelector('iframe').style.transform = `scale(${v.clientWidth / 1440})`; });
+  addEventListener('resize', escalar);
+  document.querySelectorAll('.controles button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.controles button').forEach((o) => o.setAttribute('aria-pressed', o === b));
+    pintar(b.dataset.tema);
+  }));
+  pintar('oscuro');
+</script>
+</body>
+</html>

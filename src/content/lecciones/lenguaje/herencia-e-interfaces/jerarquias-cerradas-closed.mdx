@@ -1,0 +1,46 @@
+---
+titulo: Jerarquías cerradas `closed`
+linea: lenguaje
+seccion: herencia-e-interfaces
+tema: jerarquias-cerradas-closed
+minutos: 7
+resumen: 'C# 15 permite cerrar una jerarquía: solo se puede heredar dentro del mismo ensamblado, así el compilador conoce todos los casos y un switch sobre ellos puede ser exhaustivo.'
+intro: 'Un <code>switch</code> sobre figuras siempre necesitaba un caso <code>_</code> al final, porque cualquiera podía crear una figura nueva en otro proyecto. Si sabes que las únicas formas son círculo y cuadrado, ahora puedes decírselo al compilador.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="7/closed" />
+
+`closed record Forma;` declara una jerarquía **cerrada**: solo se puede heredar de `Forma` dentro del mismo ensamblado (el mismo proyecto). Como el compilador ve todas las derivadas, sabe que una `Forma` es un `Circulo` o un `Cuadrado`, y el `switch` no necesita el `_`.
+
+Un tipo `closed` es siempre abstracto: no se pueden crear objetos de `Forma` directamente. De hecho, si escribes `closed abstract`, el compilador te avisa que sobra el `abstract`.
+
+## El compilador te avisa
+
+Si mañana agregas `Triangulo` y olvidas actualizar algún `switch`, el compilador te lo dice:
+
+<Ejemplo id="7/closed-fuera" sinSalida />
+
+Este `switch` no maneja `Cuadrado`, y el compilador da la advertencia **CS8509**: «the pattern 'Cuadrado' is not covered». Ábrelo en el editor para verla subrayada.
+
+<Nuevo version="C# 15" titulo="closed">
+  Las jerarquías cerradas llegaron en C# 15 junto con las uniones (sección 10). Las dos resuelven el mismo problema desde lados distintos: `closed` cierra una jerarquía de clases que ya tienes, y `union` declara de una vez un tipo que es exactamente uno de varios.
+</Nuevo>
+
+<Ejercicios>
+  <Opciones
+    id="closed-que"
+    pregunta="¿Qué gana un <code>switch</code> sobre un tipo <code>closed</code>?"
+    opciones={['Es más rápido', 'Puede ser exhaustivo sin <code>_</code>, y el compilador avisa si falta un caso', 'Puede usar <code>break</code>', 'Nada']}
+    correcta={1}
+    explicacion="Como nadie fuera del ensamblado puede heredar, el compilador conoce todos los casos posibles."
+  />
+</Ejercicios>

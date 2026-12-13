@@ -1,0 +1,178 @@
+---
+// Base de las animaciones por pasos. Cada animación aporta un dibujo SVG (en el slot) y una lista de
+// pasos; cada paso dice qué cambia de cada pieza (las piezas llevan data-k="nombre"):
+//   { t: 'Título del paso', x: 'Explicación (HTML)', e: { pieza: { x, y, o, s, txt, a, d } } }
+//   x, y: desplazamiento desde su lugar en el dibujo (el de partida, con data-x y data-y; la opacidad, con data-o) · o: opacidad · s: estados para el CSS
+//   (on, ok, mal, azul, marca) · txt: texto nuevo · a: atributos SVG (se animan si son números)
+//   d: retraso de esa pieza en ese paso.
+// Los cambios se acumulan: el paso 3 es el 1, más el 2, más el 3. Así se puede ir y volver.
+interface Paso { t: string; x: string; e?: Record<string, Record<string, unknown>> }
+interface Props { titulo: string; pasos: Paso[]; viewBox: string; etiqueta: string; ancho?: number }
+const { titulo, pasos, viewBox, etiqueta, ancho = 600 } = Astro.props;
+---
+<figure class="anim" data-anim={JSON.stringify(pasos)} tabindex="0" aria-roledescription="animación por pasos" style={`--min:${ancho}px`}>
+  <figcaption class="a-cab"><span class="a-tit">{titulo}</span><span class="a-n" data-n aria-live="polite">Paso 1 de {pasos.length}</span></figcaption>
+  <div class="a-dib">
+    <svg viewBox={viewBox} role="img" aria-label={etiqueta}>
+      <defs>
+        <marker id="ap-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ap-punta" /></marker>
+        <marker id="ap-punta-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ap-punta-on" /></marker>
+      </defs>
+      <slot />
+    </svg>
+  </div>
+  <div class="a-texto">
+    <p class="a-fase" data-fase></p>
+    <p data-texto></p>
+  </div>
+  <div class="a-ctrl">
+    <button type="button" data-ant disabled>‹ Anterior</button>
+    <button type="button" class="primario" data-sig>Siguiente ›</button>
+    <button type="button" class="reiniciar" data-reiniciar hidden>Volver a empezar</button>
+  </div>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  interface Cambio { x?: number; y?: number; o?: number; s?: string; txt?: string; a?: Record<string, string | number>; d?: number }
+  interface Paso { t: string; x: string; e?: Record<string, Cambio> }
+  interface Estado { x: number; y: number; o: number; s: string; txt?: string; a: Record<string, string | number> }
+
+  document.querySelectorAll<HTMLElement>('[data-anim]').forEach((fig) => {
+    if (fig.dataset.listo) return;
+    fig.dataset.listo = '1';
+    const pasos = JSON.parse(fig.dataset.anim!) as Paso[];
+    const n = fig.querySelector<HTMLElement>('[data-n]')!;
+    const fase = fig.querySelector<HTMLElement>('[data-fase]')!;
+    const texto = fig.querySelector<HTMLElement>('[data-texto]')!;
+    const ant = fig.querySelector<HTMLButtonElement>('[data-ant]')!;
+    const sig = fig.querySelector<HTMLButtonElement>('[data-sig]')!;
+    const reiniciar = fig.querySelector<HTMLButtonElement>('[data-reiniciar]')!;
+
+    // Piezas y su estado inicial (el del dibujo)
+    const piezas = new Map<string, SVGElement>();
+    fig.querySelectorAll<SVGElement>('[data-k]').forEach((el) => piezas.set(el.dataset.k!, el));
+    const base = new Map<string, Estado>();
+    for (const [k, el] of piezas) {
+      const a: Record<string, string | number> = {};
+      for (const p of pasos) for (const at of Object.keys(p.e?.[k]?.a ?? {})) a[at] ??= el.getAttribute(at) ?? 0;
+      base.set(k, { x: el.dataset.x ? +el.dataset.x : 0, y: el.dataset.y ? +el.dataset.y : 0, o: el.dataset.o ? +el.dataset.o : 1, s: el.dataset.s ?? '', txt: undefined, a });
+    }
+    const textosOriginales = new Map<string, string>();
+    for (const [k, el] of piezas) textosOriginales.set(k, el.textContent ?? '');
+
+    // Estado absoluto de cada paso: se acumulan los cambios
+    const estados: Map<string, Estado>[] = [];
+    pasos.forEach((p, i) => {
+      const prev = i === 0 ? base : estados[i - 1];
+      const m = new Map<string, Estado>();
+      for (const [k, e] of prev) m.set(k, { ...e, a: { ...e.a } });
+      for (const [k, c] of Object.entries(p.e ?? {})) {
+        const e = m.get(k);
+        if (!e) { console.warn(`Pieza desconocida: ${k}`); continue; }
+        if (c.x !== undefined) e.x = c.x;
+        if (c.y !== undefined) e.y = c.y;
+        if (c.o !== undefined) e.o = c.o;
+        if (c.s !== undefined) e.s = c.s;
+        if (c.txt !== undefined) e.txt = c.txt;
+        if (c.a) Object.assign(e.a, c.a);
+      }
+      estados.push(m);
+    });
+
+    let actual = 0;
+    const ir = (animar: boolean) => {
+      const est = estados[actual];
+      const cambios = pasos[actual].e ?? {};
+      n.textContent = `Paso ${actual + 1} de ${pasos.length}`;
+      fase.textContent = pasos[actual].t;
+      texto.innerHTML = pasos[actual].x;
+      ant.disabled = actual === 0;
+      sig.hidden = actual === pasos.length - 1;
+      reiniciar.hidden = actual !== pasos.length - 1;
+      const dur = animar && !reducido ? 0.7 : 0;
+      for (const [k, el] of piezas) {
+        const e = est.get(k)!;
+        gsap.killTweensOf(el);
+        const retraso = dur ? (cambios[k]?.d ?? 0) : 0;
+        const vars: gsap.TweenVars = { x: e.x, y: e.y, opacity: e.o, duration: dur, delay: retraso, ease: 'power2.inOut' };
+        if (Object.keys(e.a).length) vars.attr = e.a;
+        gsap.to(el, vars);
+        const aplicarEstado = () => {
+          el.setAttribute('data-s', e.s);
+          const t = e.txt ?? textosOriginales.get(k);
+          if (t !== undefined && (e.txt !== undefined || el.dataset.txt !== undefined)) { el.textContent = t; el.dataset.txt = ''; }
+        };
+        if (retraso) gsap.delayedCall(retraso, aplicarEstado); else aplicarEstado();
+      }
+      if (dur) gsap.fromTo([fase, texto], { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.05 });
+    };
+    sig.addEventListener('click', () => { if (actual < pasos.length - 1) { actual++; ir(true); } });
+    ant.addEventListener('click', () => { if (actual > 0) { actual--; ir(false); } });
+    reiniciar.addEventListener('click', () => { actual = 0; ir(false); sig.focus(); });
+    fig.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); if (actual < pasos.length - 1) sig.click(); }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); ant.click(); }
+    });
+    ir(false);
+  });
+</script>
+
+<style>
+  .anim { margin: 26px 0; max-width: min(100%, 900px); border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); overflow: hidden; }
+  .anim:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .a-cab { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--borde); }
+  .a-tit { font: 700 1rem/1.2 var(--titulo); color: var(--texto); }
+  .a-n { font: 400 .8rem/1 var(--mono); color: var(--texto-3); white-space: nowrap; }
+  .a-dib { background: var(--mapa-fondo); border-bottom: 1px solid var(--borde); overflow-x: auto; }
+  @media (max-width: 640px) { .a-dib svg { min-width: var(--min); } }
+  .a-dib svg { display: block; width: 100%; height: auto; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+  /* El atajo font: de .cod y .t reinicia las ligaduras: sin ellas, => se ve como =>, no como una flecha */
+  .a-dib :global(text), .a-dib :global(tspan) { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
+  .a-texto { padding: 12px 16px; min-height: 118px; }
+  .a-fase { margin: 0 0 4px; font: 700 .95rem/1.3 var(--titulo); color: var(--acento); }
+  .a-texto p:last-child { margin: 0; color: var(--texto-2); font-size: .95rem; max-width: 75ch; }
+  .a-ctrl { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--borde); }
+  .a-ctrl button { font: 600 .86rem/1 var(--cuerpo); cursor: pointer; padding: 8px 14px; border-radius: var(--radio-chico); border: 1px solid var(--borde-fuerte); background: var(--superficie-2); color: var(--texto); }
+  .a-ctrl button.primario, .a-ctrl button.reiniciar { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+  .a-ctrl button:disabled { opacity: .4; cursor: default; }
+  .a-ctrl button[hidden] { display: none; }
+
+  /* Vocabulario del dibujo (el SVG viene del slot, por eso :global) */
+  .anim :global(.ap-punta) { fill: var(--mapa-enlace); }
+  .anim :global(.ap-punta-on) { fill: var(--acento); }
+  .anim :global(.et) { font: 600 11px var(--mono); letter-spacing: .1em; fill: var(--texto-3); }
+  .anim :global(.region) { fill: none; stroke: var(--mapa-nodo-borde); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .anim :global(.caja) { fill: var(--mapa-nodo); stroke: var(--mapa-nodo-borde); stroke-width: 1.5; transition: stroke .3s, fill .3s; }
+  .anim :global(.t) { font: 600 14px var(--mono); fill: var(--icono); }
+  .anim :global(.t.c) { text-anchor: middle; }
+  .anim :global(.t.chico) { font-size: 11.5px; font-weight: 400; }
+  .anim :global(.t.tenue) { fill: color-mix(in srgb, var(--icono) 60%, transparent); }
+  .anim :global(.cod) { font: 400 15px var(--mono); fill: var(--texto); }
+  .anim :global(.cod .k) { fill: var(--k); }
+  .anim :global(.cod .ty) { fill: var(--t); }
+  .anim :global(.cod .s) { fill: var(--s); }
+  .anim :global(.cod .n) { fill: var(--n); }
+  .anim :global(.cod .m) { fill: var(--m); }
+  .anim :global(.cod .c) { fill: var(--c); font-style: italic; }
+  .anim :global(.resalte) { fill: color-mix(in srgb, var(--acento) 18%, transparent); stroke: color-mix(in srgb, var(--acento) 60%, transparent); stroke-width: 1; }
+  .anim :global(.flecha) { fill: none; stroke: var(--mapa-enlace); stroke-width: 2; marker-end: url(#ap-punta); }
+  .anim :global(.flecha[data-s~="on"]) { stroke: var(--acento); marker-end: url(#ap-punta-on); }
+  .anim :global(.flecha[data-s~="mal"]) { stroke: var(--mal); stroke-dasharray: 5 4; }
+
+  /* Estados: en la pieza (un rect .caja) o en su grupo */
+  .anim :global([data-s~="on"] > .caja), .anim :global(.caja[data-s~="on"]) { stroke: var(--acento); stroke-width: 2.5; }
+  .anim :global([data-s~="on"] > .t) { fill: var(--mapa-paquete); }
+  .anim :global([data-s~="ok"] > .caja), .anim :global(.caja[data-s~="ok"]) { stroke: var(--ok); stroke-width: 2.5; }
+  .anim :global([data-s~="mal"] > .caja), .anim :global(.caja[data-s~="mal"]) { stroke: var(--mal); stroke-width: 2.5; stroke-dasharray: 5 4; }
+  .anim :global([data-s~="mal"] > .t) { fill: var(--mal); }
+  .anim :global([data-s~="azul"] > .caja), .anim :global(.caja[data-s~="azul"]) { stroke: var(--l2); stroke-width: 2.5; }
+  .anim :global([data-s~="lleno"] > .caja), .anim :global(.caja[data-s~="lleno"]) { fill: color-mix(in srgb, var(--acento) 30%, var(--mapa-nodo)); }
+  .anim :global(.t[data-s~="on"]), .anim :global(.cod[data-s~="on"]) { fill: var(--acento); }
+  .anim :global(.t[data-s~="ok"]), .anim :global(.cod[data-s~="ok"]) { fill: var(--ok); }
+  .anim :global(.cod[data-s~="mal"]) { fill: var(--mal); }
+  .anim :global(.cod[data-s~="tenue"]) { fill: var(--texto-3); }
+  .anim :global(.t[data-s~="mal"]) { fill: var(--mal); }
+</style>

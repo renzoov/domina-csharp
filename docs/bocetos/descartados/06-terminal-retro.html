@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 06 · Terminal retro · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Terminal retro: fósforo verde en la pantalla, papel continuo en modo claro. */
+  :root {
+    --fondo: #050a06; --superficie: #08120a; --superficie-2: #0e1d11; --hundido: rgba(0, 0, 0, .4);
+    --borde: rgba(92, 255, 138, .14); --borde-fuerte: rgba(92, 255, 138, .32);
+    --texto: #b8ffcb; --texto-2: #7fd897; --texto-3: #4c8a5c;
+    --l1: #5cff8a; --l2: #ffcf5c; --l3: #c7a6ff; --acento: #5cff8a; --sobre-acento: #031006;
+    --ok: #5cff8a; --mal: #ff6b6b; --c-analogia: #ffcf5c; --c-capo: #c7a6ff; --c-nuevo: #5cff8a;
+    --fuente-titulo: 'VT323', monospace; --fuente-texto: 'IBM Plex Mono', monospace; --fuente-mono: 'IBM Plex Mono', monospace;
+    --radio: 0; --radio-chico: 0; --titulo-espaciado: .02em;
+    --mapa-fondo: #040904; --mapa-enlace: rgba(92, 255, 138, .4); --mapa-nodo: #061008; --mapa-nodo-borde: #5cff8a;
+    --mapa-paquete: #ffcf5c; --sobre-paquete: #140e00;
+    --codigo-fondo: #030703; --k: #5cff8a; --t: #ffcf5c; --s: #9effc0; --n: #ff9d6b; --c: #3f7a4e; --m: #c7a6ff; --op: #4c8a5c;
+  }
+  [data-tema="claro"] {
+    --fondo: #f7f7ef; --superficie: #fdfdf7; --superficie-2: #e4efdf; --hundido: rgba(0, 60, 20, .05);
+    --borde: rgba(30, 90, 50, .18); --borde-fuerte: rgba(30, 90, 50, .36);
+    --texto: #18301f; --texto-2: #3d5a45; --texto-3: #6b8573;
+    --l1: #1d7a3c; --l2: #a36a00; --l3: #6a46c8; --acento: #1d7a3c; --sobre-acento: #fdfdf7;
+    --ok: #1d7a3c; --mal: #b3261e; --c-analogia: #a36a00; --c-capo: #6a46c8; --c-nuevo: #1d7a3c;
+    --mapa-fondo: #fbfbf3; --mapa-enlace: rgba(29, 122, 60, .45); --mapa-nodo: #fdfdf7; --mapa-nodo-borde: #1d7a3c;
+    --mapa-paquete: #a36a00; --sobre-paquete: #fdfdf7;
+    --codigo-fondo: #fdfdf7; --k: #1d7a3c; --t: #8a5a00; --s: #2f6b3f; --n: #b3410c; --c: #8ea294; --m: #6a46c8; --op: #6b8573;
+  }
+  body { font-size: 15px; }
+  h1, h2, h3, .marca-nombre, .practica-titulo, .lat-titulo { font-weight: 400; }
+  .portada h1 { font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1; }
+  .portada h1::after { content: '█'; color: var(--acento); animation: cursor 1s steps(1) infinite; margin-left: 6px; }
+  @keyframes cursor { 50% { opacity: 0; } }
+  .leccion h1 { font-size: 2.8rem; }
+  .leccion h2 { font-size: 2rem; }
+  .leccion h2::before, .practica-titulo::before { content: '> '; color: var(--acento); }
+  :root:not([data-tema="claro"]) h1, :root:not([data-tema="claro"]) .marca-nombre { text-shadow: 0 0 12px rgba(92, 255, 138, .45); }
+  :root:not([data-tema="claro"]) body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px);
+  }
+  [data-tema="claro"] body { background-image: repeating-linear-gradient(0deg, rgba(29, 122, 60, .06) 0 32px, transparent 32px 64px); }
+  .enlace { stroke-width: 2; stroke-dasharray: 8 4; }
+  .nodo-nombre { font-size: 19px; font-weight: 400; }
+  .ascii { font: 13px var(--fuente-mono); fill: var(--texto-3); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'serpiente', trazo: 'codo', nodo: 'caja', radioNodo: 0, paquete: 'cuadro', lema: 'C:\\> csharp --por-dentro',
+    etiqueta: '$ curso --gratis --es --csharp 15 --dotnet 11',
+    titular: 'Aprende C# desde el prompt hasta la CPU',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="5" width="36" height="30" fill="none" stroke="var(--acento)" stroke-width="2"/>
+      <path d="M9 14 L15 20 L9 26" fill="none" stroke="var(--texto)" stroke-width="2.6"/><rect x="18" y="24" width="12" height="3" fill="var(--acento)"/></svg>`,
+    despues({ svg, el, capaFondo }) {
+      el('text', { class: 'ascii', x: 14, y: 22 }, capaFondo).textContent = '+--[ dotnet run ]------------------------------------------------+';
+      el('text', { class: 'ascii', x: 14, y: 352 }, capaFondo).textContent = '+---------------------------------------------- 7 etapas -------+';
+    },
+    portada({ capa, gsap, reducido }) {
+      const lineas = ['> dotnet --version', '11.0.101', '> dotnet new console -n Hola', 'Plantilla "Aplicación de consola" creada.', '> dotnet run', '¡Hola, mundo!', '> _'];
+      capa.innerHTML = `<pre style="position:absolute;right:6%;top:18%;margin:0;font:15px/1.9 'IBM Plex Mono',monospace;color:var(--texto-3);opacity:.7">${lineas.map((l) => `<span class="ln" style="display:block">${l}</span>`).join('')}</pre>`;
+      if (!reducido) gsap.from(capa.querySelectorAll('.ln'), { opacity: 0, duration: .01, stagger: .45, repeat: -1, repeatDelay: 2 });
+    },
+  };
+</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>

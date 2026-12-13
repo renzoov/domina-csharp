@@ -1,0 +1,53 @@
+---
+titulo: 'Filtros `when`'
+linea: lenguaje
+seccion: errores-y-excepciones
+tema: filtros-when
+minutos: 7
+resumen: 'Atrapar una excepción solo si cumple una condición, con catch … when: varios casos del mismo tipo, por qué un filtro es mejor que atrapar y relanzar, y el truco de registrar sin atrapar.'
+intro: 'A veces el tipo de la excepción no alcanza para decidir. Un error HTTP 503 conviene reintentarlo; un 404, no. Los dos son el mismo tipo de excepción. Un filtro <code>when</code> agrega una condición al <code>catch</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="5/filtro-when" />
+
+`catch (ErrorHttp e) when (e.Codigo >= 500)` atrapa la excepción **solo si** la condición es verdadera. Si es falsa, es como si ese `catch` no existiera: se prueba el siguiente. Así puedes tener varios `catch` del mismo tipo, uno por caso, y uno sin filtro al final para el resto.
+
+## ¿Por qué no un `if` dentro del `catch`?
+
+Podrías atrapar todo y preguntar adentro, relanzando lo que no te interesa. Pero hay una diferencia importante: con un filtro, si la condición es falsa, la excepción **nunca se atrapó**. La pila sigue intacta, la traza queda exactamente como estaba, y un depurador se detiene en el punto donde ocurrió el error, no en tu `throw;`.
+
+Un truco conocido aprovecha eso: un filtro que llama a un método que registra el error y devuelve `false`. La excepción queda registrada y sigue su camino como si nada.
+
+```csharp
+catch (Exception e) when (Registrar(e)) { }   // Registrar devuelve false: nunca entra
+
+bool Registrar(Exception e)
+{
+    Console.WriteLine($"[registro] {e.Message}");
+    return false;
+}
+```
+
+<BajoElCapo titulo="El filtro corre antes de desarmar la pila">
+  El runtime busca un `catch` en dos pasadas. En la primera, recorre la pila sin desarmarla y evalúa los filtros para encontrar quién atrapa la excepción. Recién en la segunda ejecuta los `finally` y desarma los marcos. Como el filtro corre en la primera pasada, todavía puede ver la pila completa del error.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="when-predice"
+    ejemplo="5/filtro-when"
+    explicacion="Cada código prueba los <code>catch</code> en orden: 500 y 503 cumplen el primer filtro, 401 el segundo y 404 ninguno, así que cae en el último, sin filtro."
+  />
+  <Opciones
+    id="when-falso"
+    pregunta="¿Qué pasa si el filtro <code>when</code> de un <code>catch</code> da <code>false</code>?"
+    opciones={['La excepción se pierde', 'Ese <code>catch</code> se salta y se prueban los siguientes; si ninguno la atrapa, sigue hacia arriba', 'El programa termina', 'Se ejecuta el <code>catch</code> igual']}
+    correcta={1}
+    explicacion="Un filtro falso hace que ese <code>catch</code> no cuente para esa excepción."
+  />
+</Ejercicios>

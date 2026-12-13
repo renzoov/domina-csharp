@@ -1,0 +1,47 @@
+---
+titulo: Sintaxis de consulta y de métodos
+linea: lenguaje
+seccion: iteradores-y-linq
+tema: sintaxis-de-consulta-y-de-metodos
+minutos: 7
+resumen: 'Las dos formas de escribir LINQ: la sintaxis de consulta (from, where, select, group, let, join) y la de métodos, cómo se traduce una a la otra, y cuándo conviene cada una.'
+intro: 'LINQ tiene una segunda forma de escribirse, parecida a SQL: <code>from l in libros where … select …</code>. No es otra cosa: el compilador la traduce a las mismas llamadas a <code>Where</code> y <code>Select</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="14/consulta" />
+
+`q1` y `q2` son idénticas: el compilador traduce cada cláusula a un método.
+
+| Consulta | Métodos |
+|---|---|
+| `from l in libros` | (la fuente) |
+| `where l.Anio < 1960` | `.Where(l => l.Anio < 1960)` |
+| `orderby l.Titulo` | `.OrderBy(l => l.Titulo)` |
+| `select l.Titulo` | `.Select(l => l.Titulo)` |
+| `group l by l.Anio into g` | `.GroupBy(l => l.Anio)` |
+| `join p in pedidos on c.Id equals p.ClienteId` | `.Join(pedidos, c => c.Id, p => p.ClienteId, …)` |
+| `let autores = …` | (un `Select` intermedio que agrega una variable) |
+
+## ¿Cuál usar?
+
+La mayoría del código C# usa la **sintaxis de métodos**: tiene todos los operadores (`Take`, `Distinct`, `Count`, `MaxBy`… no tienen cláusula), y se mezcla mejor con el resto del código.
+
+La **sintaxis de consulta** se lee mejor en consultas con varios `join`, o con `let` para nombrar valores intermedios, que en métodos obligan a crear objetos anónimos.
+
+<Nota titulo="Puedes mezclarlas">
+  `(from l in libros where l.Anio < 1960 select l).Count()` es válido: la consulta es un `IEnumerable<T>` como cualquier otro.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="sin-trad"
+    pregunta="¿A qué se traduce <code>from n in numeros where n &gt; 0 select n * 2</code>?"
+    opciones={['<code>numeros.Select(n =&gt; n * 2).Where(n =&gt; n &gt; 0)</code>', '<code>numeros.Where(n =&gt; n &gt; 0).Select(n =&gt; n * 2)</code>', 'A un bucle <code>for</code>', 'A SQL']}
+    correcta={1}
+    explicacion="Las cláusulas se traducen en orden: primero el filtro, después la proyección. Al revés, el filtro se aplicaría a los dobles."
+  />
+</Ejercicios>

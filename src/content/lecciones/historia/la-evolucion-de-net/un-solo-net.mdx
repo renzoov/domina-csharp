@@ -1,0 +1,60 @@
+---
+titulo: 'Un solo .NET: de .NET 5 a .NET 11'
+linea: historia
+seccion: la-evolucion-de-net
+tema: un-solo-net
+minutos: 10
+resumen: 'La unificación de 2020: por qué .NET 5 no se llamó Core ni 4, el ritmo de una versión por año cada noviembre, LTS contra STS, y lo más importante de cada versión hasta .NET 11.'
+intro: 'En 2019, Microsoft anunció que habría un solo .NET para todo: escritorio, web, nube, móviles, juegos e IoT. Desde entonces sale una versión nueva cada noviembre, y la historia se volvió, por fin, fácil de seguir.'
+---
+import Cronologia from '../../../../components/Cronologia.astro';
+import MapaEras from '../../../../components/MapaEras.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<MapaEras actual="net" />
+
+## Ni Core ni 4
+
+La versión que siguió a .NET Core 3.1 se llamó **.NET 5**. Se saltó el 4 para no confundirla con .NET Framework 4.x, y se quitó «Core» porque ya no había otro .NET con el que distinguirla: es la continuación de .NET Core, y el único .NET que sigue creciendo.
+
+## Una versión por año
+
+Desde .NET 5, cada noviembre sale una versión, presentada en la .NET Conf:
+
+- Las **pares** son **LTS** (*Long Term Support*): tres años de soporte. Son las que eligen las empresas que no quieren actualizar seguido.
+- Las **impares** son **STS** (*Standard Term Support*): dos años de soporte desde .NET 9 (antes, 18 meses). Traen lo último antes.
+
+Cada versión de .NET trae una versión nueva de C#, y el lenguaje que puedes usar depende de la versión de .NET a la que apunta tu proyecto.
+
+<Cronologia hitos={[
+  { anio: '2020', tipo: 'net', etiqueta: 'C# 9', titulo: '.NET 5', texto: 'La unificación. Records, instrucciones de nivel superior, <code>init</code>. Primer paso para traer Mono y Xamarin a la misma base.' },
+  { anio: '2021', tipo: 'net', etiqueta: 'LTS · C# 10', titulo: '.NET 6', texto: 'Hot Reload, minimal APIs, <code>global using</code> y espacios de nombres de archivo. Unos meses después, .NET MAUI completa la unificación con los móviles.' },
+  { anio: '2022', tipo: 'net', etiqueta: 'C# 11', titulo: '.NET 7', texto: 'Native AOT para aplicaciones de consola, matemática genérica, raw strings, el heap organizado en regiones y OSR en el JIT.' },
+  { anio: '2023', tipo: 'net', etiqueta: 'LTS · C# 12', titulo: '.NET 8', texto: 'PGO dinámico activado por defecto, constructores primarios y collection expressions. Native AOT llega a ASP.NET Core.' },
+  { anio: '2024', tipo: 'net', etiqueta: 'C# 13', titulo: '.NET 9', texto: 'DATAS por defecto en el GC de servidor, <code>params</code> de colecciones, el tipo <code>Lock</code>, y nuevos métodos de LINQ como <code>CountBy</code>.' },
+  { anio: '2025', tipo: 'net', etiqueta: 'LTS · C# 14', titulo: '.NET 10', texto: 'Miembros de extensión, la palabra clave <code>field</code>, <code>dotnet run app.cs</code> para ejecutar un archivo suelto y más objetos asignados en la pila por el JIT.' },
+  { anio: '2026', tipo: 'net', etiqueta: 'C# 15', titulo: '.NET 11', texto: 'Uniones (<code>union</code>), jerarquías <code>closed</code>, <code>break</code> y <code>continue</code> con etiqueta, y <b>Runtime Async</b>: el runtime mismo suspende y reanuda los métodos <code>async</code>. Salió el 10 de noviembre de 2026.' },
+]} />
+
+<Nota titulo="¿Qué versión uso?">
+  Para aprender, la última: este curso usa **.NET 11**. Para un proyecto de una empresa, lo habitual es la última LTS, **.NET 10**, con soporte hasta noviembre de 2028. Las versiones viejas (.NET 5, 6, 7) ya no tienen soporte: no reciben correcciones de seguridad.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="uno-nombre"
+    pregunta="¿Por qué la versión de 2020 se llamó .NET 5 y no .NET Core 4?"
+    opciones={['Porque hubo un .NET Core 4 que fracasó', 'Para no confundirla con .NET Framework 4.x, y porque ya era el único .NET que seguía creciendo', 'Porque 5 es el número de Visual Studio', 'Por un error de marketing']}
+    correcta={1}
+    explicacion="Saltar el 4 evitaba la confusión con Framework 4.8, y quitar «Core» marcaba que era el .NET principal."
+  />
+  <Opciones
+    id="uno-lts"
+    pregunta="Una empresa quiere actualizar lo menos posible. ¿Qué versión le conviene en diciembre de 2026?"
+    opciones={['.NET 11, porque es la más nueva', '.NET 10, la última LTS, con tres años de soporte', '.NET 6, porque fue LTS', '.NET Framework 4.8']}
+    correcta={1}
+    explicacion=".NET 10 es LTS y tiene soporte hasta 2028. .NET 11 es STS: dos años. .NET 6 ya no tiene soporte."
+  />
+</Ejercicios>

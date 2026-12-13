@@ -1,0 +1,27 @@
+---
+// Pregunta de opción múltiple. Con el slot «figura» lleva algo que mirar (una cascada, unas cabeceras):
+// así se arman también los ejercicios de detective.
+import Pie from './Pie.astro';
+interface Props {
+  id: string;
+  pregunta: string;
+  opciones: string[];
+  /** Índice de la opción correcta */
+  correcta: number;
+  /** Explicación que se muestra al acertar (HTML simple) */
+  explicacion: string;
+  pistas?: string[];
+  etiqueta?: string;
+}
+const { id, pregunta, opciones, correcta, explicacion, pistas, etiqueta = 'Autoevaluación' } = Astro.props;
+if (correcta < 0 || correcta >= opciones.length) throw new Error(`Ejercicio «${id}»: la opción correcta no existe`);
+---
+<section class="ejercicio" id={`ej-${id}`} data-ejercicio={id} data-tipo="opciones" data-correcta={correcta}>
+  <p class="ej-tipo">{etiqueta}</p>
+  <p class="ej-pregunta" set:html={pregunta} />
+  {Astro.slots.has('figura') && <div class="ej-figura"><slot name="figura" /></div>}
+  <div class="ej-opciones" role="group" aria-label="Opciones">
+    {opciones.map((o, i) => <button type="button" class="ej-opcion" data-opcion={i} set:html={o} />)}
+  </div>
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>

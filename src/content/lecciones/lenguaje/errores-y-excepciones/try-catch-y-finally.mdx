@@ -1,0 +1,81 @@
+---
+titulo: '`try`, `catch` y `finally`'
+linea: lenguaje
+seccion: errores-y-excepciones
+tema: try-catch-y-finally
+minutos: 12
+resumen: 'Qué es una excepción, cómo viaja por la pila de llamadas hasta que alguien la atrapa, cómo atraparla por tipo con catch, y finally para el código que tiene que ejecutarse siempre.'
+intro: 'Desde la primera sección viste programas que terminan con «Excepción no controlada». Una excepción es la forma en que .NET avisa que algo no se pudo hacer. Ahora vas a aprender a atraparlas y a decidir qué hacer en vez de dejar que el programa se caiga.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Atrapar una excepción
+
+<Ejemplo id="5/try-catch" />
+
+- El código que puede fallar va en el bloque `try`.
+- Si lanza una excepción, la ejecución **salta** al primer `catch` cuyo tipo coincide, y el resto del `try` no se ejecuta.
+- Cada `catch` atrapa un tipo de excepción. Se revisan en orden, así que los más específicos van primero.
+- Después del `catch`, el programa sigue normalmente.
+
+## Cómo viaja una excepción
+
+<Ejemplo id="5/propagacion" />
+
+Cuando se lanza una excepción, el runtime busca un `catch` en el método actual. Si no hay, el método termina en ese mismo punto y la búsqueda sigue en el método que lo llamó, y así hacia arriba por la pila de llamadas. Si llega al principio del programa sin que nadie la atrape, el programa termina con «Excepción no controlada».
+
+<Analogia titulo="Una pelota que cae por las escaleras">
+  La excepción es una pelota que rueda escaleras abajo: cada escalón es un método de la pila de llamadas. Si alguien en un escalón la atrapa, ahí se queda. Si nadie la atrapa, llega al piso y el programa termina.
+  <Fragment slot="rompe">
+    Una pelota no afecta los escalones por los que pasa. Una excepción sí: cada método que atraviesa se interrumpe en el punto exacto donde estaba, y el resto de su código no se ejecuta.
+  </Fragment>
+</Analogia>
+
+## La excepción es un objeto
+
+<Ejemplo id="5/excepcion-datos" />
+
+`catch (Exception e)` le pone un nombre a la excepción atrapada. Todas heredan de `Exception` y traen datos útiles: `Message` (la descripción), `StackTrace` (la traza de llamadas que viste en «Leer un error») e `InnerException` (la causa original, si la hay).
+
+## `finally`: siempre se ejecuta
+
+<Ejemplo id="5/finally" />
+
+El bloque `finally` se ejecuta **siempre** al salir del `try`: si todo salió bien, si hubo una excepción atrapada, si hubo una que nadie atrapó, e incluso si hay un `return` dentro del `try`. Es el lugar para liberar recursos: cerrar un archivo o una conexión. (En la práctica, para eso casi siempre usarás `using`, que es un `try`/`finally` escrito por el compilador.)
+
+<Nota titulo="No atrapes todo" tipo="cuidado">
+  `catch (Exception)` atrapa cualquier error, incluso los que no esperabas y no sabes manejar, y los esconde. Atrapa solo las excepciones que sabes resolver, en el lugar donde puedes hacer algo útil con ellas. Las demás, déjalas subir: un error visible es mucho mejor que uno silencioso.
+</Nota>
+
+<BajoElCapo titulo="Las excepciones son caras" mas="/por-dentro/el-clr/las-excepciones-por-dentro" masTitulo="Las excepciones por dentro">
+  Mientras no se lance ninguna, un `try` no cuesta casi nada. Lanzar una sí es caro: el runtime arma la traza recorriendo la pila y busca los `catch` en dos pasadas (primero encuentra quién la atrapa y después desarma los marcos ejecutando los `finally`). Puede tardar decenas de microsegundos, miles de veces más que un `if`. Por eso las excepciones son para lo **excepcional**, no para el flujo normal: para validar lo que escribe una persona, usa `TryParse`.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="try-predice"
+    ejemplo="5/finally"
+    explicacion="En las dos llamadas se abre el recurso y, gracias a <code>finally</code>, se cierra. En la segunda, la división por cero salta al <code>catch</code>, que escribe el mensaje (en inglés, como todos los mensajes del runtime)."
+  />
+  <Opciones
+    id="try-orden"
+    pregunta="¿Qué pasa con las líneas de un bloque <code>try</code> que están después de la que lanza la excepción?"
+    opciones={['Se ejecutan igual', 'No se ejecutan: el control salta al <code>catch</code>', 'Se ejecutan después del <code>catch</code>', 'Se ejecutan en el <code>finally</code>']}
+    correcta={1}
+    explicacion="Una excepción interrumpe el <code>try</code> en ese punto. Lo que sigue no se ejecuta."
+  />
+  <Laboratorio
+    id="try-lab"
+    ejemplo="5/lab-division"
+    enunciado="Atrapa la división por cero para que el programa no se caiga, y escribe «Listo» después de cada intento con un <code>finally</code>."
+    explicacion="El <code>try</code> envuelve la división; el <code>catch (DivideByZeroException)</code> escribe el aviso, y el <code>finally</code> se ejecuta en los tres casos."
+    pistas={['La excepción es <code>DivideByZeroException</code>.', 'El <code>try</code>, el <code>catch</code> y el <code>finally</code> van dentro del <code>foreach</code>.']}
+  />
+</Ejercicios>

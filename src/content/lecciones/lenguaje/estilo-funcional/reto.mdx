@@ -1,0 +1,28 @@
+---
+titulo: 'Reto de la sección: Estilo funcional'
+linea: lenguaje
+seccion: estilo-funcional
+tema: reto
+minutos: 9
+reto: true
+resumen: 'Reto de la sección 17: inmutabilidad, funciones de orden superior, currificación, memoización, recursión segura y Resultado.'
+intro: 'C# no es un lenguaje funcional puro, pero toma lo mejor de ellos. Estos casos piden pensar en funciones que devuelven funciones y datos que no cambian.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto17-predice"
+    ejemplo="retos/r17-predice"
+    explicacion="<code>sumador(10)</code> crea una función que suma 10. <code>Aplicar</code> la usa dos veces: 1 + 10 + 10 = 21. El record original no cambia con <code>with</code>."
+  />
+  <Opciones
+    id="reto17-pura"
+    pregunta="¿Cuál de estos métodos es puro?"
+    opciones={['<code>int Siguiente() =&gt; ++contador;</code>', '<code>int Doble(int x) =&gt; x * 2;</code>', '<code>void Log(string m) =&gt; Console.WriteLine(m);</code>', '<code>int Azar() =&gt; Random.Shared.Next();</code>']}
+    correcta={1}
+    explicacion="<code>Doble</code> depende solo de su argumento y no cambia nada. Los otros modifican estado, escriben en la consola o dependen de algo externo."
+  />
+</Ejercicios>

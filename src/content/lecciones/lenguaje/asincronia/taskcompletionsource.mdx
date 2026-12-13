@@ -1,0 +1,37 @@
+---
+titulo: '`TaskCompletionSource`'
+linea: lenguaje
+seccion: asincronia
+tema: taskcompletionsource
+minutos: 7
+resumen: 'Crear una Task que completas tú: convertir eventos y APIs con callbacks en tareas que se pueden esperar con await, TrySetResult, TrySetException, TrySetCanceled y RunContinuationsAsynchronously.'
+intro: 'Algunas APIs no devuelven tareas: avisan con un evento o un <i>callback</i>. ¿Cómo esperas «el próximo clic» con <code>await</code>? <code>TaskCompletionSource</code> crea una tarea que tú decides cuándo completar.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="18/tcs" />
+
+`TaskCompletionSource<T>` tiene una propiedad `Task`, que entregas a quien quiera esperar, y métodos para completarla:
+
+- `TrySetResult(valor)`: termina bien.
+- `TrySetException(ex)`: termina con error.
+- `TrySetCanceled()`: termina cancelada.
+
+En el ejemplo, `EsperarClicAsync` se suscribe al evento y devuelve la tarea. Cuando llega el clic, el manejador se desuscribe y completa la tarea, y el `await` se retoma.
+
+<Nota titulo="RunContinuationsAsynchronously">
+  Por defecto, `TrySetResult` ejecuta las continuaciones (el código después del `await`) **dentro** de la llamada, en el hilo de quien la completa. Eso puede causar sorpresas y deadlocks. Con `TaskCreationOptions.RunContinuationsAsynchronously` se ejecutan aparte. Úsalo siempre, salvo que tengas una razón.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="tcs-try"
+    pregunta="¿Por qué usar <code>TrySetResult</code> en lugar de <code>SetResult</code>?"
+    opciones={['Es más rápido', 'Porque no lanza excepción si la tarea ya se completó, por ejemplo si llega un segundo evento', 'Porque <code>SetResult</code> no existe', 'Son iguales']}
+    correcta={1}
+    explicacion="<code>SetResult</code> lanza si la tarea ya terminó. Con eventos que pueden repetirse, la versión <code>Try</code> es más segura."
+  />
+</Ejercicios>

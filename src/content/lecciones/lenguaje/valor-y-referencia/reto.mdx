@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: Valor y referencia'
+linea: lenguaje
+seccion: valor-y-referencia
+tema: reto
+minutos: 12
+reto: true
+resumen: 'Reto de la sección 8: copias de valor y referencia, structs, records, enums, boxing, igualdad y null.'
+intro: 'Esta sección explica la mitad de los errores que vas a encontrar en código ajeno. Estos casos mezclan todo para que distingas, de un vistazo, qué se copia y qué se comparte.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto8-predice"
+    ejemplo="retos/r8-predice"
+    explicacion="El struct se copia al pasarlo y al leerlo de la lista; el record es una clase, así que <code>with</code> crea un objeto nuevo y el original no cambia, y <code>==</code> compara contenido. El <code>?.</code> sobre <code>null</code> da <code>null</code> y <code>??</code> lo reemplaza."
+    pistas={['Un record es una clase, pero <code>==</code> compara contenido.', '<code>with</code> nunca modifica el original.']}
+  />
+  <Opciones
+    id="reto8-tipo"
+    pregunta="Modelas un pedido de una tienda: tiene un número, un cliente, líneas que se agregan y un estado que cambia. ¿Qué usas para el pedido, para cada línea y para el estado?"
+    opciones={['<code>struct</code>, <code>struct</code> y <code>string</code>', 'Una <code>class</code> para el pedido (tiene identidad y cambia), un <code>record</code> para cada línea (son datos) y un <code>enum</code> para el estado', 'Todo <code>record</code>', 'Todo <code>class</code> y el estado como <code>int</code>']}
+    correcta={1}
+    explicacion="El pedido tiene identidad y cambia en el tiempo: clase. Una línea es un dato que se compara por su contenido: record. El estado es uno de un conjunto fijo de valores: enum."
+  />
+  <Opciones
+    id="reto8-null"
+    pregunta="¿Qué hace <code>config?.Puerto ?? 8080</code> si <code>config</code> es <code>null</code>?"
+    opciones={['Lanza <code>NullReferenceException</code>', 'Da 8080', 'Da 0', 'Da <code>null</code>']}
+    correcta={1}
+    explicacion="<code>config?.Puerto</code> da <code>null</code> sin excepción, y <code>??</code> lo reemplaza por 8080."
+  />
+</Ejercicios>

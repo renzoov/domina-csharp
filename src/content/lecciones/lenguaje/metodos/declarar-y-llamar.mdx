@@ -1,0 +1,99 @@
+---
+titulo: Declarar y llamar métodos
+linea: lenguaje
+seccion: metodos
+tema: declarar-y-llamar
+minutos: 11
+resumen: 'Qué es un método, cómo se declara (tipo de retorno, nombre, parámetros), cómo se llama, void y return, métodos con cuerpo de expresión y métodos static dentro de una clase.'
+intro: 'Cuando un pedazo de código se repite, o cuando una tarea tiene un nombre claro («calcular el total», «validar el correo»), lo conviertes en un <b>método</b>: un bloque con nombre que puedes llamar las veces que quieras, con datos distintos cada vez.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Un método con nombre
+
+<Ejemplo id="3/metodo-basico" />
+
+La declaración `int Sumar(int a, int b)` tiene tres partes:
+
+1. **El tipo de retorno**, `int`: qué clase de valor devuelve. Si no devuelve nada, se escribe `void`, como en `Saludar`.
+2. **El nombre**, `Sumar`: por convención en *PascalCase* y, si se puede, un verbo.
+3. **Los parámetros**, `(int a, int b)`: los datos que recibe, cada uno con su tipo. Pueden ser ninguno, `()`.
+
+Para **llamar** al método escribes su nombre y, entre paréntesis, los **argumentos**: los valores concretos para esa llamada. En `Sumar(2, 3)`, `a` vale 2 y `b` vale 3. El resultado de una llamada se puede guardar, escribir o usar como argumento de otra llamada.
+
+En un archivo con instrucciones de nivel superior, los métodos se pueden declarar después del código que los usa, como aquí. Técnicamente son **funciones locales** del `Main` generado; las verás en la lección 5.
+
+<Analogia titulo="Una receta">
+  Un método es una receta con nombre: la escribes una vez y la usas cada vez que quieres, con los ingredientes de ese día (los argumentos). El resultado es el plato (el valor de retorno).
+  <Fragment slot="rompe">
+    Una receta no cambia la despensa a menos que lo diga. Un método, en cambio, sí puede tener efectos además de devolver algo: escribir en pantalla, modificar datos, guardar un archivo. Por eso conviene que su nombre diga todo lo que hace.
+  </Fragment>
+</Analogia>
+
+## `return`
+
+`return` termina el método y entrega el valor. Puede haber varios, y el método termina en el primero que se ejecuta:
+
+<Ejemplo id="3/return-temprano" />
+
+Si el método devuelve algo, **todos los caminos** tienen que terminar en un `return`. El compilador lo revisa:
+
+<Ejemplo id="3/falta-return" />
+
+Con `n == 0`, ninguno de los dos `if` se cumple y el método llegaría al final sin devolver nada.
+
+## Métodos en una clase
+
+En programas más grandes, los métodos viven dentro de **clases** (sección 6). Por ahora, una clase `static` es simplemente un lugar donde agruparlos:
+
+<Ejemplo id="3/metodo-clase" />
+
+- `static` significa que el método pertenece a la clase y se llama con su nombre: `Geometria.AreaCirculo(2)`.
+- `public` permite usarlo desde fuera de la clase.
+- `=> expresión` es un **cuerpo de expresión**: una forma corta para métodos de una sola línea. `=> 2 * (ancho + alto)` equivale a `{ return 2 * (ancho + alto); }`.
+
+<Nota titulo="Un método, una tarea">
+  Un buen método hace una sola cosa y su nombre la dice: `CalcularTotal`, `EsCorreoValido`, `GuardarPedido`. Si te cuesta ponerle nombre, o el nombre lleva «Y» (`ValidarYGuardar`), probablemente son dos métodos.
+</Nota>
+
+<BajoElCapo titulo="Qué pasa al llamar un método" mas="/por-dentro/memoria-y-gc/pila-y-heap">
+  Cada llamada crea un **marco** (*stack frame*) en la pila: un espacio con los parámetros, las variables locales y la dirección a la que hay que volver. Al terminar, el marco se descarta. Por eso las variables de un método no se mezclan con las de otro, y por eso una recursión sin fin termina en `StackOverflowException`: los marcos llenan la pila. El JIT puede ahorrarse la llamada **insertando** (*inlining*) el cuerpo de un método corto directamente donde se usa.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="met-predice"
+    ejemplo="3/metodo-basico"
+    explicacion="<code>Saludar</code> se llama dos veces con nombres distintos. <code>Sumar(2, 3)</code> da 5, y en <code>Sumar(10, Sumar(1, 1))</code> primero se calcula la llamada interna (2) y después 10 + 2."
+  />
+  <Detective
+    id="met-detective"
+    ejemplo="3/falta-return"
+    pregunta="¿Qué caso se olvidó este método?"
+    opciones={['Los números negativos', 'Los números positivos', 'El cero: ninguno de los <code>if</code> lo cubre y no hay <code>return</code> al final', 'Ninguno: el error es el nombre']}
+    correcta={2}
+    explicacion="Si <code>n</code> es 0, el método llega al final sin devolver nada. Hay que agregar un <code>return</code> para ese camino, por ejemplo <code>return &quot;cero&quot;;</code>."
+  />
+  <Opciones
+    id="met-void"
+    pregunta="¿Qué significa <code>void</code> en <code>void Saludar(string nombre)</code>?"
+    opciones={['Que el método no recibe parámetros', 'Que el método no devuelve ningún valor', 'Que el método está vacío', 'Que el método es privado']}
+    correcta={1}
+    explicacion="<code>void</code> es el «tipo de retorno» de los métodos que solo hacen algo y no devuelven nada."
+  />
+  <Laboratorio
+    id="met-lab"
+    ejemplo="3/lab-maximo"
+    enunciado="Escribe el método <code>Mayor</code>, que recibe dos enteros y devuelve el más grande. Las llamadas ya están escritas."
+    explicacion="Una forma corta: <code>int Mayor(int a, int b) =&gt; a &gt; b ? a : b;</code>. También existe <code>Math.Max</code>, que hace lo mismo."
+    pistas={['El método devuelve un <code>int</code> y recibe dos <code>int</code>.', 'Puedes usar un <code>if</code> o el operador ternario.']}
+  />
+</Ejercicios>

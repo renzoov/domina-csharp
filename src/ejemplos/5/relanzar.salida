@@ -1,0 +1,3 @@
+Registro el error y lo dejo seguir
+InvalidOperationException: No se pudo procesar el pedido
+Causa: FormatException: The input string 'doce' was not in a correct format.

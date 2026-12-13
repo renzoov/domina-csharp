@@ -1,0 +1,82 @@
+---
+titulo: Pruebas con xUnit
+linea: lenguaje
+seccion: escribir-buen-csharp
+tema: pruebas-con-xunit
+minutos: 10
+resumen: 'Pruebas automáticas que verifican tu código: la idea con un mini framework, un proyecto de xUnit, [Fact] y [Theory] con [InlineData], Assert, el patrón Arrange-Act-Assert, y dotnet test.'
+intro: 'Cada vez que cambias algo, ¿cómo sabes que no rompiste otra cosa? Probándolo todo a mano es imposible. Las <b>pruebas automáticas</b> son código que verifica tu código, y se ejecutan en segundos cada vez que quieras.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## La idea
+
+<Ejemplo id="22/probar-a-mano" />
+
+Una prueba es una función que ejecuta un trozo de código y comprueba el resultado. Un framework de pruebas hace lo mismo que este mini `Probar`, con mucho más: encontrar las pruebas solas, ejecutarlas en paralelo, mostrar qué falló y por qué, integrarse con el editor.
+
+## xUnit
+
+xUnit es el framework más usado en .NET (lo usa el propio equipo de .NET). Un proyecto de pruebas se crea al lado del proyecto principal:
+
+```bash
+dotnet new xunit -n MiApp.Pruebas
+dotnet add MiApp.Pruebas reference MiApp
+dotnet test
+```
+
+```csharp
+public class CalculadoraPruebas
+{
+    [Fact]
+    public void Sumar_DosPositivos_DevuelveLaSuma()
+    {
+        // Arrange (preparar)
+        int a = 2, b = 3;
+
+        // Act (ejecutar)
+        int resultado = Calculadora.Sumar(a, b);
+
+        // Assert (comprobar)
+        Assert.Equal(5, resultado);
+    }
+
+    [Theory]
+    [InlineData(2, 3, 5)]
+    [InlineData(-2, 3, 1)]
+    [InlineData(0, 0, 0)]
+    public void Sumar_VariosCasos(int a, int b, int esperado) =>
+        Assert.Equal(esperado, Calculadora.Sumar(a, b));
+
+    [Fact]
+    public void Dividir_PorCero_Lanza() =>
+        Assert.Throws<DivideByZeroException>(() => Calculadora.Dividir(1, 0));
+}
+```
+
+- **`[Fact]`**: una prueba sin parámetros.
+- **`[Theory]` + `[InlineData]`**: la misma prueba con varios datos; cada línea es una prueba aparte.
+- **`Assert`**: `Equal`, `True`, `Null`, `Contains`, `Throws`, `ThrowsAsync`… Si falla, la prueba falla con un mensaje que muestra lo esperado y lo obtenido.
+- **Arrange-Act-Assert**: preparar, ejecutar, comprobar. Una prueba, una cosa.
+- El nombre dice **qué** se prueba, **en qué situación** y **qué debería pasar**.
+
+<Nota titulo="Qué probar">
+  La lógica que importa y que puede romperse: cálculos, reglas de negocio, validaciones, casos límite (vacío, cero, negativo, null). No hace falta probar propiedades triviales ni el código de .NET. Las pruebas que dependen de una base de datos o de la red son **de integración**: más lentas, y se escriben aparte.
+</Nota>
+
+<Nota titulo="No se puede ejecutar aquí">
+  xUnit necesita un proyecto y `dotnet test`. El mini framework de arriba sí funciona en el navegador: puedes agregarle casos.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="xu-theory"
+    pregunta="Quieres probar <code>EsPar</code> con 10 números distintos. ¿Qué usas?"
+    opciones={['10 métodos <code>[Fact]</code>', 'Un <code>[Theory]</code> con 10 <code>[InlineData]</code>', 'Un bucle dentro de un <code>[Fact]</code>', 'No se puede']}
+    correcta={1}
+    explicacion="Cada <code>[InlineData]</code> se ejecuta y se informa como una prueba separada: si falla uno, sabes cuál."
+  />
+</Ejercicios>

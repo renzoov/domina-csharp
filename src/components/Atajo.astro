@@ -1,0 +1,9 @@
+---
+// «¿Ya programas?»: para quien viene de otro lenguaje, lo que cambia en C# y a dónde puede saltar.
+interface Props { titulo?: string }
+const { titulo = '¿Ya programas en otro lenguaje?' } = Astro.props;
+---
+<aside class="recuadro atajo">
+  <p class="r-titulo"><span class="r-tipo">Atajo</span> {titulo}</p>
+  <div class="r-cuerpo"><slot /></div>
+</aside>

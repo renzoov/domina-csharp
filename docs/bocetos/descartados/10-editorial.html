@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 10 · Editorial · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Editorial: revista de divulgación. Titulares grandes, texto con serifa y un solo color fuerte: violeta. */
+  :root {
+    --fondo: #141316; --superficie: #1b1a1e; --superficie-2: #252329; --hundido: rgba(0, 0, 0, .25);
+    --borde: rgba(255, 255, 255, .09); --borde-fuerte: rgba(255, 255, 255, .2);
+    --texto: #f3f0ea; --texto-2: #c4beb4; --texto-3: #8a847b;
+    --l1: #a58bff; --l2: #f3f0ea; --l3: #ff9e6b; --acento: #a58bff; --sobre-acento: #140a2e;
+    --ok: #8fd6a0; --mal: #ff8f8f; --c-analogia: #ff9e6b; --c-capo: #a58bff; --c-nuevo: #8fd6a0;
+    --fuente-titulo: 'Fraunces', serif; --fuente-texto: 'Source Serif 4', serif; --fuente-mono: 'JetBrains Mono', monospace;
+    --radio: 2px; --radio-chico: 2px; --titulo-espaciado: -0.025em;
+    --mapa-fondo: #17161a; --mapa-enlace: rgba(243, 240, 234, .28); --mapa-nodo: #1b1a1e; --mapa-nodo-borde: rgba(243, 240, 234, .5);
+    --mapa-paquete: #a58bff; --sobre-paquete: #140a2e;
+    --codigo-fondo: #111013; --k: #a58bff; --t: #f3c98b; --s: #a8d8a0; --n: #ff9e6b; --c: #6f6a62; --m: #a58bff;
+  }
+  [data-tema="claro"] {
+    --fondo: #f7f4ee; --superficie: #fffdf8; --superficie-2: #ece7dd; --hundido: rgba(0, 0, 0, .04);
+    --borde: rgba(20, 15, 10, .12); --borde-fuerte: rgba(20, 15, 10, .28);
+    --texto: #17141f; --texto-2: #463f4f; --texto-3: #807888;
+    --l1: #5b2fd6; --l2: #17141f; --l3: #c2501c; --acento: #5b2fd6; --sobre-acento: #ffffff;
+    --ok: #217a3c; --mal: #b8323f; --c-analogia: #c2501c; --c-capo: #5b2fd6; --c-nuevo: #217a3c;
+    --mapa-fondo: #fbf9f4; --mapa-enlace: rgba(23, 20, 31, .3); --mapa-nodo: #fffdf8; --mapa-nodo-borde: #17141f;
+    --mapa-paquete: #5b2fd6; --sobre-paquete: #ffffff;
+    --codigo-fondo: #fdfbf7; --k: #5b2fd6; --t: #9a5a00; --s: #217a3c; --n: #c2501c; --c: #a59fae; --m: #5b2fd6;
+  }
+  body { font-size: 17.5px; }
+  .portada { border-bottom: 3px double var(--borde-fuerte); }
+  .portada h1 { font-weight: 800; font-size: clamp(2.8rem, 6vw, 5.2rem); line-height: .98; }
+  .portada h1 em { font-style: italic; font-weight: 600; }
+  .etiqueta { font-family: var(--fuente-texto); font-style: italic; text-transform: none; letter-spacing: 0; font-size: .95rem; border-top: 1px solid var(--texto); padding-top: 8px; }
+  .leccion h1 { font-size: clamp(2.3rem, 3.6vw, 3.2rem); font-weight: 800; }
+  .leccion .intro::first-letter { float: left; font-family: var(--fuente-titulo); font-weight: 800; font-size: 4.2em; line-height: .8; margin: 6px 10px 0 0; color: var(--acento); }
+  .leccion h2 { border-top: 1px solid var(--borde-fuerte); padding-top: 14px; }
+  .linea-tarjeta { background: var(--fondo); border: 0; border-top: 1px solid var(--borde-fuerte); border-radius: 0; padding: 14px 0; }
+  .linea-tarjeta .num { background: none; color: var(--color); font-family: var(--fuente-titulo); font-size: 2.2rem; width: 46px; }
+  .linea-tarjeta:nth-child(2) .num { color: var(--texto); }
+  .enlace { stroke-width: 1.2; }
+  .ruta { stroke-width: 2.5; }
+  .nodo-forma { stroke-width: 1.2; }
+  .nodo-nombre { font-size: 16px; }
+  .gran-numero { font: 800 70px var(--fuente-titulo); fill: var(--borde); }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  window.BOCETO = {
+    layout: 'escalera', trazo: 'recta', nodo: 'pastilla', paquete: 'punto', lema: 'Una revista sobre C# por dentro',
+    etiqueta: 'Número 15 · C# 15 y .NET 11 · Gratis y en español',
+    titular: 'C#, <em>contado desde adentro</em>',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><text x="3" y="31" font-family="Fraunces" font-weight="800" font-size="30" fill="var(--texto)">d</text>
+      <text x="21" y="31" font-family="Fraunces" font-style="italic" font-weight="600" font-size="22" fill="var(--acento)">#</text></svg>`,
+    despues({ el, capaFondo }) {
+      el('text', { class: 'gran-numero', x: 560, y: 120 }, capaFondo).textContent = '2×';
+      el('text', { class: 'gran-numero', x: 40, y: 330, style: 'font-size:46px' }, capaFondo).textContent = 'compilaciones';
+    },
+    portada({ capa }) {
+      capa.innerHTML = `<div style="position:absolute;right:3%;bottom:-6%;font:800 clamp(10rem,22vw,20rem)/1 Fraunces,serif;color:var(--borde);opacity:.7;letter-spacing:-.05em">15</div>`;
+    },
+  };
+</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>

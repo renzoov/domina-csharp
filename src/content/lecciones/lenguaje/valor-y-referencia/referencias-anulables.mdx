@@ -1,0 +1,54 @@
+---
+titulo: Referencias anulables
+linea: lenguaje
+seccion: valor-y-referencia
+tema: referencias-anulables
+minutos: 9
+resumen: 'El sistema de C# 8 para atrapar los NullReferenceException al compilar: string contra string?, el análisis de flujo, las advertencias, el operador ! y cómo activarlo en un proyecto.'
+intro: 'Tony Hoare, que inventó la referencia nula en 1965, la llamó su «error de mil millones de dólares». C# 8 agregó una forma de que el compilador te ayude: tú declaras qué puede ser <code>null</code> y qué no, y él te avisa cuando te olvidas de comprobarlo.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="8/anulables" />
+
+Con las referencias anulables activadas:
+
+- `string` significa «nunca `null`». Si le asignas `null`, el compilador avisa.
+- `string?` significa «puede ser `null`». Si lo usas sin comprobar, el compilador avisa.
+- El compilador sigue el **flujo** del código: después de `if (apodo is null) return …;`, sabe que `apodo` ya no es `null` y deja usar `apodo.ToUpper()` sin advertencia.
+
+Las advertencias no cambian cómo se ejecuta el programa: un `string` puede seguir siendo `null` si viene de código viejo o si silencias el aviso con `!`. Pero si tu código no tiene advertencias de este tipo, la mayoría de los `NullReferenceException` desaparecen.
+
+<Nuevo version="C# 8" titulo="Nullable reference types">
+  Llegaron en C# 8 (2019) apagados por defecto, para no llenar de advertencias el código existente. Desde .NET 6, los proyectos nuevos las traen activadas con `<Nullable>enable</Nullable>` en el `.csproj`. Este sitio también las tiene activadas.
+</Nuevo>
+
+<Nota titulo="El ! es una promesa">
+  `x!` le dice al compilador «sé que esto no es null». Úsalo solo cuando realmente lo sepas y el compilador no pueda deducirlo. Cada `!` es un lugar donde puede saltar un `NullReferenceException`.
+</Nota>
+
+<BajoElCapo titulo="Solo existen para el compilador">
+  `string` y `string?` son el mismo tipo para el runtime: la diferencia se guarda en atributos (`[Nullable]`) en los metadatos, para que otros proyectos sepan qué esperar de tus métodos. Con los tipos por valor es distinto: `int?` es de verdad otro tipo, `Nullable<int>`, un struct con un `bool` y el valor.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="anu-que"
+    pregunta="Con las referencias anulables activadas, ¿qué significa un parámetro <code>string nombre</code>?"
+    opciones={['Que puede ser <code>null</code>', 'Que no debería ser <code>null</code>: el compilador avisa si alguien le pasa uno', 'Que el runtime lanza una excepción si es <code>null</code>', 'Nada: es igual que <code>string?</code>']}
+    correcta={1}
+    explicacion="Es una declaración de intención que el compilador hace cumplir con advertencias. El runtime no comprueba nada."
+  />
+  <Opciones
+    id="anu-int"
+    pregunta="¿En qué se diferencian <code>int?</code> y <code>string?</code>?"
+    opciones={['En nada', '<code>int?</code> es otro tipo de verdad (<code>Nullable&lt;int&gt;</code>); <code>string?</code> es el mismo <code>string</code> con una anotación para el compilador', '<code>string?</code> ocupa más memoria', '<code>int?</code> no existe']}
+    correcta={1}
+    explicacion="Un <code>int</code> no tiene forma de representar <code>null</code>, así que hace falta un struct envoltorio. Una referencia siempre pudo ser <code>null</code>: la anotación solo agrega el control del compilador."
+  />
+</Ejercicios>

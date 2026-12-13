@@ -1,0 +1,75 @@
+---
+titulo: Analizadores
+linea: lenguaje
+seccion: metaprogramacion
+tema: analizadores
+minutos: 8
+resumen: 'Reglas propias que el compilador revisa mientras escribes: qué es un analizador de Roslyn, diagnósticos con id, severidad y mensaje, code fixes que corrigen solos, y los analizadores que ya trae .NET.'
+intro: 'Cada advertencia del compilador (CS8509, CS0168…) es una regla que alguien programó. Un <b>analizador</b> es una regla tuya, que corre dentro del compilador y en el editor, y subraya el código que no la cumple mientras escribes.'
+---
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Cómo es uno
+
+Un analizador es una clase con `[DiagnosticAnalyzer]` que declara sus reglas y se registra para los nodos de sintaxis o los símbolos que le interesan:
+
+```csharp
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public class AnalizadorAsyncVoid : DiagnosticAnalyzer
+{
+    private static readonly DiagnosticDescriptor Regla = new(
+        id: "DOM001",
+        title: "No uses async void",
+        messageFormat: "El método '{0}' es async void: usa async Task",
+        category: "Uso",
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true);
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Regla];
+
+    public override void Initialize(AnalysisContext contexto)
+    {
+        contexto.EnableConcurrentExecution();
+        contexto.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        contexto.RegisterSymbolAction(ctx =>
+        {
+            var metodo = (IMethodSymbol)ctx.Symbol;
+            if (metodo.IsAsync && metodo.ReturnsVoid)
+                ctx.ReportDiagnostic(Diagnostic.Create(Regla, metodo.Locations[0], metodo.Name));
+        }, SymbolKind.Method);
+    }
+}
+```
+
+Cada **diagnóstico** tiene un id (`DOM001`), una severidad (error, advertencia, sugerencia), un mensaje y una ubicación. El editor lo muestra subrayado, y la compilación lo informa igual que un error del compilador.
+
+## Code fixes
+
+Un `CodeFixProvider` acompaña al analizador y ofrece la corrección: la bombilla 💡 del editor. Recibe el diagnóstico y devuelve el documento modificado (por ejemplo, cambiar `void` por `Task`).
+
+## Los que ya tienes
+
+.NET incluye cientos de analizadores (las reglas `CA` y `IDE`), activados en parte por defecto:
+
+- `CA1416`: llamar a una API que no existe en todas las plataformas.
+- `CA2007`: falta `ConfigureAwait` en una librería.
+- `CA1822`: un método que podría ser `static`.
+- `IDE0090`: `new()` en lugar de repetir el tipo.
+
+En la próxima sección verás cómo configurarlos con `.editorconfig`. Y hay paquetes con más reglas: Roslynator, SonarAnalyzer, los de xUnit.
+
+<Nota titulo="Sin ejemplo ejecutable">
+  Un analizador es un proyecto aparte que se carga en el compilador. En la línea «Por dentro», la sección de Roslyn explica los árboles de sintaxis y los símbolos que usa.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="an-cuando"
+    pregunta="¿Cuándo actúa un analizador de Roslyn?"
+    opciones={['Al ejecutar el programa', 'Al compilar y mientras escribes en el editor', 'Solo en el servidor de integración continua', 'Al publicar en NuGet']}
+    correcta={1}
+    explicacion="Corre dentro del compilador, que también usa el editor para mostrar los errores en vivo."
+  />
+</Ejercicios>

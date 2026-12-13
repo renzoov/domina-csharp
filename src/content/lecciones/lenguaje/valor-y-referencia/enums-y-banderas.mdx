@@ -1,0 +1,56 @@
+---
+titulo: Enums y banderas
+linea: lenguaje
+seccion: valor-y-referencia
+tema: enums-y-banderas
+minutos: 9
+resumen: 'Conjuntos de constantes con nombre: declarar un enum, su valor numérico, convertir desde y hacia texto, usarlo en un switch, y enums [Flags] para combinar opciones con operadores de bits.'
+intro: 'El estado de un pedido puede guardarse como un número (0, 1, 2) o como un texto ("pendiente"), pero los dos permiten errores: un 7 o un "pendeinte". Un <code>enum</code> da nombres a un conjunto fijo de valores, y el compilador no deja usar otros.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="8/enum" />
+
+- Cada nombre de un `enum` es un número. Por defecto empiezan en 0 y siguen de a uno; puedes darles valores propios (`Enviado = 5` hace que `Entregado` sea 6).
+- `ToString()` da el nombre, y `Enum.Parse<T>` convierte un texto al valor.
+- Un `enum` es un `struct` con un número adentro: `(Estado)7` compila aunque no exista. Si el valor viene de afuera, revísalo con `Enum.IsDefined`.
+- Con `switch` se manejan todos los casos con claridad (pero el compilador no puede saber que son todos, por el problema anterior: hace falta el `_`).
+
+## Banderas: combinar opciones
+
+<Ejemplo id="8/flags" />
+
+Con `[Flags]` y valores que son potencias de 2 (1, 2, 4, 8…), cada valor ocupa **un bit**, y una variable puede tener varios a la vez:
+
+- `|` combina: `Leer | Escribir` es 1 + 2 = 3, los dos bits prendidos.
+- `HasFlag` (o `(p & Permiso.Borrar) != 0`) pregunta si un bit está prendido.
+- `&= ~X` apaga un bit.
+- `ToString()` lista los nombres de los bits prendidos.
+
+<Nota titulo="Siempre un Ninguno = 0">
+  El valor por defecto de un enum es 0, aunque no tenga nombre. Definir `Ninguno = 0` (o un valor inicial con sentido) hace que `default` signifique algo.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="enum-predice"
+    ejemplo="8/flags"
+    explicacion="Leer | Escribir muestra los dos nombres. Después se agrega Borrar y se quita Leer: quedan Escribir y Borrar, que suman 2 + 4 = 6."
+  />
+  <Opciones
+    id="enum-flags"
+    pregunta="¿Por qué los valores de un enum <code>[Flags]</code> son 1, 2, 4, 8…?"
+    opciones={['Por costumbre', 'Para que cada uno ocupe un bit distinto y se puedan combinar sin confundirse', 'Porque el compilador lo exige', 'Para ocupar menos memoria']}
+    correcta={1}
+    explicacion="Si fueran 1, 2, 3, el 3 sería ambiguo: ¿es el tercer valor o la combinación de los dos primeros? Con potencias de 2, cada combinación da un número único."
+  />
+</Ejercicios>

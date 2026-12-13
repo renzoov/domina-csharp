@@ -1,0 +1,136 @@
+---
+titulo: Tu primer programa con `dotnet run app.cs`
+linea: lenguaje
+seccion: antes-de-empezar
+tema: tu-primer-programa
+minutos: 10
+resumen: 'Escribe, ejecuta y entiende tu primer programa en C#: dotnet run app.cs, Console.WriteLine, la diferencia con Write, las instrucciones de nivel superior y qué hace el compilador con ellas.'
+intro: 'Un programa de una línea que escribe un saludo en la consola. Parece poco, pero ya tiene todo lo importante: una instrucción, un método de .NET, un texto y un punto y coma. Y lo puedes ejecutar aquí mismo, sin instalar nada.'
+version: C# 15
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Una línea que escribe
+
+Este es un programa completo de C#:
+
+<Ejemplo id="0/hola-mundo" />
+
+Pulsa **Editar y ejecutar**, cambia el texto entre comillas y vuelve a ejecutarlo (o pulsa <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). La primera vez tarda unos segundos: tu navegador descarga el compilador de C# y el runtime de .NET. Después, cada ejecución toma menos de un segundo.
+
+Lee la línea de izquierda a derecha:
+
+1. `Console` es una **clase** de .NET que representa la consola: la ventana de texto donde un programa escribe y lee.
+2. `.WriteLine` es un **método** de esa clase: una acción que sabe hacer. Esta escribe un texto y salta a la línea siguiente.
+3. `("¡Hola, mundo!")` es lo que le pasas al método. Las comillas dobles marcan un **texto**; lo que va adentro se escribe tal cual.
+4. `;` cierra la **instrucción**. En C# cada instrucción termina con punto y coma.
+
+<Analogia titulo="Una orden con su encargo">
+  Una instrucción es como una orden a alguien que sabe hacer cosas: «Consola, escribe esta línea». `Console` es a quién le hablas, `WriteLine` es qué le pides y lo que va entre paréntesis es el encargo.
+  <Fragment slot="rompe">
+    La consola no interpreta tu frase: no sabe qué es «hola». Copia los caracteres tal como están, letra por letra. Si escribes `"Hola,mundo"` sin espacio, eso es lo que aparece.
+  </Fragment>
+</Analogia>
+
+## Ejecutarlo en tu computadora
+
+En el navegador el programa corre con un botón. En tu computadora, con el SDK de .NET instalado (lo viste en la lección anterior), basta un archivo. Guarda la línea en un archivo llamado `app.cs` y, en la terminal, en la misma carpeta:
+
+```txt
+$ dotnet run app.cs
+¡Hola, mundo!
+```
+
+Eso es todo: sin proyecto, sin carpetas extra. `dotnet run` compila el archivo, guarda el resultado en una carpeta temporal y lo ejecuta. La segunda vez, si el archivo no cambió, se salta la compilación y arranca más rápido.
+
+<Nuevo version=".NET 10" titulo="Programas de un solo archivo">
+  Hasta .NET 9, para ejecutar C# hacía falta un proyecto: una carpeta con un archivo `.csproj` además del código. Desde .NET 10, `dotnet run app.cs` funciona con un archivo suelto. Cuando el programa crezca, `dotnet project convert app.cs` lo convierte en un proyecto normal; lo verás en [Proyectos y la CLI](/lenguaje/antes-de-empezar/proyectos-y-la-cli).
+</Nuevo>
+
+## `Write` y `WriteLine`
+
+`Console` tiene otro método parecido: `Write` escribe el texto pero **no** salta de línea. Lo siguiente que se escriba quedará pegado a continuación.
+
+<Ejemplo id="0/write-y-writeline" />
+
+`Console.WriteLine()` sin nada entre los paréntesis escribe solo el salto: deja una línea vacía.
+
+## Varias instrucciones, una detrás de otra
+
+El programa ejecuta las instrucciones en orden, de arriba hacia abajo, una sola vez cada una. Cuando se acaba la última, el programa termina. Más adelante verás cómo saltarse instrucciones (con `if`) o repetirlas (con bucles), pero el punto de partida siempre es este: de arriba hacia abajo.
+
+## Cuando falta algo
+
+El compilador es estricto. Si olvidas el punto y coma, no adivina lo que querías: te avisa y no genera el programa.
+
+<Ejemplo id="0/falta-punto-y-coma" />
+
+El mensaje dice dónde está el problema: `(1,26)` es la línea 1, columna 26, justo después del paréntesis. `CS1002` es el código del error: cada error del compilador tiene uno, y buscarlo te lleva a su explicación. Prueba a abrir el editor: el error aparece subrayado mientras escribes, antes de ejecutar.
+
+<Nota titulo="Los errores son tus aliados">
+  Un error de compilación nunca rompe nada: solo significa que el compilador no entendió. Leerlo con calma, empezando por el primero, casi siempre basta para arreglarlo. En la lección [Leer un error](/lenguaje/antes-de-empezar/leer-un-error) verás cómo hacerlo con los más comunes.
+</Nota>
+
+## ¿Y el resto del programa?
+
+Si buscas ejemplos de C# antiguos, vas a ver el mismo saludo escrito así:
+
+<Ejemplo id="0/main-explicito" />
+
+Hace lo mismo. Todo programa de C# empieza en un método llamado `Main`, y antes había que escribirlo a mano, dentro de una clase. Desde C# 9 puedes escribir las instrucciones directamente en el archivo, sin `Main` ni clase: se llaman **instrucciones de nivel superior** (*top-level statements*). Es la forma que usan las plantillas de .NET y la que usa este curso.
+
+<BajoElCapo titulo="El compilador escribe el Main por ti" mas="/por-dentro/el-viaje-completo/de-program-cs-a-la-cpu" masTitulo="El viaje completo de tu programa">
+  Cuando el compilador (Roslyn) encuentra instrucciones sueltas en un archivo, las mete en un método `Main` que genera él mismo, dentro de una clase llamada `Program`. El método generado se llama `<Main>$`: un nombre que tú no podrías escribir en C#, para que nunca choque con uno tuyo. En el `.dll` resultante, las dos versiones de arriba son prácticamente idénticas.
+
+  ¿Y de dónde sale `Console` sin escribir `System.Console`? Los proyectos modernos traen *usings implícitos*: el compilador agrega `using System;` y otros por ti. Lo verás en [Proyectos y la CLI](/lenguaje/antes-de-empezar/proyectos-y-la-cli).
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="primer-writeline"
+    pregunta={'¿Qué hace <code>Console.WriteLine("Hola");</code>?'}
+    opciones={[
+      'Escribe <code>Hola</code> y se queda en la misma línea',
+      'Escribe <code>Hola</code> y salta a la línea siguiente',
+      'Escribe <code>\"Hola\"</code>, con las comillas',
+      'Lee una línea que escribe el usuario',
+    ]}
+    correcta={1}
+    explicacion="<code>WriteLine</code> escribe el texto y después un salto de línea. Las comillas no se escriben: solo marcan dónde empieza y dónde termina el texto."
+  />
+  <PrediceSalida
+    id="primer-predice"
+    ejemplo="0/predice-orden"
+    explicacion="<code>Write</code> deja el cursor donde terminó; <code>WriteLine</code> salta después de escribir. Así quedan <code>AB</code> en la primera línea, <code>CD</code> en la segunda (el <code>WriteLine()</code> vacío solo pone el salto) y <code>E</code> en la tercera."
+    pistas={['Ve instrucción por instrucción y anota dónde queda el cursor después de cada una.', '<code>Console.WriteLine()</code> sin texto no escribe nada visible: solo salta de línea.']}
+  />
+  <Detective
+    id="primer-detective"
+    ejemplo="0/falta-punto-y-coma"
+    pregunta="Este programa no compila. ¿Cómo se arregla?"
+    opciones={[
+      'Cambiando las comillas dobles por simples',
+      'Agregando <code>;</code> al final de la línea 1',
+      'Escribiendo todo en una sola línea',
+      'Agregando <code>using System;</code> arriba',
+    ]}
+    correcta={1}
+    explicacion="El compilador lo dice: en la línea 1, columna 26, «se esperaba ;». Cada instrucción termina con punto y coma, y a la primera le falta."
+  />
+  <Laboratorio
+    id="primer-lab"
+    ejemplo="0/lab-presentacion"
+    enunciado="Escribe un programa que se presente con estas tres líneas, exactamente iguales (tildes y puntos incluidos)."
+    explicacion="Tres instrucciones <code>Console.WriteLine</code>, una por línea, cada una con su punto y coma."
+    pistas={['Necesitas una instrucción <code>Console.WriteLine(\"…\");</code> por cada línea.', 'Revisa la tilde de «Nací» y la de «versión», y el punto final de cada línea.']}
+  />
+</Ejercicios>

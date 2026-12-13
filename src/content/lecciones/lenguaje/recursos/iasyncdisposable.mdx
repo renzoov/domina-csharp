@@ -1,0 +1,36 @@
+---
+titulo: '`IAsyncDisposable`'
+linea: lenguaje
+seccion: recursos
+tema: iasyncdisposable
+minutos: 6
+resumen: 'Liberar recursos cuyo cierre implica esperar (vaciar un búfer por la red, cerrar una conexión remota): DisposeAsync, await using, y cuándo implementar las dos interfaces.'
+intro: 'Cerrar algunos recursos lleva tiempo: enviar lo que queda en un búfer por la red, avisar al servidor que la conexión termina. Hacerlo en un <code>Dispose()</code> síncrono bloquea el hilo mientras espera. <code>IAsyncDisposable</code> permite liberar con <code>await</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="16/async-dispose" />
+
+- `IAsyncDisposable` tiene un método: `ValueTask DisposeAsync()`.
+- `await using` llama a `DisposeAsync()` y lo espera al salir del bloque, igual que `using` con `Dispose()`. También existe la declaración: `await using var c = …;`.
+
+`async` y `await` se ven en detalle en la sección 18. Por ahora alcanza con saber que `await` espera sin bloquear el hilo.
+
+<Nuevo version="C# 8" titulo="await using">
+  `IAsyncDisposable` y `await using` llegaron en C# 8 junto con los streams asíncronos. Muchos tipos de .NET implementan las dos interfaces: `FileStream`, `StreamWriter`, las conexiones de bases de datos.
+</Nuevo>
+
+Si tu clase guarda recursos que se cierran de forma asíncrona, implementa `IAsyncDisposable`. Si también puede usarse desde código síncrono, implementa las dos.
+
+<Ejercicios>
+  <Opciones
+    id="iad-cual"
+    pregunta="Tu objeto implementa solo <code>IAsyncDisposable</code>. ¿Cómo lo liberas al terminar un bloque?"
+    opciones={['<code>using var x = …;</code>', '<code>await using var x = …;</code>', '<code>x.Dispose();</code>', 'No hace falta']}
+    correcta={1}
+    explicacion="<code>using</code> requiere <code>IDisposable</code>. Para <code>DisposeAsync</code>, <code>await using</code>."
+  />
+</Ejercicios>

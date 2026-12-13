@@ -1,0 +1,43 @@
+---
+titulo: '`IAsyncEnumerable`'
+linea: lenguaje
+seccion: asincronia
+tema: iasyncenumerable
+minutos: 8
+resumen: 'Secuencias cuyos elementos llegan de a poco y con espera: async IAsyncEnumerable con yield return, await foreach, cancelación con WithCancellation y [EnumeratorCancellation], y LINQ asíncrono.'
+intro: '<code>IEnumerable</code> entrega elementos de a uno, pero cada uno tiene que estar listo al pedirlo. ¿Y si cada elemento llega de la red, o de un sensor cada medio segundo? <code>IAsyncEnumerable</code> combina <code>yield return</code> con <code>await</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="18/iasyncenumerable" />
+
+- Un método `async IAsyncEnumerable<T>` puede usar `await` **y** `yield return`.
+- Se recorre con **`await foreach`**: cada vuelta espera, sin bloquear, a que llegue el siguiente elemento.
+- Quien consume no tiene que esperar a que estén todos: procesa cada uno apenas llega. Ideal para páginas de una API, filas de una base de datos o mensajes en tiempo real.
+
+## Cancelación
+
+`WithCancellation(token)` pasa un token al iterador. Para recibirlo, el parámetro del iterador lleva el atributo `[EnumeratorCancellation]`. En el ejemplo, el iterador revisa el token en cada vuelta y termina limpiamente.
+
+<Nuevo version=".NET 10" titulo="LINQ asíncrono incluido">
+  Desde .NET 10, `System.Linq.AsyncEnumerable` trae `Where`, `Select`, `Take`, `ToListAsync` y el resto de LINQ para `IAsyncEnumerable<T>`, sin instalar paquetes. Antes había que usar `System.Linq.Async`, de la comunidad.
+</Nuevo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="iae-predice"
+    ejemplo="18/iasyncenumerable"
+    explicacion="La primera secuencia entrega 5 lecturas, de 18 a 22. En la segunda, al leer 21 se cancela; el iterador ve el token en la siguiente vuelta y termina sin producir más."
+  />
+  <Opciones
+    id="iae-cual"
+    pregunta="¿Cómo se recorre un <code>IAsyncEnumerable&lt;T&gt;</code>?"
+    opciones={['<code>foreach</code>', '<code>await foreach</code>', '<code>foreach await</code>', '<code>.Result</code>']}
+    correcta={1}
+    explicacion="<code>await foreach</code> espera cada elemento de forma asíncrona."
+  />
+</Ejercicios>

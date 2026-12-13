@@ -1,0 +1,177 @@
+---
+// Novedades por versión: qué trajo cada C# (8 a 15) y cada .NET (5 a 11), con un enlace a la lección
+// donde se enseña. Una lista curada a mano: si una lección cambia de nombre, la comprobación de enlaces
+// del build lo avisa.
+import Base from '../layouts/Base.astro';
+import MenuLinea from '../components/MenuLinea.astro';
+import Apoyo from '../components/Apoyo.astro';
+import { LINEAS, tituloHtml } from '../data/temario';
+
+interface Item { t: string; r?: string }
+interface Version { v: string; anio: string; acompana: string; items: Item[] }
+
+const L = (s: string) => `/lenguaje/${s}`;
+const P = (s: string) => `/por-dentro/${s}`;
+
+const CSHARP: Version[] = [
+  { v: 'C# 15', anio: '2026', acompana: '.NET 11', items: [
+    { t: 'Uniones: `union`', r: L('uniones/declarar-una-union') },
+    { t: 'Uniones genéricas y propias sin boxing', r: L('uniones/uniones-propias-sin-boxing') },
+    { t: 'Jerarquías cerradas `closed`', r: L('herencia-e-interfaces/jerarquias-cerradas-closed') },
+    { t: 'Argumentos en collection expressions: `[with(...), ...]`', r: L('colecciones/collection-expressions') },
+    { t: 'Indexadores de extensión', r: L('extensiones/indexadores-de-extension') },
+    { t: '`break` y `continue` con etiqueta', r: L('control-de-flujo/break-y-continue') },
+  ] },
+  { v: 'C# 14', anio: '2025', acompana: '.NET 10', items: [
+    { t: 'Bloques `extension`: propiedades, operadores y miembros estáticos de extensión', r: L('extensiones/bloques-extension') },
+    { t: 'La palabra clave `field`', r: L('clases-y-objetos/campos-propiedades-y-field') },
+    { t: 'Asignación condicional `?.=`', r: L('valor-y-referencia/null-y-sus-operadores') },
+    { t: 'Modificadores (`ref`, `out`…) en lambdas sin escribir los tipos', r: L('delegados-lambdas-y-eventos/lambdas-modernas') },
+    { t: 'Conversiones implícitas a `Span<T>`', r: L('alto-rendimiento/span-t') },
+    { t: 'Constructores y eventos parciales', r: L('clases-y-objetos/clases-y-miembros-parciales') },
+  ] },
+  { v: 'C# 13', anio: '2024', acompana: '.NET 9', items: [
+    { t: '`params` con cualquier colección', r: L('metodos/opcionales-y-params') },
+    { t: 'El tipo `Lock`', r: L('concurrencia-y-paralelismo/lock-y-el-tipo-lock') },
+    { t: 'Propiedades e indexadores parciales', r: L('clases-y-objetos/clases-y-miembros-parciales') },
+    { t: '`ref struct` que implementan interfaces, y `allows ref struct`', r: L('alto-rendimiento/ref-struct-y-scoped') },
+    { t: 'La secuencia de escape `\\e`' },
+  ] },
+  { v: 'C# 12', anio: '2023', acompana: '.NET 8', items: [
+    { t: 'Collection expressions: `[1, 2, 3]` y `..`', r: L('colecciones/collection-expressions') },
+    { t: 'Constructores primarios en clases', r: L('clases-y-objetos/constructores-init-y-required') },
+    { t: 'Parámetros por defecto y `params` en lambdas', r: L('delegados-lambdas-y-eventos/lambdas-modernas') },
+    { t: 'Alias para cualquier tipo con `using`' },
+    { t: 'Inline arrays' },
+  ] },
+  { v: 'C# 11', anio: '2022', acompana: '.NET 7', items: [
+    { t: 'Raw string literals `"""`', r: L('fundamentos/texto') },
+    { t: 'Matemática genérica: `static abstract` en interfaces', r: L('genericos/generic-math') },
+    { t: 'Patrones de lista', r: L('pattern-matching/patrones-de-lista') },
+    { t: 'Miembros `required`', r: L('clases-y-objetos/constructores-init-y-required') },
+    { t: 'Tipos `file`' },
+    { t: 'Campos `ref` y `scoped`', r: L('alto-rendimiento/ref-struct-y-scoped') },
+  ] },
+  { v: 'C# 10', anio: '2021', acompana: '.NET 6', items: [
+    { t: '`global using` y `using` implícitos', r: L('antes-de-empezar/proyectos-y-la-cli') },
+    { t: 'Espacios de nombres de archivo' },
+    { t: '`record struct`', r: L('valor-y-referencia/records') },
+    { t: 'Tipo natural de las lambdas', r: L('delegados-lambdas-y-eventos/lambdas-modernas') },
+    { t: 'Patrones de propiedad extendidos: `{ A.B: 1 }`', r: L('pattern-matching/patrones-de-propiedad-y-posicionales') },
+    { t: 'Cadenas interpoladas constantes y manejadores de interpolación' },
+  ] },
+  { v: 'C# 9', anio: '2020', acompana: '.NET 5', items: [
+    { t: 'Records', r: L('valor-y-referencia/records') },
+    { t: 'Propiedades `init`', r: L('clases-y-objetos/constructores-init-y-required') },
+    { t: 'Instrucciones de nivel superior', r: L('antes-de-empezar/tu-primer-programa') },
+    { t: 'Patrones relacionales y lógicos: `and`, `or`, `not`', r: L('pattern-matching/patrones-relacionales-y-logicos') },
+    { t: '`new()` con tipo de destino', r: L('fundamentos/var-y-const') },
+    { t: 'Inicializadores de módulo, punteros a funciones y `nint`' },
+  ] },
+  { v: 'C# 8', anio: '2019', acompana: '.NET Core 3.0', items: [
+    { t: 'Referencias anulables', r: L('valor-y-referencia/referencias-anulables') },
+    { t: 'Expresión `switch`', r: L('control-de-flujo/switch') },
+    { t: 'Índices y rangos: `^1`, `1..3`', r: L('colecciones/index-y-range') },
+    { t: 'Streams asincrónicos: `IAsyncEnumerable` y `await foreach`', r: L('asincronia/iasyncenumerable') },
+    { t: '`using` sin llaves y `await using`', r: L('recursos/idisposable-y-using') },
+    { t: 'Miembros por defecto en interfaces', r: L('herencia-e-interfaces/miembros-por-defecto-en-interfaces') },
+    { t: 'Asignación `??=`', r: L('valor-y-referencia/null-y-sus-operadores') },
+  ] },
+];
+
+const DOTNET: Version[] = [
+  { v: '.NET 11', anio: '2026', acompana: 'STS · C# 15', items: [
+    { t: 'Runtime Async: `async` implementado por el runtime', r: L('asincronia/runtime-async') },
+    { t: 'Uniones en `System.Text.Json`', r: L('texto-fechas-y-datos/json-con-system-text-json') },
+    { t: 'Más SIMD y nuevas optimizaciones del JIT', r: L('alto-rendimiento/simd') },
+  ] },
+  { v: '.NET 10', anio: '2025', acompana: 'LTS · C# 14', items: [
+    { t: 'Programas de un solo archivo: `dotnet run app.cs`', r: L('antes-de-empezar/tu-primer-programa') },
+    { t: 'Soluciones en formato `.slnx`', r: L('antes-de-empezar/proyectos-y-la-cli') },
+    { t: '`LeftJoin` y `RightJoin` en LINQ', r: L('iteradores-y-linq/agrupar-unir-y-agregar') },
+    { t: 'LINQ asíncrono (`System.Linq.AsyncEnumerable`) incluido', r: L('asincronia/iasyncenumerable') },
+    { t: 'Más objetos y arreglos en la pila (escape analysis)', r: P('jit-y-aot/optimizaciones-del-jit') },
+  ] },
+  { v: '.NET 9', anio: '2024', acompana: 'STS · C# 13', items: [
+    { t: '`Task.WhenEach`', r: L('asincronia/whenall-whenany-y-wheneach') },
+    { t: 'DATAS: el GC que ajusta el tamaño del heap solo', r: P('memoria-y-gc/modos-del-gc') },
+    { t: 'Manejo de excepciones administrado, de 2 a 4 veces más rápido', r: P('el-clr/las-excepciones-por-dentro') },
+  ] },
+  { v: '.NET 8', anio: '2023', acompana: 'LTS · C# 12', items: [
+    { t: 'Colecciones frozen: `FrozenDictionary` y `FrozenSet`', r: L('colecciones/colecciones-inmutables-y-frozen') },
+    { t: 'PGO dinámico activado por defecto', r: P('jit-y-aot/tiered-compilation-y-pgo') },
+    { t: '`TimeProvider` para probar código con tiempo', r: L('texto-fechas-y-datos/fechas-y-horas') },
+  ] },
+  { v: '.NET 7', anio: '2022', acompana: 'STS · C# 11', items: [
+    { t: 'Native AOT para apps de consola', r: P('jit-y-aot/native-aot-y-trimming') },
+    { t: '`[GeneratedRegex]`', r: L('texto-fechas-y-datos/expresiones-regulares') },
+    { t: '`[LibraryImport]`', r: L('alto-rendimiento/p-invoke') },
+    { t: 'On-Stack Replacement (OSR)', r: P('jit-y-aot/tiered-compilation-y-pgo') },
+  ] },
+  { v: '.NET 6', anio: '2021', acompana: 'LTS · C# 10', items: [
+    { t: 'Generadores de código incrementales', r: L('metaprogramacion/generadores-de-codigo') },
+    { t: '`DateOnly` y `TimeOnly`', r: L('texto-fechas-y-datos/fechas-y-horas') },
+    { t: '`Parallel.ForEachAsync`', r: L('concurrencia-y-paralelismo/parallel') },
+    { t: '`PriorityQueue`' },
+    { t: 'Hot Reload y Minimal APIs' },
+  ] },
+  { v: '.NET 5', anio: '2020', acompana: 'STS · C# 9', items: [
+    { t: 'Un solo .NET: el sucesor de .NET Core 3.1 y .NET Framework 4.8', r: '/historia/la-evolucion-de-net/un-solo-net' },
+    { t: 'Publicación en un solo archivo que ya no se extrae a una carpeta temporal', r: P('el-ensamblado/el-exe-y-el-dll-el-apphost') },
+    { t: 'Generadores de código (primera versión)', r: L('metaprogramacion/generadores-de-codigo') },
+  ] },
+];
+
+const grupos = [
+  { id: 'csharp', titulo: 'C#', texto: 'El lenguaje. Cada versión llega con una versión de .NET, que es la que la activa por defecto.', versiones: CSHARP },
+  { id: 'dotnet', titulo: '.NET', texto: 'El runtime y las bibliotecas. Las versiones pares son LTS (tres años de soporte); las impares, STS (dos años).', versiones: DOTNET },
+];
+---
+<Base titulo="Novedades por versión · domina.csharp" descripcion="Qué trajo cada versión de C# (8 a 15) y de .NET (5 a 11), con un enlace a la lección donde se enseña.">
+  <MenuLinea slot="lado" l={LINEAS[0]} aqui="/novedades" />
+  <Apoyo titulo="Novedades por versión" texto="Lo nuevo de cada versión de C# y de .NET, de 2019 a hoy, con el enlace a la lección donde se explica. Para la historia completa, desde C# 1, está la línea «La evolución de .NET».">
+    <nav class="saltos" aria-label="Ir a">
+      {grupos.map((g) => g.versiones.map((v) => <a href={`#${g.id}-${v.v.replace(/[^0-9a-z]/gi, '').toLowerCase()}`}>{v.v}</a>))}
+    </nav>
+    {grupos.map((g) => (
+      <section class="grupo">
+        <h2>{g.titulo}</h2>
+        <p class="texto">{g.texto}</p>
+        <div class="versiones">
+          {g.versiones.map((v) => (
+            <article class="version" id={`${g.id}-${v.v.replace(/[^0-9a-z]/gi, '').toLowerCase()}`}>
+              <header>
+                <h3>{v.v}</h3>
+                <span class="meta">{v.anio} · {v.acompana}</span>
+              </header>
+              <ul>
+                {v.items.map((i) => (
+                  <li>{i.r ? <a href={i.r} set:html={tituloHtml(i.t)} /> : <span set:html={tituloHtml(i.t)} />}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </Apoyo>
+</Base>
+
+<style>
+  .saltos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; max-width: 1100px; }
+  .saltos a { font: 500 .8rem var(--mono); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--borde); color: var(--texto-2); text-decoration: none; }
+  .saltos a:hover { border-color: var(--acento); color: var(--acento); }
+  .grupo { margin-bottom: 36px; }
+  .grupo h2 { margin: 0 0 4px; }
+  .texto { color: var(--texto-2); max-width: 70ch; margin: 0 0 16px; }
+  .versiones { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); max-width: 1100px; }
+  .version { padding: 16px 18px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--superficie); scroll-margin-top: 80px; }
+  .version header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; border-bottom: 1px dashed var(--borde); padding-bottom: 8px; }
+  .version h3 { margin: 0; font: 700 1.15rem var(--titulo); color: var(--acento); }
+  .meta { font: 400 .75rem var(--mono); color: var(--texto-3); text-align: right; }
+  .version ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .version li { color: var(--texto-2); font-size: .92rem; line-height: 1.45; }
+  .version li::marker { color: var(--texto-3); }
+  .version a { color: var(--texto); }
+  .version a:hover { color: var(--acento); }
+</style>

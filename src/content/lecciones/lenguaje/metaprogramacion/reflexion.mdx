@@ -1,0 +1,51 @@
+---
+titulo: Reflexión
+linea: lenguaje
+seccion: metaprogramacion
+tema: reflexion
+minutos: 10
+resumen: 'Un programa que se examina a sí mismo: Type, GetProperties, GetMethods, leer y escribir propiedades por nombre, invocar métodos, crear objetos con Activator, y su costo en rendimiento y en Native AOT.'
+intro: 'Normalmente, el código conoce los tipos con los que trabaja. Con <b>reflexión</b>, un programa puede preguntar mientras corre: ¿qué propiedades tiene este objeto?, ¿qué métodos?, y usarlos por su nombre. Así funcionan los serializadores, los ORM y los frameworks de pruebas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="21/reflexion" />
+
+- **`Type`** describe un tipo. Se obtiene con `typeof(Producto)` o con `objeto.GetType()`.
+- **`GetProperties()`, `GetMethods()`, `GetFields()`** devuelven sus miembros como objetos (`PropertyInfo`, `MethodInfo`…). Los `BindingFlags` filtran: públicos, de instancia, declarados en el tipo y no heredados.
+- **`GetValue` / `SetValue`** leen y escriben una propiedad de un objeto concreto.
+- **`Invoke`** llama a un método, pasándole los argumentos como un arreglo.
+- **`Activator.CreateInstance(tipo)`** crea un objeto sin escribir `new`.
+
+`JsonSerializer` hace exactamente esto: recorre las propiedades de tu objeto y lee cada valor.
+
+<BajoElCapo titulo="De dónde sale la información" mas="/por-dentro/el-ensamblado/que-hay-dentro-de-un-dll" masTitulo="Qué hay dentro de un .dll">
+  Cada ensamblado guarda **metadatos**: tablas con cada tipo, campo, método y parámetro. La reflexión lee esas tablas. Por eso puedes inspeccionar un `.dll` que no escribiste, y por eso el IL nunca pierde los nombres.
+</BajoElCapo>
+
+<Nota titulo="El costo" tipo="cuidado">
+  - **Es lenta**: `GetValue` o `Invoke` son decenas de veces más lentos que una llamada directa. Si lo haces mucho, guarda los `PropertyInfo` en caché o genera delegados.
+  - **Rompe el tipado**: un nombre mal escrito en `GetProperty("Preico")` devuelve `null` al ejecutar, no un error al compilar.
+  - **Choca con Native AOT y el *trimming***: si nada usa una propiedad directamente, el compilador puede quitarla, y la reflexión no la encuentra. Por eso .NET mueve cada vez más trabajo a generadores de código.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="ref-predice"
+    ejemplo="21/reflexion"
+    explicacion="La reflexión lista las dos propiedades y el único método propio. <code>SetValue</code> pone el precio en 15, y el descuento del 10 % invocado por reflexión lo deja en 13.5."
+  />
+  <Laboratorio
+    id="ref-lab"
+    ejemplo="21/lab-imprimir"
+    enunciado="Con reflexión, escribe <code>Describir</code> para que devuelva «Tipo &#123; Prop = valor, … &#125;» con las propiedades públicas de cualquier objeto."
+    explicacion="<code>GetType().GetProperties()</code> da las propiedades, y <code>GetValue(obj)</code> el valor de cada una. Es, en pequeño, lo que hace el <code>ToString</code> de un record."
+    pistas={['<code>obj.GetType().GetProperties().Select(p =&gt; $&quot;{p.Name} = {p.GetValue(obj)}&quot;)</code>', 'Para escribir llaves en un string interpolado, se duplican: <code>{{</code> y <code>}}</code>.']}
+  />
+</Ejercicios>

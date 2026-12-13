@@ -1,0 +1,2 @@
+string[] palabras = ["roma", "amor", "perro", "mora", "ramo", "porre", "gato"];
+// Agrupa los anagramas y escribe cada grupo separado por comas, en el orden en que aparece su primera palabra.

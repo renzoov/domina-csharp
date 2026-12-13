@@ -1,0 +1,60 @@
+---
+titulo: ¿Qué hay dentro de un .dll?
+linea: por-dentro
+seccion: el-ensamblado
+tema: que-hay-dentro-de-un-dll
+minutos: 9
+resumen: 'La anatomía de un ensamblado: el formato PE, el encabezado CLI, las tablas de metadatos (TypeDef, MethodDef, AssemblyRef, MemberRef), los heaps de strings, el manifiesto y el IL, leídos con System.Reflection.Metadata.'
+intro: 'Un <code>.dll</code> de .NET no tiene código máquina. Tiene IL y una descripción completísima de sí mismo: cada tipo, cada método, cada parámetro, cada string de tu código y cada ensamblado del que depende. A ese conjunto se le llama <b>ensamblado</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Las capas
+
+| Capa | Qué contiene |
+|---|---|
+| **Encabezado PE** | El formato de ejecutable de Windows. Empieza con los bytes `MZ` (las iniciales de Mark Zbikowski, de MS-DOS). .NET lo usa en todas las plataformas |
+| **Encabezado CLI** | Marca el archivo como .NET y dice dónde están los metadatos y el punto de entrada |
+| **Metadatos** | Tablas que describen todo lo que define y usa el ensamblado |
+| **IL** | Los cuerpos de los métodos |
+| **Recursos** | Archivos incrustados (imágenes, textos traducidos) |
+
+## Leer los metadatos
+
+<Ejemplo id="25/metadatos" />
+
+Este programa lee **sus propios** metadatos con `System.Reflection.Metadata`:
+
+- **TypeDef**: los tipos que define, con sus métodos (**MethodDef**). Aparecen `Program` (con `<Main>$`, el programa de nivel superior) y `Pedido`, con su constructor `.ctor`.
+- **AssemblyRef**: los ensamblados de los que depende, con su versión. Cada `using` que usaste de verdad termina aquí.
+- **#US** (*user strings*): cada literal de texto de tu código, en UTF-16.
+
+Hay más tablas: **MemberRef** (métodos de otros ensamblados que llamas, como `Console.WriteLine`), **TypeRef**, **Field**, **Param**, **CustomAttribute**… Unas 45 en total, definidas en el estándar ECMA-335.
+
+<BajoElCapo titulo="El manifiesto">
+  El ensamblado se identifica por su nombre, versión, cultura y, opcionalmente, una clave pública: su **identidad**. Esa información está en la tabla Assembly, el **manifiesto**. Cuando otro ensamblado lo referencia, guarda esa identidad en su AssemblyRef, y el runtime la usa para encontrarlo al ejecutar.
+</BajoElCapo>
+
+<Nota titulo="Herramientas">
+  Para mirar un `.dll` de verdad: **ILSpy** (gratis, de código abierto), **dotPeek** de JetBrains, o `dotnet ildasm`. Muestran las tablas, el IL e incluso reconstruyen el C#, porque los metadatos conservan casi todos los nombres.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="dll-predice"
+    ejemplo="25/metadatos"
+    explicacion="El ensamblado de este sitio se llama «Alumno». Define <code>Program</code> y <code>Pedido</code>, depende de los ensamblados que usó, y guarda cada literal de texto en el heap #US."
+  />
+  <Opciones
+    id="dll-nombres"
+    pregunta="¿Por qué herramientas como ILSpy pueden reconstruir un C# muy parecido al original a partir de un .dll?"
+    opciones={['Porque el .dll incluye el código fuente', 'Porque los metadatos guardan los nombres de tipos, métodos y parámetros, y el IL es de alto nivel', 'Porque usan inteligencia artificial', 'No pueden']}
+    correcta={1}
+    explicacion="Solo se pierden los nombres de las variables locales (que están en el PDB) y algunos detalles de sintaxis."
+  />
+</Ejercicios>

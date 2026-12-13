@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- Roslyn + runtime de .NET compilados a WebAssembly.
+       Expone Compilador.Ejecutar(codigo) a JavaScript con [JSExport]. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Con datos de cultura (ICU): fechas, números y moneda en español. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Mensajes de excepción completos, no solo su clave interna. -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+    <!-- El código del alumno se carga por reflexión: si se recorta el framework,
+         desaparecen tipos que el alumno puede usar (List<T>, LINQ...). -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <WasmEnableWebcil>true</WasmEnableWebcil>
+    <CompressionEnabled>true</CompressionEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Comun/EcoLector.cs" Link="EcoLector.cs" />
+  </ItemGroup>
+</Project>

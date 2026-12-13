@@ -1,0 +1,50 @@
+---
+titulo: Hilos y el thread pool
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: hilos-y-el-thread-pool
+minutos: 9
+resumen: 'Qué es un hilo, crear uno con Thread, Start y Join, por qué crear hilos es caro, y el thread pool: los hilos reutilizables que usan Task.Run, los temporizadores y las continuaciones de await.'
+intro: 'Un <b>hilo</b> es una secuencia de instrucciones que el sistema operativo ejecuta. Un programa empieza con uno, el principal. Con varios, puede hacer varias cosas a la vez de verdad, en distintos núcleos del procesador.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Nota titulo="Ejemplos con hilos reales">
+  Este sitio ejecuta C# en tu navegador con WebAssembly, que usa un solo hilo. Los ejemplos que dependen de varios hilos muestran la salida de una ejecución real en .NET y no tienen botón de editar.
+</Nota>
+
+<Ejemplo id="19/hilos" fijo />
+
+- `new Thread(…)` crea un hilo con el código que va a ejecutar; `Start()` lo arranca.
+- Desde ahí, los dos hilos avanzan **a la vez**, y el sistema operativo decide quién corre en cada momento. El orden exacto de las líneas puede cambiar de una ejecución a otra.
+- `Join()` espera a que el hilo termine.
+
+## El thread pool
+
+Crear un hilo es caro: el sistema operativo le reserva una pila (1 MB por defecto) y estructuras propias. Para trabajos cortos, .NET mantiene un **thread pool**: un grupo de hilos ya creados que se reutilizan.
+
+<Ejemplo id="19/thread-pool" fijo />
+
+`Task.Run`, las continuaciones de `await` (en consola y servidores), los temporizadores y `Parallel` usan el pool. El pool ajusta solo la cantidad de hilos según la carga.
+
+<Nota titulo="Hoy, casi nunca new Thread">
+  En código moderno se usa `Task.Run` para trabajo de CPU y `async`/`await` para esperas. `new Thread` queda para casos especiales: un hilo que vive todo el programa, o uno con prioridad o configuración propia.
+</Nota>
+
+<BajoElCapo titulo="Bloquear un hilo del pool">
+  Si llenas el pool de tareas que bloquean (`Thread.Sleep`, `.Result`), no quedan hilos libres y el pool tiene que crear más, despacio, uno cada medio segundo aproximadamente. A eso se le llama *thread pool starvation*, y es una causa clásica de servidores lentos. Por eso, en código asíncrono, `await` en lugar de bloquear.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="hp-pool"
+    pregunta="¿Por qué existe el thread pool?"
+    opciones={['Para que los hilos sean más rápidos', 'Porque crear y destruir hilos es caro, y reutilizarlos ahorra ese costo en trabajos cortos', 'Para tener un solo hilo', 'Para evitar las excepciones']}
+    correcta={1}
+    explicacion="Un hilo del pool ya existe: tomarlo para una tarea corta es mucho más barato que crear uno nuevo."
+  />
+</Ejercicios>

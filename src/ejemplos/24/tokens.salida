@@ -1,0 +1,8 @@
+PalabraClave   «int»
+Identificador  «total»
+Símbolo        «=»
+Identificador  «precio»
+Símbolo        «*»
+Número         «2»
+Símbolo        «;»
+Comentario     «// doble»

@@ -1,0 +1,91 @@
+---
+titulo: De `Program.cs` a la CPU
+linea: por-dentro
+seccion: el-viaje-completo
+tema: de-program-cs-a-la-cpu
+minutos: 12
+resumen: 'El recorrido completo de un programa de C#: Roslyn lo compila a IL dentro de un .dll, el host arranca el runtime, el CLR carga el ensamblado, el JIT traduce el IL a código máquina y la CPU lo ejecuta.'
+intro: 'Tu procesador no entiende C#. Entre el archivo que escribes y las instrucciones que ejecuta la CPU hay dos traducciones y cuatro programas que se pasan el trabajo. Sigue el viaje de un programa de dos líneas, paso a paso.'
+version: .NET 11
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import ViajeCodigo from '../../../../components/ViajeCodigo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<ViajeCodigo />
+
+Pulsa **Siguiente** para avanzar o **Todo el viaje** para verlo de corrido. También puedes usar las flechas del teclado.
+
+## Dos compilaciones, no una
+
+En C# compilas una vez en tu máquina, y el resultado se vuelve a compilar en la máquina de quien lo ejecuta:
+
+1. **Roslyn**, el compilador de C#, traduce tu código a **IL** (*Intermediate Language*, lenguaje intermedio) y lo guarda en un archivo `.dll` junto con los **metadatos**: la descripción de cada tipo y método.
+2. Al ejecutar, el **JIT** (*Just-In-Time*, «justo a tiempo») traduce el IL al **código máquina** del procesador que tiene delante, método por método, la primera vez que se usa cada uno.
+
+<Ejemplo id="23/sumar" />
+
+<Analogia titulo="Una partitura">
+  El IL es como una partitura: la misma hoja sirve para un piano o una guitarra. El JIT es el músico que la toca en el instrumento que tiene, sea un procesador x64 de escritorio o el Arm64 de un Mac.
+  <Fragment slot="rompe">
+    Un músico interpreta en el momento, cada vez. El JIT traduce cada método **una sola vez** y guarda el resultado: las llamadas siguientes van directo al código máquina, sin volver a traducir.
+  </Fragment>
+</Analogia>
+
+## Los cuatro programas del viaje
+
+| Pieza | Qué hace | Cuándo |
+|---|---|---|
+| **Roslyn** | Compila C# a IL y metadatos | Al compilar (`dotnet build`) |
+| **El host** (`dotnet`) | Lee la configuración y arranca el runtime correcto | Al empezar a ejecutar |
+| **El CLR** | Carga el ensamblado, prepara los tipos, administra la memoria | Durante toda la ejecución |
+| **El JIT** | Traduce cada método de IL a código máquina | La primera vez que se llama cada método |
+
+## ¿Por qué no compilar directo a código máquina?
+
+- **Portabilidad**: el mismo `App.dll` funciona en Windows, Linux y macOS, en Intel y en Arm. Se distribuye una sola versión.
+- **Conocer la máquina real**: el JIT sabe exactamente qué procesador tiene delante y puede usar sus instrucciones más nuevas (como las vectoriales AVX-512), cosa que un compilador previo no puede asumir.
+- **Optimizar con datos reales**: el JIT puede volver a compilar un método muy usado con información de cómo se usa de verdad. Lo verás en la sección 27.
+
+El precio es el arranque: la primera llamada a cada método paga la traducción.
+
+<BajoElCapo titulo="El JIT compila dos veces" mas="/por-dentro/el-viaje-completo/compilado-interpretado-y-maquina-virtual" masTitulo="Compilado, interpretado y máquina virtual">
+  Para arrancar rápido, el JIT primero compila cada método sin optimizar (**Tier 0**). Si un método se llama muchas veces (30, por defecto), lo recompila optimizado (**Tier 1**) usando lo que aprendió mientras se ejecutaba: qué tipos llegaron de verdad, qué ramas se tomaron. Esto se llama **PGO dinámico** y está activado desde .NET 8.
+</BajoElCapo>
+
+<Nuevo version=".NET 7 en adelante" titulo="Otra ruta: Native AOT">
+  Con **Native AOT** (*Ahead-Of-Time*), la traducción a código máquina se hace al publicar, no al ejecutar. Te llevas un ejecutable listo, que arranca al instante y no necesita el runtime instalado, pero que solo sirve para un sistema operativo y un procesador, y no permite generar código en tiempo de ejecución.
+</Nuevo>
+
+<Nota titulo="¿Y en este sitio?">
+  El editor de este sitio hace el mismo viaje dentro de tu navegador: Roslyn compila tu código a IL y un runtime de .NET compilado a **WebAssembly** lo ejecuta. En WebAssembly no hay JIT a código máquina nativo: el IL se interpreta, o se compila antes a WebAssembly. Por eso aquí ejecutar es más lento que en tu computadora.
+</Nota>
+
+<Ejercicios>
+  <Ordena
+    id="viaje-orden"
+    pregunta="Ordena las paradas del viaje de tu código."
+    elementos={['<code>Program.cs</code> (texto C#)', 'Roslyn', '<code>App.dll</code> (IL y metadatos)', 'El host <code>dotnet</code>', 'El CLR', 'El JIT', 'La CPU']}
+    explicacion="Texto, compilador, ensamblado, host, runtime, JIT y procesador: el mismo orden que recorre el paquete en el diagrama."
+  />
+  <Opciones
+    id="viaje-il"
+    pregunta="¿Qué contiene <code>App.dll</code> después de <code>dotnet build</code>?"
+    opciones={['Código máquina x64 listo para ejecutar', 'IL y metadatos', 'El código C# original, comprimido', 'El runtime de .NET']}
+    correcta={1}
+    explicacion="Roslyn genera IL, que no depende de ningún procesador, más los metadatos que describen los tipos. El código máquina lo genera el JIT al ejecutar."
+  />
+  <Opciones
+    id="viaje-jit"
+    pregunta="Un método se llama mil veces durante la ejecución. ¿Cuántas veces lo traduce el JIT, como mucho, en condiciones normales?"
+    opciones={['Mil', 'Una', 'Dos: primero sin optimizar y después optimizado', 'Ninguna']}
+    correcta={2}
+    explicacion="Con la compilación por niveles, el JIT lo traduce rápido la primera vez (Tier 0) y, como se usa mucho, lo vuelve a traducir optimizado (Tier 1). Las demás llamadas usan el código ya generado."
+  />
+</Ejercicios>

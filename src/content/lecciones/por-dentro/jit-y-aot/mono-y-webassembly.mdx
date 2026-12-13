@@ -1,0 +1,67 @@
+---
+titulo: Mono y WebAssembly
+linea: por-dentro
+seccion: jit-y-aot
+tema: mono-y-webassembly
+minutos: 8
+resumen: 'El otro runtime de .NET: Mono, su historia, por qué .NET lo usa para WebAssembly, Android e iOS, cómo ejecuta IL en el navegador (intérprete y AOT a WebAssembly), y cómo funciona el compilador de este sitio.'
+intro: 'Todo lo que viste en esta línea es de CoreCLR. Pero cuando aprietas «Editar y ejecutar» en este sitio, tu código no corre en CoreCLR: corre en <b>Mono</b>, el otro runtime de .NET, compilado a WebAssembly dentro de tu navegador.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="27/donde-corro" />
+
+La salida de arriba es la del verificador, que corre en CoreCLR sobre Windows. **Ejecútalo tú** con «Editar y ejecutar»: vas a ver otro sistema (`Browser`), otra arquitectura (`Wasm`), y que no hay JIT.
+
+## Mono
+
+Mono nació en 2004 como una implementación libre de .NET para Linux (la historia está en la línea «La evolución de .NET»). Es más pequeño y portable que CoreCLR, y por eso terminó siendo el runtime de Xamarin, de Unity y hoy de .NET en:
+
+- **WebAssembly** (Blazor, y este sitio).
+- **Android e iOS** (.NET MAUI). iOS no permite generar código al ejecutar, así que ahí se compila todo antes (AOT).
+
+Desde .NET 5, Mono y CoreCLR viven en el mismo repositorio y comparten la biblioteca de clases: el mismo `List<T>`, el mismo LINQ, el mismo `System.Text.Json`. Lo que cambia es la máquina que ejecuta el IL.
+
+## .NET en el navegador
+
+WebAssembly (Wasm) es un formato binario que los navegadores ejecutan de forma segura y casi a velocidad nativa. Mono está compilado a Wasm, y ejecuta tu IL de dos formas:
+
+- **Intérprete**: lee el IL y lo ejecuta instrucción por instrucción. Es lo que usa este sitio: no hay que compilar nada a Wasm al publicar, y permite cargar código nuevo (el tuyo) al vuelo.
+- **AOT a WebAssembly**: al publicar, el IL se compila a Wasm. Más rápido, pero los archivos son más grandes y no se puede cargar código nuevo al ejecutar.
+
+## Cómo funciona este sitio
+
+1. Tu navegador descarga el runtime de Mono en Wasm, la biblioteca de clases y **Roslyn** (que también es un ensamblado de .NET).
+2. Al ejecutar, Roslyn compila tu código **en el navegador** a un ensamblado en memoria.
+3. El runtime carga ese ensamblado y el intérprete lo ejecuta, en un Web Worker para no congelar la página.
+
+Todo pasa en tu máquina: tu código nunca se envía a un servidor.
+
+<BajoElCapo titulo="Las diferencias que notaste">
+  A lo largo del sitio aparecieron algunas: los ejemplos con varios hilos se muestran fijos (el Wasm de este sitio tiene un solo hilo), los que miden memoria también (Mono tiene su propio recolector, SGen), los generadores de código no corren en el compilador del navegador, y no se puede ver el ensamblador del JIT, porque no hay JIT.
+</BajoElCapo>
+
+<Nota titulo="Blazor">
+  Blazor WebAssembly usa esta misma tecnología para aplicaciones web enteras escritas en C#, sin JavaScript. Se verá en domina-net.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="mono-navegador"
+    pregunta="Cuando ejecutas un ejemplo en este sitio, ¿dónde se compila tu código C#?"
+    opciones={['En un servidor de Microsoft', 'En tu navegador, con Roslyn corriendo sobre WebAssembly', 'En el servidor del sitio', 'No se compila: se interpreta el C#']}
+    correcta={1}
+    explicacion="Roslyn corre en el navegador y produce un ensamblado en memoria, que después ejecuta Mono."
+  />
+  <Opciones
+    id="mono-ios"
+    pregunta="¿Por qué en iOS .NET compila todo antes (AOT) en lugar de usar el JIT?"
+    opciones={['Por rendimiento', 'Porque iOS no permite que las apps generen código ejecutable al correr', 'Porque Mono no tiene JIT', 'Por el tamaño']}
+    correcta={1}
+    explicacion="Es una restricción de seguridad de Apple: la memoria no puede ser escribible y ejecutable a la vez."
+  />
+</Ejercicios>

@@ -1,0 +1,2 @@
+Excepción no controlada: System.Runtime.CompilerServices.SwitchExpressionException: Non-exhaustive switch expression failed to match its input.
+Unmatched value was Mascota.

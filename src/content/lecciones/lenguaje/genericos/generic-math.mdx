@@ -1,0 +1,48 @@
+---
+titulo: Generic math
+linea: lenguaje
+seccion: genericos
+tema: generic-math
+minutos: 9
+resumen: 'Escribir un solo método numérico que funcione con int, double, decimal o cualquier tipo numérico: INumber<T>, miembros static abstract en interfaces, operadores genéricos, y tus propios tipos con operadores.'
+intro: 'Durante 17 años, sumar una lista de números genérica fue imposible en C#: no había forma de decir «T tiene un operador +». Había que escribir <code>Sumar(int[])</code>, <code>Sumar(double[])</code>, <code>Sumar(decimal[])</code>… Desde C# 11, una interfaz puede exigir operadores.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="11/generic-math" />
+
+`where T : INumber<T>` exige que `T` sea un número. A cambio, dentro del método puedes usar `+`, `T.Zero`, comparaciones y conversiones como `double.CreateChecked`. Todos los tipos numéricos de .NET implementan `INumber<T>` desde .NET 7.
+
+## Cómo funciona: `static abstract`
+
+<Ejemplo id="11/static-abstract" />
+
+Una interfaz puede declarar miembros **`static abstract`**: no métodos que tenga cada objeto, sino operadores y propiedades que tiene que tener **el tipo**. `ISumable<T>` exige un `Cero` y un operador `+`. Tus propios tipos (aquí, un color y un vector) pueden implementarla y funcionar con el mismo método genérico.
+
+<Nuevo version="C# 11 y .NET 7" titulo="Matemática genérica">
+  Los miembros `static abstract` en interfaces llegaron en C# 11, y .NET 7 los usó para definir `INumber<T>`, `IAdditionOperators<,,>` y decenas de interfaces más que describen qué operaciones tiene cada tipo numérico.
+</Nuevo>
+
+<BajoElCapo titulo="Sin costo al ejecutar">
+  Como los tipos numéricos son structs, el JIT genera una versión del método para cada uno. En `Sumar<int>`, `total += v` se compila a una suma de enteros, exactamente como si hubieras escrito el método a mano para `int`. La generalidad no cuesta nada al ejecutar.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="gm-predice"
+    ejemplo="11/generic-math"
+    explicacion="El mismo método suma enteros, <code>double</code> y <code>decimal</code>. Con <code>decimal</code>, 0.1 + 0.2 da exactamente 0.3. El promedio convierte la suma a <code>double</code> y divide: 61 / 3."
+  />
+  <Opciones
+    id="gm-static"
+    pregunta="¿Qué permite un miembro <code>static abstract</code> en una interfaz?"
+    opciones={['Tener campos estáticos', 'Exigir que el tipo que la implementa tenga un operador o un miembro estático, y usarlo en código genérico', 'Crear objetos de la interfaz', 'Nada nuevo']}
+    correcta={1}
+    explicacion="Así se puede escribir <code>T.Zero</code> o <code>a + b</code> con un <code>T</code> genérico: cada tipo aporta su implementación."
+  />
+</Ejercicios>

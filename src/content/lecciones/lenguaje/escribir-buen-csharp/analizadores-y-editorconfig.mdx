@@ -1,0 +1,66 @@
+---
+titulo: Analizadores y `.editorconfig`
+linea: lenguaje
+seccion: escribir-buen-csharp
+tema: analizadores-y-editorconfig
+minutos: 7
+resumen: 'Hacer cumplir el estilo y las buenas prácticas automáticamente: el archivo .editorconfig, severidades de reglas IDE y CA, AnalysisLevel, TreatWarningsAsErrors y dotnet format.'
+intro: 'Revisar a mano que todos usen las mismas convenciones es tedioso y genera discusiones. Mejor que lo haga el compilador: un archivo <code>.editorconfig</code> en la raíz del proyecto le dice qué reglas aplicar y con qué severidad.'
+---
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## `.editorconfig`
+
+```ini
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# Estilo
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_style_prefer_collection_expression = true:suggestion
+
+# Calidad (analizadores CA)
+dotnet_diagnostic.CA1822.severity = suggestion   # métodos que podrían ser static
+dotnet_diagnostic.CA2007.severity = none         # ConfigureAwait: no hace falta en una app
+dotnet_diagnostic.CA1848.severity = warning      # logging de alto rendimiento
+```
+
+Cada regla tiene una **severidad**: `none`, `silent`, `suggestion` (puntos grises), `warning` (verde) o `error` (rojo, no compila). Visual Studio, Rider y VS Code (con C# Dev Kit) leen el mismo archivo, así que todo el equipo ve lo mismo.
+
+## En el proyecto
+
+```xml
+<PropertyGroup>
+  <AnalysisLevel>latest-recommended</AnalysisLevel>      <!-- qué conjunto de reglas CA activar -->
+  <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild> <!-- reglas IDE también al compilar -->
+  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>    <!-- una advertencia rompe la compilación -->
+  <Nullable>enable</Nullable>
+</PropertyGroup>
+```
+
+## Arreglar todo de una vez
+
+```bash
+dotnet format            # aplica el estilo del .editorconfig a toda la solución
+dotnet format --verify-no-changes   # en CI: falla si alguien no formateó
+```
+
+<Nota titulo="Empieza suave">
+  En un proyecto existente, activar todo como error genera cientos de errores de golpe. Empieza con `suggestion`, arregla por partes, y sube la severidad de las reglas que importan. En un proyecto nuevo, sí conviene empezar estricto: `Nullable` y `TreatWarningsAsErrors` desde el primer día.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="ec-sev"
+    pregunta="Quieres que una regla rompa la compilación si no se cumple. ¿Qué severidad le pones?"
+    opciones={['<code>suggestion</code>', '<code>warning</code>', '<code>error</code>', '<code>silent</code>']}
+    correcta={2}
+    explicacion="Con <code>error</code>, el código que no cumple no compila. Con <code>TreatWarningsAsErrors</code>, también las advertencias."
+  />
+</Ejercicios>

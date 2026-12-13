@@ -1,0 +1,87 @@
+---
+titulo: La pila y el heap
+linea: por-dentro
+seccion: memoria-y-gc
+tema: pila-y-heap
+minutos: 12
+resumen: 'Las dos zonas de memoria de un programa .NET: la pila, rápida y ordenada, que se libera sola al terminar cada método, y el heap administrado, donde viven los objetos hasta que el recolector de basura los reclama. Tipos por valor y por referencia.'
+intro: 'Cuando escribes <code>int x = 5</code> y cuando escribes <code>new Cliente()</code>, los datos terminan en lugares distintos de la memoria, que se administran de formas muy distintas. Saber cuál es cuál explica por qué una copia a veces cambia el original y a veces no.'
+---
+import PilaHeap from '../../../../components/anim/PilaHeap.astro';
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## La pila
+
+Cada hilo tiene una **pila** (*stack*): una zona de memoria donde cada llamada a un método apila un **marco** con sus parámetros, sus variables locales y la dirección a la que hay que volver. Cuando el método termina, el marco se descarta de un saque, moviendo un solo registro de la CPU (`rsp`). No hay que buscar nada ni limpiar nada: es la memoria más barata que existe.
+
+Su límite es el tamaño: alrededor de 1 MB por hilo en Windows. Y lo que está en la pila vive exactamente lo que dura el método.
+
+## El heap administrado
+
+Los objetos que creas con `new` viven en el **heap** (montículo): una zona grande que no sigue el orden de las llamadas. Un objeto puede crearse en un método y seguir existiendo mucho después de que ese método terminó, mientras alguien lo use. De liberarlo se encarga el **recolector de basura** (GC), que verás en esta sección.
+
+## Tipos por valor y por referencia
+
+<PilaHeap />
+
+<Ejemplo id="28/valor-referencia" />
+
+- **Tipos por valor** (`int`, `double`, `bool`, `char`, las `struct` y los `enum`): la variable **contiene** el dato. Asignar copia el dato.
+- **Tipos por referencia** (`string`, los arreglos, las `class`, los `record`): el objeto vive en el heap y la variable contiene una **referencia**, la dirección del objeto. Asignar copia la dirección, no el objeto: después hay dos variables que apuntan al mismo lugar.
+
+<Ejemplo id="28/struct-vs-class" />
+
+Las dos declaraciones son casi iguales; solo cambia `struct` por `class`. Con la estructura, `s2` es una copia independiente. Con la clase, `c1` y `c2` son dos flechas al mismo objeto.
+
+<Analogia titulo="Una nota y una dirección">
+  Un tipo por valor es una nota con el número escrito: si la fotocopias, cada uno tiene su número. Un tipo por referencia es una nota con la dirección de una casa: si la fotocopias, hay dos notas, pero una sola casa. Quien pinte la casa, la pinta para los dos.
+  <Fragment slot="rompe">
+    Una casa no desaparece cuando se pierden todas las notas con su dirección. Un objeto, sí: cuando nadie tiene ya su referencia, el GC puede reclamar su memoria.
+  </Fragment>
+</Analogia>
+
+## «Los tipos por valor van en la pila»: casi
+
+Es la regla que más se repite, y no es exacta. Un tipo por valor vive **donde vive su contenedor**:
+
+- Una variable local `int` está en la pila (o directamente en un registro de la CPU).
+- Un campo `int` de una clase está dentro del objeto, en el heap.
+- Los elementos de un `int[]` están en el heap, dentro del arreglo.
+
+Lo correcto es pensar en **cómo se copian** (por valor o por referencia), no en dónde viven.
+
+<Nota titulo="Boxing">
+  Cuando un tipo por valor se guarda en una variable `object` (por ejemplo, `object o = 42;`), el runtime crea una «caja» en el heap y copia el valor adentro. Eso se llama *boxing*, y cada vez cuesta una asignación. Lo verás en detalle en la sección 8.
+</Nota>
+
+<BajoElCapo titulo="El JIT puede llevar objetos a la pila" mas="/por-dentro/memoria-y-gc/asignar-un-objeto" masTitulo="Asignar un objeto">
+  Desde .NET 9 y .NET 10, el JIT hace *escape analysis*: si demuestra que un objeto creado con `new` nunca sale del método (no se guarda en un campo, no se devuelve, no se pasa a quien pueda guardarlo), puede crearlo en la pila en vez del heap. Para tu código no cambia nada, pero ese objeto no le da trabajo al GC.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="pila-predice"
+    ejemplo="28/valor-referencia"
+    explicacion="Con <code>int</code> se copia el número: cambiar <code>b</code> no toca <code>a</code>. Con el arreglo se copia la referencia: <code>x</code> e <code>y</code> son el mismo arreglo, así que el cambio se ve por los dos nombres, y <code>ReferenceEquals</code> lo confirma."
+  />
+  <Opciones
+    id="pila-tipo"
+    pregunta="¿Cuál de estos es un tipo por referencia?"
+    opciones={['<code>int</code>', '<code>decimal</code>', '<code>string</code>', '<code>bool</code>']}
+    correcta={2}
+    explicacion="<code>string</code> es una clase: sus objetos viven en el heap. Se comporta como si fuera por valor porque es inmutable, pero asignar un texto copia la referencia."
+  />
+  <Opciones
+    id="pila-vida"
+    pregunta="Un método crea una lista con <code>new List&lt;int&gt;()</code>, la guarda en un campo estático y termina. ¿Qué pasa con la lista?"
+    opciones={['Se borra al terminar el método, con el marco de la pila', 'Sigue viva en el heap, porque el campo estático la referencia', 'Se copia a la pila del método que llamó', 'Queda corrupta']}
+    correcta={1}
+    explicacion="Lo que se descarta con el marco es la variable local, es decir, la referencia. El objeto vive en el heap mientras algo lo referencie, y un campo estático lo referencia durante todo el programa."
+  />
+</Ejercicios>

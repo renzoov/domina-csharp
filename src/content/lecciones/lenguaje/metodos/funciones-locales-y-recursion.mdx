@@ -1,0 +1,84 @@
+---
+titulo: Funciones locales y recursión
+linea: lenguaje
+seccion: metodos
+tema: funciones-locales-y-recursion
+minutos: 11
+resumen: 'Métodos declarados dentro de otros métodos (funciones locales y static), y métodos que se llaman a sí mismos: caso base, caso recursivo, cómo crece la pila y cuándo conviene un bucle.'
+intro: 'Un método puede tener sus propios métodos de ayuda adentro, invisibles para el resto del programa. Y un método puede llamarse a sí mismo para resolver un problema partiéndolo en versiones más chicas del mismo problema: eso es la <b>recursión</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Funciones locales
+
+<Ejemplo id="3/funcion-local" />
+
+`Aprobo` está declarada **dentro** de `Informe`: solo se puede usar ahí. Es útil para un paso de ayuda que no le importa a nadie más. Se puede declarar después del `return`, al final, para que el código principal se lea primero.
+
+Con `static`, la función local no puede usar las variables del método que la contiene: todo lo que necesita le llega por parámetros. Eso la hace más fácil de entender y evita capturas accidentales (lo verás con las lambdas, en la sección 12).
+
+Los métodos que escribiste en las lecciones anteriores, al lado de las instrucciones de nivel superior, son justamente funciones locales del `Main` que genera el compilador.
+
+## Recursión: un método que se llama a sí mismo
+
+<Ejemplo id="3/recursion" />
+
+El factorial de 5 es 5 × 4 × 3 × 2 × 1. Pero también es **5 × factorial de 4**. Esa es la idea: definir el problema en términos de una versión más chica de sí mismo. Toda recursión necesita dos partes:
+
+1. **El caso base**: un caso tan simple que se responde directo, sin volver a llamar (`n <= 1` devuelve 1). Es lo que detiene la recursión.
+2. **El caso recursivo**: la llamada con un problema más chico, que se acerca al caso base (`Factorial(n - 1)`).
+
+## Lo que pasa en cada llamada
+
+<Ejemplo id="3/recursion-traza" />
+
+Cada llamada queda **en pausa** esperando a que termine la que hizo. Las llamadas se apilan (3, 2, 1, 0) y después se van resolviendo al revés (0, 1, 2, 3). Esa pila de llamadas pendientes existe de verdad en la memoria.
+
+<Analogia titulo="Muñecas rusas">
+  Abrir una muñeca rusa para encontrar otra más chica adentro, y otra, hasta la última, que ya no se abre: ese es el caso base. Después las vuelves a cerrar en orden inverso.
+  <Fragment slot="rompe">
+    Las muñecas se acaban solas. Una recursión sin caso base (o que no se acerca a él) sigue llamando hasta llenar la pila, y el programa se cae con `StackOverflowException`, una excepción tan grave que .NET no deja atraparla: termina el proceso.
+  </Fragment>
+</Analogia>
+
+## ¿Recursión o bucle?
+
+Todo lo que se hace con recursión se puede hacer con un bucle, y viceversa. La recursión brilla con datos que tienen forma de árbol (carpetas dentro de carpetas, el árbol de sintaxis de Roslyn) y con problemas que se dividen en mitades. Para recorrer una lista o contar, un bucle es más simple y no gasta pila.
+
+<Nota titulo="Fibonacci recursivo es lentísimo" tipo="cuidado">
+  `Fibonacci(n)` llama a `Fibonacci(n - 1)` **y** a `Fibonacci(n - 2)`, que a su vez repiten casi todo el trabajo. Para `n = 40` son más de 300 millones de llamadas. La versión con un bucle hace 40 sumas. En la sección 17 verás la *memoización*, que arregla la versión recursiva.
+</Nota>
+
+<BajoElCapo titulo="¿Cuánto cabe en la pila?" mas="/por-dentro/memoria-y-gc/pila-y-heap">
+  El hilo principal de un programa .NET tiene una pila de alrededor de 1 MB en Windows (8 MB es lo típico en Linux). Cada marco de una llamada ocupa algunas decenas o cientos de bytes, así que una recursión de unos pocos miles de niveles está bien, pero una de millones no cabe. Algunos lenguajes funcionales reemplazan la llamada final por un salto (*tail call*); el JIT de .NET a veces lo hace, pero C# no lo garantiza.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="rec-predice"
+    ejemplo="3/recursion-traza"
+    explicacion="Cada llamada escribe «entro» y se queda esperando a la siguiente. Cuando la de 0 termina, se resuelven en orden inverso, y cada una escribe «salgo». La sangría muestra la profundidad."
+    pistas={['Antes de la llamada se escribe «entro»; después de que la llamada vuelve, «salgo».']}
+  />
+  <Opciones
+    id="rec-base"
+    pregunta="¿Qué pasa si a <code>Factorial</code> le quitas el <code>if (n &lt;= 1) return 1;</code>?"
+    opciones={['Devuelve 0', 'Las llamadas no se detienen nunca y el programa termina con <code>StackOverflowException</code>', 'El compilador lo detecta y no compila', 'Devuelve el mismo resultado, más lento']}
+    correcta={1}
+    explicacion="Sin caso base, <code>Factorial</code> se llama con números cada vez más chicos (0, −1, −2…) para siempre, hasta llenar la pila."
+  />
+  <Laboratorio
+    id="rec-lab"
+    ejemplo="3/lab-potencia"
+    enunciado="Completa el método recursivo <code>Potencia(b, e)</code>, que calcula b elevado a e."
+    explicacion="Caso base: <code>if (e == 0) return 1;</code>. Caso recursivo: <code>return b * Potencia(b, e - 1);</code>."
+    pistas={['Cualquier número elevado a 0 es 1: ese es el caso base.', 'b<sup>e</sup> = b × b<sup>e−1</sup>.']}
+  />
+</Ejercicios>

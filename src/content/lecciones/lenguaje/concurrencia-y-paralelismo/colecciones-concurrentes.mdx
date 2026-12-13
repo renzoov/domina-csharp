@@ -1,0 +1,38 @@
+---
+titulo: Colecciones concurrentes
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: colecciones-concurrentes
+minutos: 7
+resumen: 'Colecciones seguras para varios hilos sin escribir locks: ConcurrentDictionary con AddOrUpdate y GetOrAdd, ConcurrentQueue, ConcurrentStack, ConcurrentBag y BlockingCollection.'
+intro: '<code>List&lt;T&gt;</code> y <code>Dictionary&lt;K,V&gt;</code> no están pensadas para varios hilos: modificarlas a la vez las corrompe. <code>System.Collections.Concurrent</code> trae versiones que sí lo están.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="19/concurrentes" />
+
+| Colección | Equivale a | Métodos clave |
+|---|---|---|
+| `ConcurrentDictionary<K,V>` | `Dictionary` | `AddOrUpdate`, `GetOrAdd`, `TryAdd`, `TryRemove` |
+| `ConcurrentQueue<T>` | `Queue` (FIFO) | `Enqueue`, `TryDequeue` |
+| `ConcurrentStack<T>` | `Stack` (LIFO) | `Push`, `TryPop` |
+| `ConcurrentBag<T>` | Una bolsa sin orden | `Add`, `TryTake` |
+
+Los métodos combinan **leer y modificar** en una sola operación atómica. `AddOrUpdate(p, 1, (_, n) => n + 1)` hace «si no está, pon 1; si está, súmale 1» sin que otro hilo se meta en medio.
+
+<Nota titulo="Combinar operaciones sigue siendo peligroso" tipo="cuidado">
+  Cada método es seguro por sí solo, pero `if (!d.ContainsKey(k)) d[k] = …` son **dos** operaciones: otro hilo puede agregar la clave entre una y otra. Usa los métodos que hacen las dos cosas juntas (`GetOrAdd`, `AddOrUpdate`). Y ojo: la función de `GetOrAdd` puede ejecutarse más de una vez si dos hilos llegan a la vez.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="ccol-cual"
+    pregunta="Varios hilos cuentan apariciones de palabras en el mismo diccionario. ¿Qué escribes?"
+    opciones={['<code>dict[p]++</code> sobre un <code>Dictionary</code>', '<code>conteo.AddOrUpdate(p, 1, (_, n) =&gt; n + 1)</code> sobre un <code>ConcurrentDictionary</code>', '<code>if (dict.ContainsKey(p)) …</code>', 'Un <code>List</code>']}
+    correcta={1}
+    explicacion="<code>AddOrUpdate</code> lee y escribe de forma atómica. Las otras opciones tienen condiciones de carrera."
+  />
+</Ejercicios>

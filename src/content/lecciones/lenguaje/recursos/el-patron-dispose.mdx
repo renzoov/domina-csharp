@@ -1,0 +1,52 @@
+---
+titulo: El patrón Dispose
+linea: lenguaje
+seccion: recursos
+tema: el-patron-dispose
+minutos: 8
+resumen: 'La forma estándar de implementar IDisposable en una clase que puede heredarse: Dispose(bool disposing), GC.SuppressFinalize, el campo de ya liberado, y cuándo basta con una versión simple.'
+intro: 'Para una clase <code>sealed</code> que solo guarda otros objetos <code>IDisposable</code>, un <code>Dispose()</code> simple alcanza. Para una clase que puede heredarse, .NET tiene una forma estándar, el <b>patrón Dispose</b>, que vas a ver en todo el código de la biblioteca.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="16/patron-dispose" />
+
+Las piezas del patrón:
+
+1. **`Dispose()` público**: llama a `Dispose(true)` y a `GC.SuppressFinalize(this)`, que le dice al GC que no hace falta ejecutar el finalizador (si lo hay).
+2. **`protected virtual void Dispose(bool disposing)`**: el que hace el trabajo. Las clases derivadas lo sobrescriben para liberar lo suyo y después llaman a `base.Dispose(disposing)`.
+   - `disposing == true`: viene de `Dispose()`. Se liberan los objetos administrados (otros `IDisposable`).
+   - `disposing == false`: viene del finalizador. Los otros objetos pueden haber sido finalizados ya: solo se liberan recursos **nativos**.
+3. **Un campo `liberado`**, para que llamar dos veces no haga nada y para lanzar `ObjectDisposedException`.
+
+## ¿Lo necesito?
+
+| Tu clase | Qué escribir |
+|---|---|
+| `sealed`, guarda otros `IDisposable` | Un `Dispose()` simple que los libere |
+| Puede heredarse | El patrón completo, sin finalizador |
+| Guarda un recurso nativo directamente (un puntero, un handle) | Envolverlo en un `SafeHandle` (próxima lección) |
+
+<Nota titulo="Casi nunca un finalizador">
+  El patrón viene de una época en que las clases guardaban handles nativos como `IntPtr`, y necesitaban un finalizador por si nadie llamaba a `Dispose`. Hoy, `SafeHandle` se encarga de eso, y tu clase solo necesita la parte de `disposing == true`.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="pd-false"
+    pregunta="En <code>Dispose(bool disposing)</code>, ¿por qué no se liberan los objetos administrados cuando <code>disposing</code> es <code>false</code>?"
+    opciones={['Porque no hace falta liberarlos nunca', 'Porque se está ejecutando desde el finalizador, y esos objetos pueden haber sido finalizados ya', 'Por rendimiento', 'Es un error del patrón']}
+    correcta={1}
+    explicacion="El GC no garantiza el orden de los finalizadores. Tocar otro objeto administrado desde un finalizador puede usar algo ya liberado."
+  />
+  <Opciones
+    id="pd-suppress"
+    pregunta="¿Para qué sirve <code>GC.SuppressFinalize(this)</code>?"
+    opciones={['Para liberar la memoria ya', 'Para evitar que el GC ejecute el finalizador, porque los recursos ya se liberaron', 'Para impedir que el objeto se recolecte', 'Para llamar a Dispose']}
+    correcta={1}
+    explicacion="Un objeto con finalizador sobrevive a una recolección extra. Si ya se liberó con <code>Dispose</code>, no tiene sentido pagar ese costo."
+  />
+</Ejercicios>

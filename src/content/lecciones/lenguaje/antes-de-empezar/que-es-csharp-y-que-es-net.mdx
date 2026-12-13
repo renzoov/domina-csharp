@@ -1,0 +1,90 @@
+---
+titulo: Qué es C# y qué es .NET
+linea: lenguaje
+seccion: antes-de-empezar
+tema: que-es-csharp-y-que-es-net
+minutos: 8
+resumen: 'La diferencia entre C# (el lenguaje), .NET (la plataforma que lo ejecuta) y el SDK (las herramientas), y qué se puede construir con ellos.'
+intro: 'Vas a leer «C#» y «.NET» todo el tiempo, a veces como si fueran lo mismo. No lo son: uno es el idioma en que escribes y el otro es todo lo que hace falta para que eso se ejecute. Separarlos desde el principio te va a ahorrar muchas confusiones.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Atajo from '../../../../components/Atajo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<Atajo>
+  Si ya sabes Java: C# es un lenguaje de la misma familia (llaves, clases, tipos estáticos, recolector de basura), y .NET cumple el papel de la JVM más el JDK. Puedes leer en diagonal esta sección y saltar a [Fundamentos](/lenguaje/fundamentos/variables-y-tipos), aunque [Cómo leer un error](/lenguaje/antes-de-empezar/leer-un-error) te servirá igual.
+</Atajo>
+
+## C#, el lenguaje
+
+**C#** (se lee «C sharp») es un lenguaje de programación: un conjunto de palabras, símbolos y reglas para escribir instrucciones. Es de propósito general, con tipos estáticos (cada valor tiene un tipo que el compilador conoce antes de ejecutar) y orientado a objetos, aunque también toma mucho de la programación funcional.
+
+Lo diseñó un equipo de Microsoft dirigido por Anders Hejlsberg. Se presentó en el año 2000 y la versión 1.0 salió en 2002. Desde entonces ha sumado una versión nueva casi cada año: este curso llega hasta **C# 15**, de noviembre de 2026.
+
+## .NET, la plataforma
+
+Un lenguaje solo no basta. Para que tu programa haga algo hacen falta tres cosas más, y **.NET** es el nombre de todo ese conjunto:
+
+1. **El runtime**, que ejecuta tu programa: carga el código, lo traduce a instrucciones del procesador y administra la memoria. Su pieza central se llama **CLR** (*Common Language Runtime*).
+2. **Las librerías base** (la BCL, *Base Class Library*): miles de tipos ya hechos para texto, números, fechas, archivos, red, colecciones… `Console`, que usaste para escribir en pantalla, es uno de ellos.
+3. **El SDK**: las herramientas para crear, compilar y publicar programas. Incluye el compilador de C# (se llama **Roslyn**) y el comando `dotnet`.
+
+En el ejemplo, el lenguaje es C#, pero `string`, `Length`, `DateOnly` y `Console` vienen de las librerías de .NET:
+
+<Ejemplo id="0/csharp-y-net" />
+
+<Analogia titulo="El idioma y el país">
+  C# es el idioma: su gramática y su vocabulario. .NET es el país donde ese idioma se habla: tiene sus instituciones (el runtime), sus bibliotecas (la BCL) y sus oficinas de trámites (el SDK). Saber el idioma no sirve de mucho si no hay nada alrededor.
+  <Fragment slot="rompe">
+    En .NET se habla más de un idioma: también corren programas escritos en F# y Visual Basic, y todos se entienden entre sí porque se traducen al mismo código intermedio. Y C# también puede vivir fuera de .NET de Microsoft: Unity, por ejemplo, ejecuta C# con su propio runtime.
+  </Fragment>
+</Analogia>
+
+## Un nombre, varias épocas
+
+Si buscas en internet vas a encontrar nombres distintos. La [línea de historia](/historia) cuenta todo con detalle; por ahora basta con esto:
+
+| Nombre | Años | Dónde corre |
+|---|---|---|
+| .NET Framework (1.0 a 4.8) | 2002–hoy (solo mantenimiento) | Solo Windows |
+| .NET Core (1.0 a 3.1) | 2016–2019 | Windows, Linux y macOS |
+| .NET (5 a 11) | 2020–hoy | Windows, Linux, macOS, móviles, navegador |
+
+Cuando hoy alguien dice «.NET» sin más, se refiere a la última fila: el .NET moderno, de código abierto y multiplataforma. Es el que usa este curso, en su versión **.NET 11**.
+
+## ¿Qué se puede construir?
+
+Con C# y .NET se hacen aplicaciones de consola, servicios y APIs web, sitios web, aplicaciones de escritorio y móviles, videojuegos (Unity y Godot usan C#), herramientas en la nube y hasta programas que corren dentro del navegador, como el editor de este sitio.
+
+Este curso se concentra en el lenguaje y en cómo funciona por dentro, que es la base de todo lo anterior. Para hacer sitios y APIs con ASP.NET Core, o trabajar con bases de datos, habrá un curso aparte: **domina-net**.
+
+<BajoElCapo titulo="¿Por qué un compilador y además un runtime?" mas="/por-dentro/el-viaje-completo/de-program-cs-a-la-cpu">
+  Tu código C# pasa por dos traducciones. Roslyn lo convierte en **IL**, un lenguaje intermedio que no depende de ningún procesador, y lo guarda en un archivo `.dll`. Al ejecutarlo, el runtime traduce ese IL al código máquina del procesador que tiene delante. Así el mismo `.dll` funciona en un portátil con Windows y en un servidor Linux con procesador Arm.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="net-que-es"
+    pregunta="¿Cuál de estas cosas es parte del <b>lenguaje</b> C# y no de .NET?"
+    opciones={['La clase <code>Console</code>', 'La regla de que cada instrucción termina en <code>;</code>', 'El recolector de basura', 'El comando <code>dotnet</code>']}
+    correcta={1}
+    explicacion="El punto y coma es gramática del lenguaje. <code>Console</code> es un tipo de las librerías de .NET, el recolector de basura es parte del runtime y <code>dotnet</code> es una herramienta del SDK."
+  />
+  <Opciones
+    id="net-roslyn"
+    pregunta="¿Qué es Roslyn?"
+    opciones={['El runtime que ejecuta los programas', 'Una librería para trabajar con texto', 'El compilador de C#, que viene en el SDK', 'Otro nombre de .NET Framework']}
+    correcta={2}
+    explicacion="Roslyn es el compilador de C# (y de Visual Basic). Viene dentro del SDK de .NET y también es el que corre en tu navegador cuando pulsas «Editar y ejecutar»."
+  />
+  <Ordena
+    id="net-epocas"
+    pregunta="Ordena de la más antigua a la más reciente."
+    elementos={['.NET Framework 1.0', '.NET Core 1.0', '.NET 5', '.NET 11']}
+    explicacion=".NET Framework salió en 2002, .NET Core en 2016, .NET 5 unificó todo en 2020 y .NET 11 es de noviembre de 2026."
+  />
+</Ejercicios>

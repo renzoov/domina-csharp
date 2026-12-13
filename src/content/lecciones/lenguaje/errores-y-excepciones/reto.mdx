@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Errores y excepciones'
+linea: lenguaje
+seccion: errores-y-excepciones
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto de la sección 5: try, catch y finally, lanzar y relanzar, filtros when, excepciones propias y cuándo devolver un resultado.'
+intro: 'Manejar bien los errores es lo que separa un programa de juguete de uno de verdad. Estos casos piden seguir una excepción paso a paso y decidir dónde atraparla.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto5-predice"
+    ejemplo="retos/r5-predice"
+    explicacion="La excepción sale de C, atraviesa B (que solo tiene <code>finally</code>, así que lo ejecuta y la deja seguir) y llega a A, que la atrapa. Después del <code>catch</code>, A sigue."
+    pistas={['Un <code>finally</code> se ejecuta aunque la excepción siga de largo.', 'Las líneas que quedan después del punto donde se lanzó no se ejecutan.']}
+  />
+  <Opciones
+    id="reto5-catch"
+    pregunta="Tienes <code>catch (Exception)</code> antes que <code>catch (FormatException)</code>. ¿Qué pasa?"
+    opciones={['Funciona: se prueba el más específico primero', 'No compila: el segundo <code>catch</code> nunca podría ejecutarse', 'Se ejecutan los dos', 'Solo se ejecuta el segundo']}
+    correcta={1}
+    explicacion="Toda <code>FormatException</code> es una <code>Exception</code>, así que el primer <code>catch</code> atraparía todo. El compilador lo detecta (error CS0160): los específicos van primero."
+  />
+  <Laboratorio
+    id="reto5-lab"
+    ejemplo="retos/r5-pedidos"
+    enunciado="Procesa los pedidos. Las cantidades que no son números se informan como «inválido» con <code>TryParse</code> (son errores esperables). Si el total supera el stock, <code>Reservar</code> lanza una <code>InvalidOperationException</code>: atrápala y escribe su mensaje."
+    explicacion="<code>int.TryParse</code> para el dato de entrada, y <code>try</code>/<code>catch</code> solo alrededor de lo que puede lanzar de verdad."
+    pistas={['El <code>try</code> va alrededor de la llamada a <code>Reservar</code>.', 'El mensaje de la excepción está en <code>e.Message</code>.']}
+  />
+</Ejercicios>

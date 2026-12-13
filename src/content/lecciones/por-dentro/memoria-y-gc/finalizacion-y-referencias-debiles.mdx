@@ -1,0 +1,74 @@
+---
+titulo: Finalización y referencias débiles
+linea: por-dentro
+seccion: memoria-y-gc
+tema: finalizacion-y-referencias-debiles
+minutos: 11
+resumen: 'Lo que el GC no libera solo: archivos, conexiones y memoria nativa. IDisposable y using, cómo funcionan los finalizadores y por qué son caros, y las referencias débiles para cachés.'
+intro: 'El GC administra memoria, y nada más. Un archivo abierto, una conexión a una base de datos o un bloque de memoria nativa son recursos que el sistema operativo te prestó y que hay que devolver a tiempo. Para eso existe <code>IDisposable</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## IDisposable y using
+
+<Ejemplo id="28/using" />
+
+Un tipo que tiene un recurso implementa `IDisposable`, con un método `Dispose()` que lo libera. La instrucción `using` garantiza que `Dispose()` se llame al salir del bloque, **aunque haya una excepción**: el compilador lo traduce a un `try`/`finally`.
+
+La forma corta, `using var conexion = …;`, llama a `Dispose()` al terminar el bloque que la contiene; en el ejemplo, al final del programa. Si hay varias, se liberan en orden inverso.
+
+<Nota titulo="El GC no llama a Dispose">
+  Si olvidas el `using`, el objeto eventualmente se recolecta, pero el GC **no** llama a `Dispose()`. El archivo queda abierto hasta que, con suerte, un finalizador lo cierre. Regla práctica: si un tipo implementa `IDisposable`, úsalo con `using`.
+</Nota>
+
+## Finalizadores
+
+Un **finalizador** (`~Recurso() { … }`) es un método que el runtime llama antes de recolectar el objeto. Es la red de seguridad para recursos nativos cuando nadie llamó a `Dispose()`. Pero sale caro:
+
+1. Al crear un objeto con finalizador, el runtime lo anota en la **cola de finalización**.
+2. Cuando el GC lo encuentra muerto, no puede liberarlo: lo pasa a otra cola y lo **revive**, porque el finalizador todavía tiene que ejecutarse.
+3. Un hilo especial, el **hilo finalizador**, ejecuta los finalizadores cuando puede, sin orden garantizado.
+4. Recién en una recolección posterior, el objeto (y todo lo que referencia) se libera. Para entonces, probablemente ya se promovió a una generación más vieja.
+
+Por eso el patrón completo de `Dispose` llama a `GC.SuppressFinalize(this)`: si ya liberaste el recurso, el finalizador sobra y el objeto puede morir en la primera recolección.
+
+<Nota titulo="Casi nunca escribas un finalizador" tipo="cuidado">
+  En código moderno, los recursos nativos se envuelven en un `SafeHandle`, que ya trae su finalizador bien hecho. Tus clases solo necesitan implementar `IDisposable` y liberar sus campos desechables.
+</Nota>
+
+## Referencias débiles
+
+Una `WeakReference<T>` apunta a un objeto **sin mantenerlo vivo**: si la única referencia es débil, el GC puede recolectarlo. Para usarlo, pides el objeto con `TryGetTarget`, y puede que ya no esté.
+
+Sirve para cachés de cosas que se pueden volver a calcular: mientras haya memoria y alguien las use, siguen ahí; si no, el GC las reclama. `ConditionalWeakTable<TClave, TValor>` va un paso más allá: asocia datos a un objeto y los suelta cuando el objeto muere.
+
+<BajoElCapo titulo="Los GC handles">
+  Las referencias débiles, los objetos fijados y las referencias que guarda código nativo se implementan con **GC handles**: una tabla que el runtime administra aparte, donde cada entrada dice qué tipo de referencia es (fuerte, débil, fijada). En la fase de marcado, el GC trata los handles fuertes como raíces y, al terminar, pone en `null` los débiles cuyo objeto no se marcó.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="fin-predice"
+    ejemplo="28/using"
+    explicacion="El bloque <code>using</code> libera el archivo al cerrarse, antes de «Después del bloque». La forma corta, <code>using var</code>, libera la conexión al final del programa, después de la última línea."
+  />
+  <Opciones
+    id="fin-gc"
+    pregunta="Abres un archivo con <code>new FileStream(…)</code> y te olvidas del <code>using</code>. ¿Qué pasa?"
+    opciones={['El GC llama a <code>Dispose()</code> en la siguiente recolección', 'El archivo queda abierto hasta que un finalizador lo cierre, en un momento impredecible', 'El compilador da un error', 'El archivo se cierra al salir del método']}
+    correcta={1}
+    explicacion="El GC no llama a <code>Dispose()</code>. <code>FileStream</code> tiene un <code>SafeHandle</code> con finalizador que terminará cerrándolo, pero no sabes cuándo; mientras tanto, otro programa puede no poder abrir el archivo."
+  />
+  <Opciones
+    id="fin-debil"
+    pregunta="¿Para qué sirve una <code>WeakReference</code>?"
+    opciones={['Para que un objeto viva para siempre', 'Para referenciar un objeto sin impedir que el GC lo recolecte', 'Para acelerar el acceso a un objeto', 'Para compartir un objeto entre procesos']}
+    correcta={1}
+    explicacion="Si las únicas referencias a un objeto son débiles, el GC puede recolectarlo. Útil para cachés que se pueden reconstruir."
+  />
+</Ejercicios>

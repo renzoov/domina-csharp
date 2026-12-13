@@ -1,0 +1,2 @@
+(2,3): error CS0070: El evento 'Horno.Listo' solo puede aparecer a la izquierda de += o -= (excepto cuando se usa desde dentro del tipo 'Horno')
+(3,3): error CS0070: El evento 'Horno.Listo' solo puede aparecer a la izquierda de += o -= (excepto cuando se usa desde dentro del tipo 'Horno')

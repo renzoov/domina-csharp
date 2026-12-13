@@ -1,0 +1,83 @@
+---
+titulo: Arrays
+linea: lenguaje
+seccion: colecciones
+tema: arrays
+minutos: 11
+resumen: 'La colección más simple: un bloque de elementos del mismo tipo con largo fijo. Crear, leer y escribir por índice, recorrer, los métodos de Array, arreglos de varias dimensiones y escalonados.'
+intro: 'Hasta ahora, cada dato tenía su variable. Pero si tienes las notas de 30 alumnos, no vas a declarar <code>nota1</code>, <code>nota2</code>… <code>nota30</code>. Un <b>arreglo</b> guarda muchos valores del mismo tipo bajo un solo nombre, y accedes a cada uno por su posición.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Crear y usar un arreglo
+
+<Ejemplo id="4/arreglo" />
+
+- `new int[3]` crea un arreglo de **tres** enteros. Cada elemento empieza con el valor por defecto de su tipo: `0` para números, `false` para `bool`, `null` para referencias.
+- `["lunes", "martes", "miércoles"]` crea el arreglo con sus valores ya puestos: es una *collection expression*, que verás en detalle en esta sección.
+- Los **índices empiezan en 0**: el primer elemento es `notas[0]` y el último, `notas[notas.Length - 1]`.
+- El **largo es fijo**: un arreglo de 3 elementos tiene 3 para siempre. Si necesitas que crezca, usa una `List<T>`.
+
+<Analogia titulo="Casilleros numerados">
+  Un arreglo es una fila de casilleros pegados, numerados desde 0. Cada casillero guarda una cosa del mismo tipo, y para abrir uno solo necesitas su número.
+  <Fragment slot="rompe">
+    Una fila de casilleros se puede ampliar construyendo más al lado. Un arreglo no: para tener uno más grande hay que crear otro y copiar todo, que es justo lo que hace una `List<T>` por dentro.
+  </Fragment>
+</Analogia>
+
+## Fuera de rango
+
+<Ejemplo id="4/arreglo-fuera" />
+
+Un arreglo de 3 elementos tiene los índices 0, 1 y 2. Pedir el 3 no lee memoria ajena (como podría pasar en C): el runtime revisa el índice y lanza `IndexOutOfRangeException`. Es el error más común con arreglos, casi siempre por un `<=` donde iba `<` en un `for`.
+
+## Los métodos de Array
+
+<Ejemplo id="4/arreglo-metodos" />
+
+La clase `Array` tiene métodos estáticos para ordenar, buscar e invertir. `IndexOf` devuelve `-1` si no encuentra el valor. `Clone()` hace una copia: recuerda que asignar un arreglo a otra variable **no** lo copia, solo copia la referencia.
+
+## Varias dimensiones
+
+<Ejemplo id="4/multidimensional" />
+
+- `int[,]` es un arreglo **rectangular**: una grilla de filas por columnas, todas del mismo largo. `GetLength(0)` da las filas y `GetLength(1)`, las columnas.
+- `int[][]` es un arreglo **escalonado** (*jagged*): un arreglo de arreglos, donde cada fila puede tener otro largo.
+
+<Nota titulo="¿Cuál uso?">
+  En el código del día a día casi siempre vas a usar `List<T>`. Los arreglos aparecen cuando el tamaño es conocido y fijo, cuando importa el rendimiento, y en muchas APIs de .NET, como `string.Split` o los argumentos de la línea de comandos (`args`).
+</Nota>
+
+<BajoElCapo titulo="Un bloque contiguo en el heap" mas="/por-dentro/memoria-y-gc/pila-y-heap" masTitulo="La pila y el heap">
+  Un arreglo es un objeto del heap con su encabezado, su largo y después los elementos, uno pegado al otro. Para leer `notas[i]`, la CPU calcula la dirección como «inicio + i × tamaño del elemento»: un acceso en tiempo constante, y muy amigable con la caché. El JIT agrega la comprobación del índice, pero la elimina cuando puede demostrar que el índice está dentro del rango, como en un `for` de `0` a `Length`.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="arr-predice"
+    ejemplo="4/arreglo-metodos"
+    explicacion="Ordenado queda 3, 7, 19, 25, 42; el 19 está en el índice 2, y el 100 no está (−1). Invertido, el primero es 42. La copia es independiente: cambiar <code>copia[0]</code> no toca <code>numeros</code>."
+  />
+  <Detective
+    id="arr-detective"
+    ejemplo="4/arreglo-fuera"
+    pregunta="¿Por qué falla?"
+    opciones={['El arreglo está vacío', 'Los índices van de 0 a 2: el 3 no existe', 'Falta <code>new</code>', 'No se puede escribir un número con <code>WriteLine</code>']}
+    correcta={1}
+    explicacion="Un arreglo de largo 3 tiene índices 0, 1 y 2. Para el último, usa <code>numeros[numeros.Length - 1]</code> o, como verás en la próxima lección, <code>numeros[^1]</code>."
+  />
+  <Opciones
+    id="arr-defecto"
+    pregunta="¿Qué contiene <code>new string[2]</code> recién creado?"
+    opciones={['Dos textos vacíos, <code>&quot;&quot;</code>', 'Dos <code>null</code>', 'Nada: tiene largo 0', 'Da error de compilación']}
+    correcta={1}
+    explicacion="Cada elemento empieza con el valor por defecto de su tipo. <code>string</code> es un tipo por referencia, así que el valor por defecto es <code>null</code>."
+  />
+</Ejercicios>

@@ -1,0 +1,54 @@
+---
+titulo: '`switch` exhaustivo'
+linea: lenguaje
+seccion: pattern-matching
+tema: switch-exhaustivo
+minutos: 8
+resumen: 'Qué significa que un switch sea exhaustivo, la advertencia CS8509 y la SwitchExpressionException, por qué los enums nunca son exhaustivos sin _, y cómo cubrir todas las combinaciones con tuplas.'
+intro: 'Una expresión <code>switch</code> tiene que devolver un valor siempre. ¿Qué pasa si ningún brazo coincide? El compilador intenta demostrar que eso no puede pasar, y te avisa cuando no puede.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="9/exhaustivo" />
+
+El `switch` no cubre `Oro`. El compilador da la advertencia **CS8509** («la expresión switch no controla todos los valores posibles»), y si se ejecuta con un valor no cubierto, lanza `SwitchExpressionException`. Un `switch` es **exhaustivo** cuando sus brazos cubren todos los valores posibles del tipo.
+
+## Los enums nunca son del todo exhaustivos
+
+Aunque agregues el caso `Oro`, el compilador seguirá pidiendo un `_`: un `enum` es un número, y `(Membresia)42` es un valor válido que ningún nombre cubre. Por eso, con enums se suele terminar con `_ => throw new ArgumentOutOfRangeException(nameof(m))`.
+
+Los tipos que sí pueden ser exhaustivos sin `_` son `bool`, las tuplas de tipos exhaustivos, las jerarquías `closed` y las uniones (sección 10).
+
+## Combinaciones con tuplas
+
+<Ejemplo id="9/exhaustivo-bool" />
+
+Un `switch` sobre una tupla de dos `bool` tiene 4 casos posibles, y el compilador comprueba que estén los 4. Es una forma clara de escribir una tabla de decisiones.
+
+<Nota titulo="Trata CS8509 como un error">
+  En un proyecto real, vale la pena convertir esta advertencia en error, con `<WarningsAsErrors>CS8509</WarningsAsErrors>` en el `.csproj`. Así, si mañana alguien agrega un caso nuevo a una jerarquía cerrada o a una unión, el proyecto no compila hasta que se actualicen todos los `switch`.
+</Nota>
+
+<Ejercicios>
+  <Detective
+    id="exh-detective"
+    ejemplo="9/exhaustivo"
+    pregunta="¿Cuál es el arreglo más completo?"
+    opciones={['Borrar el <code>switch</code>', 'Agregar <code>Membresia.Oro =&gt; 0.10m</code> y un <code>_ =&gt; throw new ArgumentOutOfRangeException(nameof(m))</code>', 'Agregar solo <code>_ =&gt; 0m</code>', 'Cambiar el enum por un <code>int</code>']}
+    correcta={1}
+    explicacion="Agregar el caso que falta resuelve el error real; el <code>_</code> con <code>throw</code> cubre los valores fuera del enum. Un <code>_ =&gt; 0m</code> callaría la advertencia y escondería el olvido de <code>Oro</code>."
+  />
+  <Laboratorio
+    id="exh-lab"
+    ejemplo="9/lab-tarifa"
+    enunciado="Calcula la tarifa de cada viaje con un <code>switch</code> de patrones de propiedad: menores de 6 años, gratis; estudiantes, 1.50; mayores de 65, 1.00; el resto, 3.00."
+    explicacion="Cada regla es un brazo con un patrón de propiedad, en orden de prioridad, y el descarte cubre el resto."
+    pistas={['<code>{ Edad: &lt; 6 } =&gt; 0m,</code>', 'Termina con <code>_ =&gt; 3.00m</code>.']}
+  />
+</Ejercicios>

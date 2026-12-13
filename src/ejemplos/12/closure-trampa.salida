@@ -1,0 +1,3 @@
+3 3 3 ← con for: todas comparten la misma i
+0 1 2 ← con foreach: una j nueva en cada vuelta
+0 1 2 ← con una copia dentro del for

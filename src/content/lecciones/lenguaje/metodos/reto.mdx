@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: Métodos'
+linea: lenguaje
+seccion: metodos
+tema: reto
+minutos: 15
+reto: true
+resumen: 'Reto de la sección 3: métodos, parámetros ref y out, sobrecarga, recursión y tuplas.'
+intro: 'Con métodos, un programa se arma con piezas que tienen nombre. Estos casos piden escribirlos, encadenarlos y entender exactamente qué recibe y qué devuelve cada uno.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto3-predice"
+    ejemplo="retos/r3-predice"
+    explicacion="<code>x</code> pasa por valor: el método cambia su copia y <code>x</code> sigue en 3. <code>y</code> pasa con <code>ref</code>: queda en 40. <code>z</code> recibe 30 + 40 = 70. Después, cada llamada a <code>Doble</code> elige la sobrecarga según el tipo del argumento."
+    pistas={['Solo <code>ref</code> y <code>out</code> cambian variables de quien llama.']}
+  />
+  <Laboratorio
+    id="reto3-resumen"
+    ejemplo="retos/r3-estadisticas"
+    enunciado="Completa el método <code>Resumen</code>: devuelve, en una tupla, cuántas notas son aprobadas (11 o más), la nota más alta y el promedio."
+    explicacion="Un solo recorrido alcanza para las tres cosas. El promedio necesita un cast a <code>double</code> para no perder los decimales."
+    pistas={['Empieza la nota más alta con <code>notas[0]</code>.', 'Para el promedio: <code>(double)suma / notas.Length</code>.']}
+  />
+  <Laboratorio
+    id="reto3-digitos"
+    ejemplo="retos/r3-digitos"
+    enunciado="Completa <code>SumaDigitos</code> de forma recursiva."
+    explicacion="Caso base: un número de un solo dígito (<code>n &lt; 10</code>) se devuelve tal cual. Caso recursivo: <code>n % 10 + SumaDigitos(n / 10)</code>."
+    pistas={['<code>n % 10</code> es el último dígito; <code>n / 10</code>, el número sin ese dígito.']}
+  />
+</Ejercicios>

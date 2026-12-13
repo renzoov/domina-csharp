@@ -1,0 +1,92 @@
+---
+// Cronología vertical: hitos con año, título y texto. La línea se va «encendiendo» como una pista de
+// la placa a medida que bajas, y cada hito aparece al entrar en pantalla. Sin JS (o con movimiento
+// reducido) se ve todo, estático.
+interface Hito {
+  anio: string;
+  titulo: string;
+  texto: string;
+  /** net: versión de .NET · cs: versión de C# · mundo: lo que pasaba alrededor · gente: una persona */
+  tipo?: 'net' | 'cs' | 'mundo' | 'gente';
+  /** Una etiqueta corta, como «LTS» o «C# 2.0» */
+  etiqueta?: string;
+}
+interface Props { hitos: Hito[]; titulo?: string }
+const { hitos, titulo } = Astro.props;
+const TIPO = { net: '.NET', cs: 'C#', mundo: 'Contexto', gente: 'Personas' };
+---
+<figure class="crono" data-crono>
+  {titulo && <figcaption class="cr-tit">{titulo}</figcaption>}
+  <div class="cr-cuerpo">
+  <span class="cr-pista" aria-hidden="true"><span class="cr-luz" data-luz></span></span>
+  <ol class="cr-lista">
+    {hitos.map((h) => (
+      <li class:list={['cr-hito', `t-${h.tipo ?? 'net'}`]} data-hito>
+        <span class="cr-nodo" aria-hidden="true"></span>
+        <p class="cr-anio">
+          <time>{h.anio}</time>
+          <span class="cr-tipo">{TIPO[h.tipo ?? 'net']}</span>
+          {h.etiqueta && <span class="cr-etq">{h.etiqueta}</span>}
+        </p>
+        <p class="cr-h"><Fragment set:html={h.titulo} /></p>
+        <p class="cr-x"><Fragment set:html={h.texto} /></p>
+      </li>
+    ))}
+  </ol>
+  </div>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-crono]').forEach((fig) => {
+    if (reducido) return;
+    const hitos = [...fig.querySelectorAll<HTMLElement>('[data-hito]')];
+    const luz = fig.querySelector<HTMLElement>('[data-luz]')!;
+    const lista = fig.querySelector<HTMLElement>('.cr-lista')!;
+    fig.classList.add('animada');
+    const io = new IntersectionObserver((entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        gsap.fromTo(e.target, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' });
+        e.target.classList.add('visto');
+      }
+    }, { rootMargin: '0px 0px -12% 0px' });
+    hitos.forEach((h) => io.observe(h));
+    // La pista se enciende hasta la altura del centro de la pantalla
+    let pendiente = false;
+    const encender = () => {
+      pendiente = false;
+      const r = lista.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
+      luz.style.transform = `scaleY(${p})`;
+    };
+    addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(encender); } }, { passive: true });
+    encender();
+  });
+</script>
+
+<style>
+  .crono { margin: 26px 0; max-width: var(--medida); }
+  .cr-tit { font: 700 1.05rem/1.2 var(--titulo); color: var(--texto); margin-bottom: 14px; }
+  .cr-cuerpo { position: relative; }
+  .cr-lista { list-style: none; margin: 0; padding: 0 0 0 30px; display: grid; gap: 22px; }
+  .cr-pista { position: absolute; left: 8px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--borde-fuerte); overflow: hidden; }
+  .cr-luz { position: absolute; inset: 0; background: linear-gradient(var(--acento), var(--l3)); transform-origin: top; transform: scaleY(1); }
+  .animada .cr-luz { transform: scaleY(0); }
+  .animada .cr-hito:not(.visto) { opacity: 0; }
+  .cr-hito { position: relative; padding: 12px 16px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); }
+  .cr-nodo { position: absolute; left: -29px; top: 16px; width: 15px; height: 15px; border-radius: 3px; background: var(--fondo); border: 2.5px solid var(--c, var(--acento)); box-shadow: 0 0 0 3px var(--fondo); }
+  .t-net { --c: var(--l2); }
+  .t-cs { --c: var(--acento); }
+  .t-mundo { --c: var(--texto-3); }
+  .t-gente { --c: var(--l3); }
+  .cr-anio { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cr-anio time { font: 700 1.05rem/1 var(--mono); color: var(--c); }
+  .cr-tipo { font: 600 .68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
+  .cr-etq { font: 700 .7rem/1 var(--mono); padding: 3px 6px; border-radius: 4px; border: 1px solid var(--c); color: var(--c); }
+  .cr-h { margin: 6px 0 2px; font: 700 1rem/1.35 var(--titulo); color: var(--texto); }
+  .cr-x { margin: 0; color: var(--texto-2); font-size: .94rem; line-height: 1.6; }
+  .cr-x :global(code), .cr-h :global(code) { font-size: .88em; }
+</style>

@@ -1,0 +1,4 @@
+consultando
+cerrada
+Excepción no controlada: System.ObjectDisposedException: Cannot access a disposed object.
+Object name: 'Conexion'.

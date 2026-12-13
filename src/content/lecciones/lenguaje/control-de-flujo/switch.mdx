@@ -1,0 +1,89 @@
+---
+titulo: '`switch`: instrucción y expresión'
+linea: lenguaje
+seccion: control-de-flujo
+tema: switch
+minutos: 12
+resumen: 'Elegir entre muchos casos: la instrucción switch con case, break y default; la expresión switch con =>, patrones relacionales y lógicos, el descarte _ y qué pasa si falta un caso.'
+intro: 'Cuando una variable puede tomar muchos valores y cada uno lleva a algo distinto, una cadena de <code>else if</code> se vuelve larga y repetitiva. <code>switch</code> lo ordena, y su versión moderna, la expresión <code>switch</code>, es una de las herramientas más usadas de C#.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## La instrucción `switch`
+
+<Ejemplo id="2/switch-instruccion" />
+
+- `switch (dia)` mira el valor de `dia` y salta al `case` que coincide.
+- Varios `case` seguidos comparten el mismo código (`case 6:` y `case 7:`).
+- `default` se ejecuta si ningún caso coincide. Es opcional, pero conviene tenerlo.
+- Cada sección termina con `break` (o con `return`, `throw`, `continue`).
+
+También funciona con textos:
+
+<Ejemplo id="2/switch-texto" />
+
+## No hay «caída» de un caso al siguiente
+
+En C y en JavaScript, si olvidas el `break`, la ejecución sigue en el caso de abajo. Es una fuente clásica de errores, así que C# directamente no lo permite:
+
+<Ejemplo id="2/switch-sin-break" />
+
+## La expresión `switch`
+
+Muchas veces un `switch` solo sirve para **elegir un valor**. Para eso está la expresión `switch`, más corta y sin `break`:
+
+<Ejemplo id="2/switch-expresion" />
+
+- Se escribe la variable, `switch` y, entre llaves, una lista de `patrón => resultado`, separados por comas.
+- Los patrones pueden ser valores (`200`), combinaciones con `or` y `and`, o comparaciones (`>= 500`, `< 1000`). Se llaman **patrones relacionales y lógicos**.
+- `_` es el **descarte**: «cualquier otro valor». Cumple el papel de `default`.
+- Igual que en `if`/`else if`, se elige el **primer** patrón que coincide, de arriba hacia abajo.
+
+<Nuevo version="C# 8 y C# 9" titulo="De instrucción a expresión">
+  La expresión `switch` llegó en C# 8 (2019) y los patrones relacionales (`< 500`) y lógicos (`and`, `or`, `not`) en C# 9. La sección 9, Pattern matching, y la 10, Uniones, llevan esta idea mucho más lejos.
+</Nuevo>
+
+## ¿Y si ningún patrón coincide?
+
+<Ejemplo id="2/switch-incompleto" />
+
+Al compilar, este código da una advertencia (CS8509: la expresión switch no controla todos los valores posibles). Con 7 funciona, pero con 50 ningún patrón coincide y el programa lanza una `SwitchExpressionException`. Una expresión **siempre** tiene que dar un valor: agrega un caso `_` para cubrir todo lo demás. Abre el editor y mira la advertencia subrayada.
+
+<Nota titulo="¿Cuál uso?">
+  Si cada caso **calcula un valor**, usa la expresión `switch`. Si cada caso **hace cosas** (varias instrucciones, efectos), usa la instrucción `switch` o un `if`.
+</Nota>
+
+<BajoElCapo titulo="Una tabla de saltos">
+  Si los `case` son números seguidos, como 1, 2, 3, 4…, Roslyn emite la instrucción de IL `switch`, que es una **tabla de saltos**: el valor se usa como índice y se salta directo al caso, sin comparar uno por uno. Con textos, si hay muchos casos, el compilador calcula un *hash* del texto para ir directo al grupo correcto. Por eso un `switch` grande suele ser más rápido que una cadena de `else if`.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="sw-predice"
+    ejemplo="2/switch-expresion"
+    explicacion="404 coincide con su propio caso: «No encontrado». 350 no es negativo pero sí es menor que 500: 99. 1200 no cumple ninguno de los tres primeros, así que cae en <code>_</code>: 0."
+    pistas={['En la función <code>Envio</code>, revisa los casos de arriba hacia abajo y quédate con el primero que se cumple.']}
+  />
+  <Detective
+    id="sw-detective"
+    ejemplo="2/switch-sin-break"
+    pregunta="¿Qué hay que cambiar para que compile?"
+    opciones={['Agregar <code>default:</code>', 'Agregar <code>break;</code> al final del <code>case 1</code>', 'Cambiar <code>switch</code> por <code>if</code>', 'Quitar el <code>break</code> del <code>case 2</code>']}
+    correcta={1}
+    explicacion="C# no deja que la ejecución pase de un caso al siguiente. Cada sección tiene que terminar en <code>break</code>, <code>return</code> o similar."
+  />
+  <Opciones
+    id="sw-descarte"
+    pregunta="En una expresión <code>switch</code>, ¿para qué sirve <code>_ =&gt; ...</code>?"
+    opciones={['Para no hacer nada', 'Para cubrir cualquier valor que no coincidió con los patrones anteriores', 'Para marcar un error de compilación', 'Para repetir el caso anterior']}
+    correcta={1}
+    explicacion="El descarte <code>_</code> coincide con todo. Va al final, como el <code>default</code> de la instrucción <code>switch</code>."
+  />
+</Ejercicios>

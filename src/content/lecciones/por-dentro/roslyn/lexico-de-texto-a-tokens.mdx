@@ -1,0 +1,63 @@
+---
+titulo: 'Léxico: de texto a tokens'
+linea: por-dentro
+seccion: roslyn
+tema: lexico-de-texto-a-tokens
+minutos: 8
+resumen: 'La primera fase del compilador: convertir caracteres en tokens (palabras clave, identificadores, literales, operadores), qué es la trivia (espacios y comentarios), y cómo lo hace Roslyn sin perder ni un carácter.'
+intro: 'Para el compilador, tu archivo empieza siendo una larga fila de caracteres. Lo primero es agruparlos en palabras con significado: <code>int</code>, <code>total</code>, <code>=</code>, <code>2</code>. A esas palabras se les llama <b>tokens</b>, y a la fase, <b>análisis léxico</b>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Un léxico de juguete
+
+<Ejemplo id="24/tokens" />
+
+Este analizador recorre el texto carácter por carácter y decide: si empieza con letra, lee mientras haya letras o dígitos, y mira si es palabra clave; si es dígito, lee un número; si no, es un símbolo. Los espacios se saltean. Un léxico real sigue la misma idea, con muchas más reglas: `==` y `=>` son un solo token, los strings tienen escapes, los números tienen sufijos (`2.5m`, `10L`) y separadores (`1_000`).
+
+## Lo que produce Roslyn
+
+Con la API de Roslyn (`CSharpSyntaxTree.ParseText(...).GetRoot().DescendantTokens()`), la misma línea da:
+
+```text
+IntKeyword               «int»
+IdentifierToken          «total»
+EqualsToken              «=»
+IdentifierToken          «precio»
+AsteriskToken            «*»
+NumericLiteralToken      «2»
+SemicolonToken           «;»  + trivia: // doble
+EndOfFileToken           «»
+```
+
+Cada token tiene un **tipo** (`SyntaxKind`), su **texto** y su **posición** en el archivo.
+
+## La trivia
+
+¿Y los espacios y el comentario? Roslyn no los tira: los guarda como **trivia** pegada al token anterior o al siguiente. El comentario `// doble` es trivia del `;`.
+
+Gracias a eso, el árbol de Roslyn conserva **cada carácter** del archivo original: se puede reconstruir el texto exacto. Es lo que permite que una refactorización cambie una línea sin desordenar el formato del resto.
+
+<BajoElCapo titulo="Palabras clave contextuales">
+  `var`, `async`, `record`, `field`, `union` o `closed` son palabras clave **contextuales**: solo lo son en ciertas posiciones. El léxico las entrega como identificadores, y es el *parser* quien decide, por el contexto, si `union` es una palabra clave o el nombre de una variable. Así, cada versión de C# puede agregar palabras sin romper el código que ya las usaba como nombres.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="lex-tokens"
+    pregunta="¿Cuántos tokens tiene <code>x &gt;= 10;</code> (sin contar el fin de archivo)?"
+    opciones={['3', '4', '5', '6']}
+    correcta={1}
+    explicacion="<code>x</code>, <code>&gt;=</code> (un solo token), <code>10</code> y <code>;</code>."
+  />
+  <Opciones
+    id="lex-trivia"
+    pregunta="¿Qué hace Roslyn con los comentarios?"
+    opciones={['Los borra en la fase léxica', 'Los guarda como trivia pegada a los tokens, para poder reconstruir el texto exacto', 'Los compila al IL', 'Los convierte en atributos']}
+    correcta={1}
+    explicacion="La trivia no afecta el significado, pero se conserva para el editor y las herramientas."
+  />
+</Ejercicios>

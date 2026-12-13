@@ -1,0 +1,4 @@
+Viaje { Km = 5, Estudiante = False, Edad = 30 } → 3.00
+Viaje { Km = 5, Estudiante = True, Edad = 30 } → 1.50
+Viaje { Km = 20, Estudiante = False, Edad = 70 } → 1.00
+Viaje { Km = 2, Estudiante = False, Edad = 10 } → 3.00

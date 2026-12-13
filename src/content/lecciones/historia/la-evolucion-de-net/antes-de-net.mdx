@@ -1,0 +1,61 @@
+---
+titulo: Antes de .NET
+linea: historia
+seccion: la-evolucion-de-net
+tema: antes-de-net
+minutos: 9
+resumen: 'El mundo de Microsoft a fines de los noventa: COM, Visual Basic y el infierno de las DLL; Java y la demanda de Sun; Anders Hejlsberg, de Turbo Pascal a Microsoft; y el proyecto que terminó llamándose .NET.'
+intro: 'A fines de los años noventa, programar para Windows era una mezcla de C++, Visual Basic y COM, y Java prometía algo que Microsoft no tenía: escribir una vez y ejecutar en cualquier parte. De esa tensión nació .NET.'
+---
+import Cronologia from '../../../../components/Cronologia.astro';
+import MapaEras from '../../../../components/MapaEras.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<MapaEras actual="antes" />
+
+## Windows a fines de los noventa
+
+Para hacer un programa de Windows había dos caminos. **C++** daba todo el control, y con él todos los problemas: memoria que se libera dos veces, punteros que apuntan a cualquier parte. **Visual Basic** permitía armar ventanas en minutos, pero se quedaba corto para programas grandes.
+
+Para que los componentes hablaran entre sí, Microsoft tenía **COM** (*Component Object Model*): un estándar binario para que un programa en Visual Basic usara un componente hecho en C++. Funcionaba, pero exigía contar referencias a mano, registrar cada componente en el registro de Windows y convivir con el **infierno de las DLL**: instalar un programa podía reemplazar una DLL compartida por otra versión y romper otros programas que ya andaban.
+
+## Java y la demanda
+
+En 1995, Sun presentó **Java**: un lenguaje con recolector de basura, que se compilaba a un *bytecode* y corría en una máquina virtual en cualquier sistema. Microsoft lo licenció e hizo su propia máquina virtual y su entorno, Visual J++, con extensiones solo para Windows. Sun lo demandó en 1997 por romper la compatibilidad, y el acuerdo de 2001 dejó a Microsoft sin poder evolucionar su Java.
+
+Microsoft necesitaba su propia plataforma, con las mismas ideas (máquina virtual, recolector de basura, seguridad de tipos) pero pensada para Windows y para muchos lenguajes.
+
+<Cronologia hitos={[
+  { anio: '1983', tipo: 'gente', titulo: 'Turbo Pascal', texto: 'Anders Hejlsberg, un ingeniero danés, escribe el compilador que Borland vende como <b>Turbo Pascal</b>: rapidísimo y barato, se vuelve famoso entre quienes aprendían a programar.' },
+  { anio: '1993', tipo: 'mundo', titulo: 'COM', texto: 'Microsoft presenta COM, la base de OLE y ActiveX. Durante años, casi todo componente de Windows es un objeto COM.' },
+  { anio: '1995', tipo: 'gente', titulo: 'Delphi', texto: 'Hejlsberg es el arquitecto principal de <b>Delphi</b>, el entorno de Borland para crear aplicaciones de Windows con Object Pascal.' },
+  { anio: '1995', tipo: 'mundo', titulo: 'Java', texto: 'Sun presenta Java: «escribe una vez, ejecuta en todas partes». Máquina virtual, bytecode y recolector de basura llegan al gran público.' },
+  { anio: '1996', tipo: 'gente', titulo: 'Hejlsberg llega a Microsoft', texto: 'Trabaja en Visual J++ y en las WFC, las clases de Microsoft para hacer ventanas con Java.' },
+  { anio: '1997', tipo: 'mundo', titulo: 'Sun demanda a Microsoft', texto: 'Por las extensiones de Microsoft a Java. El caso termina con un acuerdo en 2001.' },
+  { anio: '1999', tipo: 'net', titulo: 'Nace COOL', texto: 'Un equipo liderado por Hejlsberg diseña un lenguaje nuevo para la plataforma, con el nombre en clave <b>COOL</b> (<i>C-like Object Oriented Language</i>). Antes de presentarlo se llamará C#.' },
+  { anio: '2000', tipo: 'net', titulo: 'Se presenta .NET', texto: 'En la conferencia PDC de julio, Microsoft anuncia la plataforma .NET y muestra C# por primera vez.' },
+  { anio: '2001', tipo: 'net', titulo: 'C# es un estándar', texto: 'ECMA aprueba en diciembre los estándares de C# (ECMA-334) y de la plataforma común, la CLI (ECMA-335). Cualquiera puede implementarlos.' },
+]} />
+
+<Nota titulo="¿Por qué «C#»?">
+  En música, el sostenido (♯) sube una nota medio tono: C♯ es «do sostenido», un paso por encima de C. El nombre juega con eso, como C++ jugaba con el operador de incremento. Como el símbolo ♯ no está en los teclados, se escribe con el numeral: C#, y se pronuncia «si sharp».
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="antes-com"
+    pregunta="¿Qué era el «infierno de las DLL»?"
+    opciones={['Un virus de Windows 98', 'Que instalar un programa podía reemplazar una DLL compartida y romper otros programas', 'Que las DLL ocupaban mucho disco', 'Que no se podían escribir DLL en Visual Basic']}
+    correcta={1}
+    explicacion="Las DLL compartidas vivían en un solo lugar del sistema, sin varias versiones lado a lado. .NET lo resolvió con ensamblados versionados y, después, con cada aplicación llevando sus propias dependencias."
+  />
+  <Opciones
+    id="antes-anders"
+    pregunta="Antes de crear C#, Anders Hejlsberg era conocido por…"
+    opciones={['Crear Java', 'Turbo Pascal y Delphi, en Borland', 'Fundar Microsoft', 'Escribir el kernel de Linux']}
+    correcta={1}
+    explicacion="Hejlsberg escribió Turbo Pascal y fue el arquitecto de Delphi. En Microsoft, además de C#, después creó TypeScript."
+  />
+</Ejercicios>

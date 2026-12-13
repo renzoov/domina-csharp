@@ -1,0 +1,22 @@
+---
+// Escribe la respuesta: un campo de texto y una o varias respuestas válidas. Se compara sin
+// mayúsculas ni espacios de más; con `exacto` también se respetan las mayúsculas (para códigos).
+import Pie from './Pie.astro';
+interface Props {
+  id: string; pregunta: string; respuestas: string[]; explicacion: string; pistas?: string[];
+  /** Texto de ejemplo dentro del campo */
+  ejemplo?: string; exacto?: boolean;
+}
+const { id, pregunta, respuestas, explicacion, pistas, ejemplo = 'Tu respuesta', exacto = false } = Astro.props;
+if (!respuestas.length) throw new Error(`Ejercicio «${id}»: falta al menos una respuesta válida`);
+---
+<section class="ejercicio" id={`ej-${id}`} data-ejercicio={id} data-tipo="escribe" data-respuestas={JSON.stringify(respuestas)} data-exacto={exacto ? '' : undefined}>
+  <p class="ej-tipo">Ejercicio · escribe</p>
+  <p class="ej-pregunta" set:html={pregunta} />
+  <form class="ej-escribe" data-form>
+    <label class="solo-lector" for={`ej-${id}-campo`}>Tu respuesta</label>
+    <input id={`ej-${id}-campo`} type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={ejemplo} data-campo />
+    <button type="submit" class="ej-comprobar">Comprobar</button>
+  </form>
+  <Pie pistas={pistas} explicacion={explicacion} />
+</section>

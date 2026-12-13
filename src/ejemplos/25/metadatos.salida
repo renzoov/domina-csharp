@@ -1,0 +1,20 @@
+Metadatos: 3604 bytes
+Ensamblado: Alumno
+Tipos definidos (TypeDef):
+  Program: <Main>$, .ctor
+  Pedido: .ctor, Describir
+Ensamblados que usa (AssemblyRef):
+  System.Runtime 11.0.0.0
+  System.Reflection.Metadata 11.0.0.0
+  System.Runtime.Loader 11.0.0.0
+  System.Console 11.0.0.0
+  System.Linq 11.0.0.0
+Strings del código (#US):
+  «Metadatos: »
+  « bytes»
+  «Ensamblado: »
+  «Tipos definidos (TypeDef):»
+  «Ensamblados que usa (AssemblyRef):»
+  «Strings del código (#US):»
+  «Pedido número »
+Pedido número 7

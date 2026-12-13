@@ -1,0 +1,51 @@
+---
+titulo: Clases y métodos genéricos
+linea: lenguaje
+seccion: genericos
+tema: clases-y-metodos-genericos
+minutos: 9
+resumen: 'Escribir tus propios genéricos: clases y records con uno o varios parámetros de tipo, métodos genéricos, la inferencia de tipos y default(T).'
+intro: 'No solo usas genéricos: también puedes escribirlos. Cuando una clase o un método hace lo mismo sin importar el tipo de los datos, un parámetro de tipo evita escribirlo una vez por tipo.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Clases genéricas
+
+<Ejemplo id="11/caja" />
+
+`class Caja<T>` declara un parámetro de tipo `T`. Dentro de la clase, `T` se usa como cualquier tipo. Al crear `Caja<string>`, cada `T` pasa a ser `string`, y el compilador sabe que `Contenido` es un texto: por eso se puede llamar a `ToUpper()`.
+
+Puede haber varios parámetros: `Par<TClave, TValor>`. Por convención se llaman `T`, o `T` seguido de una descripción.
+
+## Métodos genéricos
+
+<Ejemplo id="11/metodo-generico" />
+
+Un método también puede tener parámetros de tipo propios, aunque su clase no sea genérica.
+
+- **Inferencia**: en `Primero(palabras)` no hace falta escribir `Primero<string>`: el compilador lo deduce del argumento. Cuando no puede (como con `[]`, que no tiene tipo propio), hay que escribirlo: `Primero<int>([])`.
+- **`default`**: el valor por defecto de `T`, que no se conoce de antemano: `0` para números, `null` para referencias.
+
+<Nota titulo="¿Genérico o no?">
+  Haz genérico algo cuando lo vas a usar de verdad con varios tipos y el código es igual para todos: colecciones, cachés, resultados, utilidades. Si solo lo usas con un tipo, un genérico solo agrega ruido.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="gen-predice2"
+    ejemplo="11/metodo-generico"
+    explicacion="El intercambio genérico cambia el primero y el último. <code>Primero</code> devuelve «c» para el arreglo de textos y <code>default(int)</code>, 0, para el arreglo vacío. <code>Repetir</code> crea una lista con tres elementos."
+  />
+  <Laboratorio
+    id="gen-lab"
+    ejemplo="11/lab-pila"
+    enunciado="Escribe la clase genérica <code>Pila&lt;T&gt;</code> con <code>Apilar</code>, <code>Desapilar</code>, <code>Mirar</code> y <code>Cantidad</code>, usando una <code>List&lt;T&gt;</code> por dentro."
+    explicacion="El último elemento de la lista es la cima de la pila: <code>elementos[^1]</code>. Desapilar lo lee y lo quita con <code>RemoveAt</code>."
+    pistas={['<code>class Pila&lt;T&gt; { private readonly List&lt;T&gt; elementos = []; … }</code>', 'El último elemento es <code>elementos[^1]</code>.']}
+  />
+</Ejercicios>

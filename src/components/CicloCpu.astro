@@ -1,0 +1,179 @@
+---
+// El ciclo de la CPU, paso a paso: buscar la instrucción en memoria, decodificarla y ejecutarla, con
+// los registros cambiando. Usa el código máquina real que genera el JIT para Sumar(2, 3) en x64.
+interface Props { titulo?: string }
+const { titulo = 'La CPU ejecuta Sumar(2, 3)' } = Astro.props;
+
+// Memoria: dirección, bytes y lo que significan
+const MEMORIA = [
+  { dir: '0x1000', bytes: '8D 04 11', asm: 'lea eax, [rcx+rdx]' },
+  { dir: '0x1003', bytes: 'C3', asm: 'ret' },
+  { dir: '0x1004', bytes: '…', asm: '' },
+  { dir: '0x7F20', bytes: '…', asm: '(quien llamó a Sumar)' },
+];
+interface Paso { titulo: string; texto: string; rip: string; rcx: string; rdx: string; eax: string; fila: number; fase: 'listo' | 'buscar' | 'decodificar' | 'ejecutar' }
+const PASOS: Paso[] = [
+  { titulo: 'Todo listo', fase: 'listo', fila: 0, rip: '0x1000', rcx: '2', rdx: '3', eax: '?',
+    texto: 'Quien llamó a <code>Sumar</code> dejó los argumentos en dos <b>registros</b> de la CPU: <code>rcx</code> = 2 y <code>rdx</code> = 3 (así lo pide la convención de llamadas de Windows x64). El registro <code>rip</code> guarda la dirección de la próxima instrucción.' },
+  { titulo: '1 · Buscar', fase: 'buscar', fila: 0, rip: '0x1000', rcx: '2', rdx: '3', eax: '?',
+    texto: 'La CPU lee de la memoria los bytes que hay en la dirección de <code>rip</code>: <code>8D 04 11</code>. Para la memoria son solo números; nada dice que sean una instrucción.' },
+  { titulo: '2 · Decodificar', fase: 'decodificar', fila: 0, rip: '0x1000', rcx: '2', rdx: '3', eax: '?',
+    texto: 'La unidad de control interpreta esos bytes: <code>8D</code> es la instrucción <code>lea</code> y <code>04 11</code> dice con qué registros trabajar. Significa: «suma <code>rcx</code> y <code>rdx</code> y deja el resultado en <code>eax</code>».' },
+  { titulo: '3 · Ejecutar', fase: 'ejecutar', fila: 0, rip: '0x1003', rcx: '2', rdx: '3', eax: '5',
+    texto: 'La ALU, el circuito que hace las cuentas, suma 2 + 3 y el resultado queda en <code>eax</code>. <code>rip</code> avanza 3 bytes, hasta la instrucción siguiente. Todo esto tomó menos de un nanosegundo.' },
+  { titulo: '1 · Buscar', fase: 'buscar', fila: 1, rip: '0x1003', rcx: '2', rdx: '3', eax: '5',
+    texto: 'Otra vuelta del ciclo: en <code>0x1003</code> está el byte <code>C3</code>.' },
+  { titulo: '2 y 3 · Decodificar y ejecutar', fase: 'ejecutar', fila: 3, rip: '0x7F20', rcx: '2', rdx: '3', eax: '5',
+    texto: '<code>C3</code> es <code>ret</code>: «vuelve a quien te llamó». La CPU saca de la pila la dirección de retorno y la pone en <code>rip</code>. Quien llamó encuentra el resultado, 5, en <code>eax</code>, donde la convención dice que va.' },
+];
+const datos = JSON.stringify(PASOS);
+---
+<figure class="ciclo" data-ciclo={datos} tabindex="0" aria-roledescription="animación por pasos">
+  <figcaption class="c-cab"><span class="c-tit">{titulo}</span><span class="c-n" data-n aria-live="polite">Paso 1 de {PASOS.length}</span></figcaption>
+  <div class="c-dib">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Memoria con instrucciones a la izquierda y la CPU con sus registros a la derecha">
+      <g class="mem">
+        <text class="et" x="30" y="30">MEMORIA (RAM)</text>
+        {MEMORIA.map((m, i) => (
+          <g data-fila={i} transform={`translate(30,${48 + i * 56})`}>
+            <rect class="celda" width="300" height="46" rx="4" />
+            <text class="dir" x="12" y="20">{m.dir}</text>
+            <text class="bytes" x="12" y="37">{m.bytes}</text>
+            <text class="asm" x="110" y="30">{m.asm}</text>
+          </g>
+        ))}
+      </g>
+      <path class="bus" d="M330,150 H470" />
+      <text class="et bus-t" x="400" y="140">bus</text>
+      <g class="cpu" transform="translate(470,20)">
+        <rect class="cpu-caja" width="310" height="262" rx="6" />
+        <text class="et" x="16" y="26">CPU</text>
+        <g data-unidad="decodificar" transform="translate(16,40)">
+          <rect class="unidad" width="132" height="54" rx="4" />
+          <text class="u-t" x="66" y="24">Unidad de</text>
+          <text class="u-t" x="66" y="40">control</text>
+        </g>
+        <g data-unidad="ejecutar" transform="translate(162,40)">
+          <rect class="unidad" width="132" height="54" rx="4" />
+          <text class="u-t" x="66" y="32">ALU</text>
+        </g>
+        {['rip', 'rcx', 'rdx', 'eax'].map((r, i) => (
+          <g data-reg={r} transform={`translate(16,${110 + i * 37})`}>
+            <rect class="reg" width="278" height="30" rx="3" />
+            <text class="r-n" x="12" y="20">{r}</text>
+            <text class="r-v" x="266" y="20" data-valor>?</text>
+          </g>
+        ))}
+      </g>
+      <g class="paquete" data-paquete style="opacity:0">
+        <rect x="-44" y="-13" width="88" height="26" rx="4" />
+        <text y="5" data-paq-t>8D 04 11</text>
+      </g>
+    </svg>
+  </div>
+  <div class="c-texto">
+    <p class="c-fase" data-fase></p>
+    <p data-texto></p>
+  </div>
+  <div class="c-ctrl">
+    <button type="button" data-ant disabled>‹ Anterior</button>
+    <button type="button" class="primario" data-sig>Siguiente ›</button>
+  </div>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const BYTES = ['8D 04 11', 'C3'];
+
+  document.querySelectorAll<HTMLElement>('[data-ciclo]').forEach((fig) => {
+    const pasos = JSON.parse(fig.dataset.ciclo!) as { titulo: string; texto: string; rip: string; rcx: string; rdx: string; eax: string; fila: number; fase: string }[];
+    const n = fig.querySelector<HTMLElement>('[data-n]')!;
+    const fase = fig.querySelector<HTMLElement>('[data-fase]')!;
+    const texto = fig.querySelector<HTMLElement>('[data-texto]')!;
+    const ant = fig.querySelector<HTMLButtonElement>('[data-ant]')!;
+    const sig = fig.querySelector<HTMLButtonElement>('[data-sig]')!;
+    const paquete = fig.querySelector<SVGGElement>('[data-paquete]')!;
+    const paqT = fig.querySelector<SVGTextElement>('[data-paq-t]')!;
+    let actual = 0;
+
+    const pintar = (animar: boolean) => {
+      const p = pasos[actual];
+      n.textContent = `Paso ${actual + 1} de ${pasos.length}`;
+      fase.textContent = p.titulo;
+      texto.innerHTML = p.texto;
+      ant.disabled = actual === 0;
+      sig.disabled = actual === pasos.length - 1;
+      fig.querySelectorAll<SVGGElement>('[data-fila]').forEach((g) => g.classList.toggle('activa', Number(g.dataset.fila) === p.fila));
+      fig.querySelectorAll<SVGGElement>('[data-unidad]').forEach((g) => g.classList.toggle('activa', g.dataset.unidad === p.fase));
+      const previo = actual > 0 ? pasos[actual - 1] : null;
+      (['rip', 'rcx', 'rdx', 'eax'] as const).forEach((r) => {
+        const g = fig.querySelector<SVGGElement>(`[data-reg="${r}"]`)!;
+        g.querySelector('[data-valor]')!.textContent = p[r];
+        const cambio = animar && previo && previo[r] !== p[r];
+        g.classList.toggle('cambio', !!cambio);
+        if (cambio && !reducido) gsap.fromTo(g, { scale: 1 }, { scale: 1.04, duration: 0.18, yoyo: true, repeat: 1, transformOrigin: 'center' });
+      });
+      // En «buscar», los bytes viajan por el bus de la memoria a la CPU
+      if (p.fase === 'buscar') {
+        paqT.textContent = BYTES[p.fila] ?? '';
+        const y = 48 + p.fila * 56 + 23;
+        if (animar && !reducido) {
+          gsap.fromTo(paquete, { opacity: 1, x: 260, y }, { x: 560, y: 67, duration: 1, ease: 'power1.inOut' });
+        } else {
+          gsap.set(paquete, { opacity: 1, x: 560, y: 67 });
+        }
+      } else if (p.fase === 'listo') {
+        gsap.set(paquete, { opacity: 0 });
+      } else {
+        gsap.to(paquete, { opacity: 0, duration: reducido ? 0 : 0.3 });
+      }
+      if (animar && !reducido) gsap.fromTo([fase, texto], { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.05 });
+    };
+    sig.addEventListener('click', () => { if (actual < pasos.length - 1) { actual++; pintar(true); } });
+    ant.addEventListener('click', () => { if (actual > 0) { actual--; pintar(false); } });
+    fig.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); sig.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); ant.click(); }
+    });
+    pintar(false);
+  });
+</script>
+
+<style>
+  .ciclo { margin: 26px 0; max-width: min(100%, 900px); border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); overflow: hidden; }
+  .ciclo:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .c-cab { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--borde); }
+  .c-tit { font: 700 1rem/1.2 var(--titulo); color: var(--texto); }
+  .c-n { font: 400 .8rem/1 var(--mono); color: var(--texto-3); }
+  .c-dib { background: var(--mapa-fondo); border-bottom: 1px solid var(--borde); overflow-x: auto; }
+  @media (max-width: 640px) { .c-dib svg { min-width: 600px; } }
+  svg { display: block; width: 100%; height: auto; }
+  .et { font: 600 12px var(--mono); letter-spacing: .1em; fill: var(--texto-3); }
+  .celda { fill: var(--mapa-nodo); stroke: var(--mapa-nodo-borde); stroke-width: 1.5; transition: stroke .3s; }
+  .activa .celda { stroke: var(--acento); stroke-width: 2.5; }
+  .dir { font: 400 11px var(--mono); fill: var(--texto-3); }
+  .bytes { font: 700 13px var(--mono); fill: var(--l2); }
+  .asm { font: 400 13px var(--mono); fill: var(--icono); }
+  .activa .asm { fill: var(--mapa-paquete); }
+  .bus { stroke: var(--mapa-enlace); stroke-width: 6; }
+  .bus-t { text-anchor: middle; }
+  .cpu-caja { fill: none; stroke: var(--l2); stroke-width: 2; }
+  .unidad { fill: var(--mapa-nodo); stroke: var(--mapa-nodo-borde); stroke-width: 1.5; transition: stroke .3s, fill .3s; }
+  .u-t { font: 700 13px var(--titulo); fill: var(--icono); text-anchor: middle; }
+  [data-unidad].activa .unidad { stroke: var(--acento); stroke-width: 2.5; }
+  .reg { fill: var(--mapa-nodo); stroke: var(--mapa-nodo-borde); stroke-width: 1.2; transition: stroke .3s; }
+  .r-n { font: 700 13px var(--mono); fill: var(--l2); }
+  .r-v { font: 700 14px var(--mono); fill: var(--icono); text-anchor: end; }
+  .cambio .reg { stroke: var(--acento); stroke-width: 2.5; }
+  .cambio .r-v { fill: var(--mapa-paquete); }
+  .paquete rect { fill: var(--mapa-paquete); }
+  .paquete text { font: 700 12px var(--mono); fill: var(--sobre-paquete); text-anchor: middle; }
+  .c-texto { padding: 12px 16px; min-height: 120px; }
+  .c-fase { margin: 0 0 4px; font: 700 .95rem/1.3 var(--titulo); color: var(--acento); }
+  .c-texto p:last-child { margin: 0; color: var(--texto-2); font-size: .95rem; max-width: 75ch; }
+  .c-ctrl { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--borde); }
+  .c-ctrl button { font: 600 .86rem/1 var(--cuerpo); cursor: pointer; padding: 8px 14px; border-radius: var(--radio-chico); border: 1px solid var(--borde-fuerte); background: var(--superficie-2); color: var(--texto); }
+  .c-ctrl button.primario { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+  .c-ctrl button:disabled { opacity: .4; cursor: default; }
+</style>

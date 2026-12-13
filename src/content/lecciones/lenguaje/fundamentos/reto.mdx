@@ -1,0 +1,44 @@
+---
+titulo: 'Reto de la sección: Fundamentos'
+linea: lenguaje
+seccion: fundamentos
+tema: reto
+minutos: 15
+reto: true
+resumen: 'Reto de la sección 1: variables, tipos numéricos, texto, operadores, conversiones y entrada por consola.'
+intro: 'Tipos, números que redondean distinto, textos que se concatenan cuando no esperas y datos que llegan del teclado. Estos casos mezclan todo lo de la sección.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto1-predice"
+    ejemplo="retos/r1-predice"
+    explicacion="<code>a / b</code> es división entera (3) aunque se guarde en un <code>double</code>. El cast corta hacia cero (−2) y <code>Math.Round</code> redondea al par (2 y 4). <code>&quot;5&quot; + 3 + 2</code> se evalúa de izquierda a derecha: texto + número da texto, así que &quot;532&quot;; en <code>5 + 3 + &quot;2&quot;</code> primero se suman los números (8) y después se concatena: &quot;82&quot;."
+    pistas={['Las operaciones se hacen de izquierda a derecha.', 'Una división entre dos <code>int</code> da un <code>int</code>, aunque después se guarde en un <code>double</code>.']}
+  />
+  <Opciones
+    id="reto1-tipo"
+    pregunta="Tienes que guardar el saldo de una cuenta bancaria, la cantidad de habitantes de un país y si un usuario está verificado. ¿Qué tipos usas?"
+    opciones={['<code>double</code>, <code>int</code>, <code>string</code>', '<code>decimal</code>, <code>long</code>, <code>bool</code>', '<code>int</code>, <code>int</code>, <code>int</code>', '<code>float</code>, <code>double</code>, <code>bool</code>']}
+    correcta={1}
+    explicacion="Dinero: <code>decimal</code>. Habitantes: hay países con más de 2 100 millones (el tope de <code>int</code>), así que <code>long</code>. Sí o no: <code>bool</code>."
+  />
+  <Laboratorio
+    id="reto1-temp"
+    ejemplo="retos/r1-temperatura"
+    enunciado="Completa el bucle para convertir cada temperatura de Celsius a Fahrenheit y escribirla alineada, con un decimal, como en la salida pedida."
+    explicacion="La fórmula es <code>c * 9 / 5 + 32</code> (con <code>c</code> <code>double</code>, no hay división entera). El formato <code>{c,6:F1}</code> reserva 6 caracteres y muestra un decimal."
+    pistas={['Ancho y formato se combinan así: <code>{valor,6:F1}</code>.', 'El símbolo de grados es °: cópialo de la salida pedida.']}
+  />
+  <Laboratorio
+    id="reto1-propina"
+    ejemplo="retos/r1-propina"
+    enunciado="Escribe una calculadora de propinas: lee la cuenta y el porcentaje, y escribe la propina y el total con dos decimales. Si algún dato no es un número, escribe «Dato inválido». La entrada ya está cargada (840 y 15); prueba también con letras."
+    explicacion="<code>decimal.TryParse</code> para la cuenta e <code>int.TryParse</code> para el porcentaje; si alguno falla, el mensaje de error. Con <code>decimal</code>, el cálculo de dinero es exacto."
+    pistas={['Pregunta con <code>Console.Write(&quot;Cuenta: &quot;)</code> para que la respuesta quede en la misma línea.', 'La propina es <code>cuenta * porcentaje / 100</code>.']}
+  />
+</Ejercicios>

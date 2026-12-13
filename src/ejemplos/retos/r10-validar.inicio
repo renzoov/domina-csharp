@@ -1,0 +1,18 @@
+foreach (string t in new[] { "30", "abc", "-5", "200" })
+{
+    Console.WriteLine(ValidarEdad(t) switch
+    {
+        Valida v => $"edad {v.Edad}",
+        Invalida i => $"inválida: {i.Motivo}",
+        null => "?",
+    });
+}
+
+Validacion ValidarEdad(string texto)
+{
+    return new Invalida("sin implementar");
+}
+
+record Valida(int Edad);
+record Invalida(string Motivo);
+union Validacion(Valida, Invalida);

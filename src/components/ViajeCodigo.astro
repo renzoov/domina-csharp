@@ -1,0 +1,270 @@
+---
+// El viaje de un programa: de Program.cs a la CPU, en 7 paradas sobre una placa de circuito. Cada paso
+// mueve el paquete por la pista (GSAP) y muestra lo que existe en ese momento: el texto, el árbol de
+// sintaxis, el IL, el arranque, el código x64 y la salida. Con «movimiento reducido» no hay animación.
+import { Code } from 'astro:components';
+import { temaCodigo } from '../lib/tema-codigo.mjs';
+
+interface Props { titulo?: string; id?: string }
+const { titulo = 'El viaje de tu código', id = 'viaje' } = Astro.props;
+
+const NODOS = {
+  fuente: { nombre: 'Program.cs', sub: 'texto C#', icono: 'C#' },
+  roslyn: { nombre: 'Roslyn', sub: 'el compilador', icono: 'csc' },
+  dll: { nombre: 'App.dll', sub: 'IL + metadatos', icono: 'IL' },
+  host: { nombre: 'dotnet', sub: 'el host', icono: '>_' },
+  clr: { nombre: 'CLR', sub: 'el runtime', icono: 'CLR' },
+  jit: { nombre: 'JIT', sub: 'IL → x64', icono: 'JIT' },
+  cpu: { nombre: 'CPU', sub: 'ejecuta', icono: 'CPU' },
+} as const;
+type Nodo = keyof typeof NODOS;
+const ORDEN = Object.keys(NODOS) as Nodo[];
+const POS: Record<Nodo, [number, number]> = { fuente: [95, 105], roslyn: [300, 105], dll: [505, 105], host: [705, 105], clr: [705, 255], jit: [455, 255], cpu: [200, 255] };
+
+// Pista en codo entre dos nodos
+const camino = (a: Nodo, b: Nodo) => {
+  const [x1, y1] = POS[a];
+  const [x2, y2] = POS[b];
+  return x1 !== x2 && y1 !== y2 ? `M${x1},${y1} L${x2},${y1} L${x2},${y2}` : `M${x1},${y1} L${x2},${y2}`;
+};
+
+interface Paso { en?: Nodo; de?: Nodo; a?: Nodo; carga?: string; titulo: string; lenguaje: string; artefacto: string; texto: string }
+const PASOS: Paso[] = [
+  { en: 'fuente', titulo: 'Program.cs', lenguaje: 'csharp',
+    artefacto: 'int Sumar(int a, int b) => a + b;\n\nConsole.WriteLine(Sumar(2, 3));',
+    texto: 'Escribiste dos líneas de C#. Para la computadora todavía son solo letras: un archivo de texto como cualquier otro.' },
+  { de: 'fuente', a: 'roslyn', carga: 'texto', titulo: 'Árbol de sintaxis', lenguaje: 'txt',
+    artefacto: 'CompilationUnit\n├─ LocalFunctionStatement  Sumar\n│  ├─ ParameterList  (int a, int b)\n│  └─ ArrowExpressionClause  a + b\n└─ GlobalStatement\n   └─ InvocationExpression  Console.WriteLine',
+    texto: '<code>dotnet build</code> le pasa el texto a Roslyn. Roslyn lo parte en tokens, arma un árbol de sintaxis y comprueba los tipos. Si algo no cuadra, aquí nace el error <code>CS####</code>.' },
+  { de: 'roslyn', a: 'dll', carga: 'IL', titulo: 'IL dentro de App.dll', lenguaje: 'asm',
+    artefacto: '.method static int32 Sumar(int32 a, int32 b)\n{\n  ldarg.0    // apila a\n  ldarg.1    // apila b\n  add        // saca los dos y apila la suma\n  ret        // devuelve lo que quedó arriba\n}',
+    texto: 'Roslyn no genera código para tu procesador: genera <b>IL</b>, el lenguaje de una máquina de pila imaginaria, y lo guarda en <code>App.dll</code> junto con los metadatos.' },
+  { de: 'dll', a: 'host', carga: 'App.dll', titulo: 'El arranque', lenguaje: 'txt',
+    artefacto: '$ dotnet run\ndotnet → hostfxr\n       → hostpolicy → coreclr\nruntimeconfig.json:\n  Microsoft.NETCore.App 11.0',
+    texto: 'Ejecutas el programa. El host lee <code>App.runtimeconfig.json</code>, busca el runtime de .NET 11 instalado y lo arranca.' },
+  { de: 'host', a: 'clr', carga: 'carga', titulo: 'Lo que prepara el CLR', lenguaje: 'txt',
+    artefacto: 'App.dll   cargado\nProgram   → MethodTable\nSumar     → stub\n            (aún sin x64)',
+    texto: 'El CLR carga el ensamblado y arma en memoria la descripción de cada tipo. Cada método apunta a un <i>stub</i>: todavía no existe su código máquina.' },
+  { de: 'clr', a: 'jit', carga: 'IL de Sumar', titulo: 'Código máquina x64', lenguaje: 'asm',
+    artefacto: '; Sumar(int, int)\nlea   eax, [rcx+rdx]   ; eax = a + b\nret',
+    texto: 'La primera vez que alguien llama a <code>Sumar</code>, el stub despierta al <b>JIT</b>. El JIT traduce el IL a instrucciones x64 y el CLR cambia el stub por ese código: las llamadas siguientes van directo.' },
+  { de: 'jit', a: 'cpu', carga: 'x64', titulo: 'Consola', lenguaje: 'txt',
+    artefacto: '$ dotnet run\n5',
+    texto: 'La CPU ejecuta las instrucciones: suma 2 y 3 en un registro, y <code>Console.WriteLine</code> escribe <code>5</code>. Todo el viaje tomó unos milisegundos.' },
+];
+const datos = PASOS.map((p) => ({ llegada: p.a ?? p.en, de: p.de ?? null, carga: p.carga ?? '' }));
+const pistasFondo = ['M0,40 H120 L140,20 H330', 'M0,330 H90 L110,310 H260', 'M800,40 H760 L740,20 H600', 'M800,330 H740 L720,350 H560', 'M380,360 V320 L400,300 V200 H560'];
+const vias = [[330, 20], [260, 310], [600, 20], [560, 350], [560, 200], [120, 40]];
+---
+<figure class="viaje" id={id} data-viaje={JSON.stringify(datos)} tabindex="0" aria-roledescription="animación por pasos">
+  <figcaption class="v-cabeza">
+    <span class="v-titulo">{titulo}</span>
+    <span class="v-paso" data-paso-n aria-live="polite">Paso 1 de {PASOS.length}</span>
+  </figcaption>
+  <div class="v-mapa">
+    <svg viewBox="0 0 800 360" role="img" aria-label="Diagrama: Program.cs, Roslyn, App.dll, dotnet, CLR, JIT y CPU, conectados por una pista">
+      <g aria-hidden="true">
+        {pistasFondo.map((d) => <path class="pista" d={d} />)}
+        {vias.map(([x, y]) => <circle class="via" cx={x} cy={y} r="5" />)}
+      </g>
+      <g aria-hidden="true">
+        {ORDEN.slice(1).map((k, i) => <path class="enlace" d={camino(ORDEN[i], k)} />)}
+      </g>
+      <g data-rutas aria-hidden="true">
+        {PASOS.slice(1).map((p, i) => <path class="ruta" d={camino(p.de!, p.a!)} data-ruta={i + 1} />)}
+      </g>
+      <g>
+        {ORDEN.map((k) => {
+          const [x, y] = POS[k];
+          const abajo = y > 150;
+          return (
+            <g class={`nodo`} data-nodo={k} transform={`translate(${x},${y})`}>
+              {[-3, -2, -1, 0, 1, 2, 3].map((i) => <><line class="pin" x1={i * 10} x2={i * 10} y1="-26" y2="-32" /><line class="pin" x1={i * 10} x2={i * 10} y1="26" y2="32" /></>)}
+              <rect class="nodo-forma" x="-38" y="-26" width="76" height="52" rx="3" />
+              <path class="muesca" d="M-38,-6 A6,6 0 0 1 -38,6" />
+              <circle class="led" cx="30" cy="-18" r="2.6" />
+              <text class="nodo-icono">{NODOS[k].icono}</text>
+              <text class="nodo-nombre" y={abajo ? 50 : -56}>{NODOS[k].nombre}</text>
+              <text class="nodo-sub" y={abajo ? 64 : -42}>{NODOS[k].sub}</text>
+            </g>
+          );
+        })}
+      </g>
+      <g class="paquete" data-paquete transform={`translate(${POS.fuente[0]},${POS.fuente[1]})`} aria-hidden="true">
+        <rect class="paquete-forma" x="-7" y="-7" width="14" height="14" rx="2" />
+        <g class="paquete-etiqueta" data-etiqueta transform="translate(0,26)" style="opacity:0">
+          <rect x="-20" y="-10" width="40" height="20" rx="4" />
+          <text></text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="v-pasos">
+    {PASOS.map((p, i) => (
+      <div class="v-artefacto" data-art={i} hidden={i !== 0}>
+        <p class="v-art-titulo">Ahora existe: <b>{p.titulo}</b></p>
+        <Code code={p.artefacto} lang={p.lenguaje as 'csharp'} theme={temaCodigo} />
+        <p class="v-texto" set:html={p.texto} />
+      </div>
+    ))}
+  </div>
+  <div class="v-controles">
+    <button type="button" data-anterior disabled>‹ Anterior</button>
+    <button type="button" class="primario" data-siguiente>Siguiente ›</button>
+    <button type="button" data-todo>▶ Todo el viaje</button>
+    <span class="v-puntos" aria-hidden="true">{PASOS.map((_, i) => <i class={i === 0 ? 'actual' : ''} />)}</span>
+  </div>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-viaje]').forEach((fig) => {
+    const pasos = JSON.parse(fig.dataset.viaje!) as { llegada: string; de: string | null; carga: string }[];
+    const nodos = [...fig.querySelectorAll<SVGGElement>('[data-nodo]')];
+    const orden = nodos.map((n) => n.dataset.nodo!);
+    const rutas = [...fig.querySelectorAll<SVGPathElement>('[data-ruta]')];
+    const paquete = fig.querySelector<SVGGElement>('[data-paquete]')!;
+    const etiqueta = fig.querySelector<SVGGElement>('[data-etiqueta]')!;
+    const etRect = etiqueta.querySelector('rect')!;
+    const etTexto = etiqueta.querySelector('text')!;
+    const arts = [...fig.querySelectorAll<HTMLElement>('[data-art]')];
+    const puntos = [...fig.querySelectorAll<HTMLElement>('.v-puntos i')];
+    const pasoN = fig.querySelector<HTMLElement>('[data-paso-n]')!;
+    const ant = fig.querySelector<HTMLButtonElement>('[data-anterior]')!;
+    const sig = fig.querySelector<HTMLButtonElement>('[data-siguiente]')!;
+    const todo = fig.querySelector<HTMLButtonElement>('[data-todo]')!;
+    const posDe = (k: string) => {
+      const m = /translate\(([\d.]+),([\d.]+)\)/.exec(fig.querySelector(`[data-nodo="${k}"]`)!.getAttribute('transform')!)!;
+      return [Number(m[1]), Number(m[2])] as [number, number];
+    };
+    let actual = 0;
+    let animando: gsap.core.Timeline | null = null;
+
+    if (!reducido) fig.querySelectorAll('.led').forEach((led) => gsap.to(led, { opacity: 0.2, duration: 0.4 + Math.random(), yoyo: true, repeat: -1 }));
+
+    const ponerCarga = (texto: string) => {
+      etTexto.textContent = texto;
+      const w = texto.length * 6.6 + 16;
+      etRect.setAttribute('x', String(-w / 2));
+      etRect.setAttribute('width', String(w));
+      etiqueta.style.opacity = texto ? '1' : '0';
+    };
+    const moverPaquete = ([x, y]: [number, number]) => {
+      paquete.setAttribute('transform', `translate(${x},${y})`);
+      // Las etiquetas de la fila de arriba van sobre los nodos: la del paquete, debajo, para no taparlas
+      etiqueta.setAttribute('transform', `translate(0,${y < 180 ? 26 : -24})`);
+    };
+    const mostrarRutas = (hasta: number) => rutas.forEach((r, i) => {
+      r.style.strokeDasharray = '';
+      r.style.strokeDashoffset = '';
+      r.style.visibility = i + 1 <= hasta ? 'visible' : 'hidden';
+    });
+
+    const pintar = () => {
+      arts.forEach((a, i) => { a.hidden = i !== actual; });
+      pasoN.textContent = `Paso ${actual + 1} de ${pasos.length}`;
+      puntos.forEach((p, i) => { p.className = i === actual ? 'actual' : i < actual ? 'visto' : ''; });
+      ant.disabled = actual === 0;
+      sig.disabled = actual === pasos.length - 1;
+      const llegada = orden.indexOf(pasos[actual].llegada);
+      nodos.forEach((n, i) => { n.classList.toggle('activo', i === llegada); n.classList.toggle('visto', i < llegada); });
+      if (!reducido) gsap.fromTo(arts[actual].children, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.05 });
+    };
+
+    function irA(i: number, animar: boolean): Promise<void> {
+      animando?.kill();
+      const anterior = actual;
+      actual = i;
+      const paso = pasos[i];
+      pintar();
+      if (!animar || reducido || i !== anterior + 1) {
+        mostrarRutas(i);
+        moverPaquete(posDe(paso.llegada));
+        ponerCarga(paso.carga);
+        return Promise.resolve();
+      }
+      mostrarRutas(i - 1);
+      const ruta = rutas[i - 1];
+      const largo = ruta.getTotalLength();
+      ruta.style.visibility = 'visible';
+      ruta.style.strokeDasharray = String(largo);
+      ruta.style.strokeDashoffset = String(largo);
+      ponerCarga(paso.carga);
+      const avance = { t: 0 };
+      const tl = gsap.timeline();
+      tl.to(ruta.style, { strokeDashoffset: 0, duration: 1.1, ease: 'power1.inOut' }, 0);
+      tl.to(avance, {
+        t: 1, duration: 1.1, ease: 'power1.inOut',
+        onUpdate: () => { const q = ruta.getPointAtLength(avance.t * largo); moverPaquete([q.x, q.y]); },
+      }, 0);
+      tl.fromTo(fig.querySelector(`[data-nodo="${paso.llegada}"] .nodo-forma`), { scale: 1 }, { scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, transformOrigin: 'center' });
+      animando = tl;
+      return new Promise((res) => tl.eventCallback('onComplete', () => res()));
+    }
+
+    sig.addEventListener('click', () => { if (actual < pasos.length - 1) void irA(actual + 1, true); });
+    ant.addEventListener('click', () => { if (actual > 0) void irA(actual - 1, false); });
+    todo.addEventListener('click', async () => {
+      todo.disabled = true;
+      await irA(0, false);
+      for (let i = 1; i < pasos.length; i++) {
+        await new Promise((r) => setTimeout(r, reducido ? 400 : 900));
+        await irA(i, true);
+      }
+      todo.disabled = false;
+    });
+    fig.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); sig.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); ant.click(); }
+    });
+    void irA(0, false);
+  });
+</script>
+
+<style>
+  .viaje { container-type: inline-size; margin: 26px 0; max-width: min(100%, 900px); border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); overflow: hidden; }
+  .viaje:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .v-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--borde); }
+  .v-titulo { font: 700 1rem/1.2 var(--titulo); color: var(--texto); }
+  .v-paso { font: 400 .8rem/1 var(--mono); color: var(--texto-3); }
+  .v-mapa { background: var(--mapa-fondo); border-bottom: 1px solid var(--borde); }
+  svg { display: block; width: 100%; height: auto; }
+  .pista { fill: none; stroke: var(--pista-mapa); stroke-width: 3; }
+  .via { fill: var(--mapa-fondo); stroke: var(--pista-mapa); stroke-width: 2; }
+  .enlace { fill: none; stroke: var(--mapa-enlace); stroke-width: 4; stroke-linejoin: round; }
+  .ruta { fill: none; stroke: var(--mapa-paquete); stroke-width: 4; stroke-linejoin: round; visibility: hidden; }
+  .pin { stroke: var(--pin); stroke-width: 3; }
+  .nodo-forma { fill: var(--mapa-nodo); stroke: var(--mapa-nodo-borde); stroke-width: 1.5; transition: stroke .3s; }
+  .nodo.activo .nodo-forma { stroke: var(--acento); stroke-width: 2.5; }
+  .nodo.visto .nodo-forma { stroke: color-mix(in srgb, var(--acento) 55%, var(--mapa-nodo-borde)); }
+  .muesca { fill: none; stroke: var(--mapa-nodo-borde); stroke-width: 1.5; }
+  .led { fill: var(--led); }
+  .nodo-icono { font: 700 14px var(--mono); fill: var(--icono); text-anchor: middle; dominant-baseline: central; }
+  .nodo.activo .nodo-icono { fill: var(--mapa-paquete); }
+  .nodo-nombre { font: 700 15px var(--titulo); fill: var(--texto); text-anchor: middle; }
+  .nodo-sub { font: 400 12px var(--cuerpo); fill: var(--texto-3); text-anchor: middle; }
+  .paquete-forma, .paquete-etiqueta rect { fill: var(--mapa-paquete); }
+  .paquete-etiqueta text { font: 700 10.5px var(--mono); fill: var(--sobre-paquete); text-anchor: middle; dominant-baseline: central; }
+  .v-artefacto { padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: 'titulo titulo' 'codigo texto'; gap: 8px 18px; }
+  .v-artefacto[hidden] { display: none; }
+  .v-art-titulo { grid-area: titulo; margin: 0; font: 400 .74rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
+  .v-art-titulo b { color: var(--acento); font-weight: 600; }
+  .v-artefacto :global(pre.astro-code) { grid-area: codigo; margin: 0; min-height: 168px; font-size: .8rem; }
+  .v-texto { grid-area: texto; margin: 0; font-size: .95rem; color: var(--texto-2); }
+  .v-controles { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--borde); }
+  .v-controles button { font: 600 .86rem/1 var(--cuerpo); cursor: pointer; padding: 8px 14px; border-radius: var(--radio-chico); border: 1px solid var(--borde-fuerte); background: var(--superficie-2); color: var(--texto); }
+  .v-controles button.primario { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+  .v-controles button:disabled { opacity: .4; cursor: default; }
+  .v-puntos { display: flex; gap: 5px; margin-left: auto; }
+  .v-puntos i { width: 8px; height: 8px; border-radius: 50%; background: var(--borde-fuerte); transition: background .3s, transform .3s; }
+  .v-puntos i:global(.visto) { background: color-mix(in srgb, var(--acento) 45%, transparent); }
+  .v-puntos i:global(.actual) { background: var(--acento); transform: scale(1.3); }
+  @container (max-width: 640px) {
+    .v-artefacto { grid-template-columns: 1fr; grid-template-areas: 'titulo' 'codigo' 'texto'; }
+    .v-artefacto :global(pre.astro-code) { min-height: 0; }
+    .nodo-nombre { font-size: 20px; } .nodo-sub { font-size: 15px; } .nodo-icono { font-size: 17px; }
+  }
+</style>

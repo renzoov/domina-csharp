@@ -1,0 +1,56 @@
+---
+titulo: Delegados
+linea: lenguaje
+seccion: delegados-lambdas-y-eventos
+tema: delegados
+minutos: 9
+resumen: 'Métodos guardados en variables: declarar un tipo delegado, asignarle métodos, pasarlos como argumento, y delegados multicast que llaman a varios métodos con += y -=.'
+intro: 'Hasta ahora, una variable guardaba datos: un número, un texto, un objeto. Un <b>delegado</b> guarda un <b>método</b>. Así puedes pasar «qué hacer» como argumento, guardarlo para después o cambiarlo mientras el programa corre.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="12/delegado" />
+
+- `delegate int Operacion(int a, int b);` declara un **tipo**: «un método que recibe dos `int` y devuelve un `int`».
+- `Operacion op = Sumar;` guarda el método `Sumar` (sin paréntesis: no lo llama, lo guarda).
+- `op(6, 3)` llama al método guardado.
+- `Aplicar` recibe un delegado como parámetro: quien llama decide qué operación hacer.
+
+Cualquier método con esa firma (mismos parámetros y retorno) se puede guardar en un `Operacion`.
+
+<Analogia titulo="Un control remoto">
+  Un delegado es un control remoto programable: un botón al que le asignas una acción. Quien aprieta el botón no necesita saber qué aparato controla.
+  <Fragment slot="rompe">
+    A un botón de un control se le asigna una sola acción. Un delegado puede tener varias, como verás ahora, y al «apretarlo» se ejecutan todas en orden.
+  </Fragment>
+</Analogia>
+
+## Varios métodos en un delegado
+
+<Ejemplo id="12/multicast" />
+
+Con `+=` se agregan métodos a un delegado, y con `-=` se quitan. Al llamarlo, se ejecutan todos, en el orden en que se agregaron. Es la base de los eventos, que verás en esta sección.
+
+<BajoElCapo titulo="Un delegado es un objeto">
+  Cada tipo delegado es una clase que hereda de `MulticastDelegate`. Un objeto delegado guarda el puntero al método y, si el método es de instancia, el objeto sobre el que se llama (su `this`). Con `+=` se crea un delegado nuevo con una lista de invocaciones: los delegados son inmutables, como los `string`.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="del-predice"
+    ejemplo="12/multicast"
+    explicacion="La primera llamada ejecuta los tres métodos en el orden en que se agregaron. Después de quitar el de correo, solo quedan consola y sms."
+  />
+  <Opciones
+    id="del-parentesis"
+    pregunta="¿Qué diferencia hay entre <code>Operacion op = Sumar;</code> y <code>int r = Sumar(1, 2);</code>?"
+    opciones={['Ninguna', 'La primera guarda el método sin llamarlo; la segunda lo llama y guarda el resultado', 'La primera no compila', 'La segunda guarda el método']}
+    correcta={1}
+    explicacion="Sin paréntesis, el nombre del método se refiere al método mismo. Con paréntesis y argumentos, se ejecuta."
+  />
+</Ejercicios>

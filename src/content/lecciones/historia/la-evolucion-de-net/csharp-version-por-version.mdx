@@ -1,0 +1,85 @@
+---
+titulo: 'C# versión por versión'
+linea: historia
+seccion: la-evolucion-de-net
+tema: csharp-version-por-version
+minutos: 12
+resumen: 'De C# 1 a C# 15: qué trajo cada versión, por qué, y cómo cambió la forma de escribir el mismo programa en veinticuatro años.'
+intro: 'C# nació en 2002 como un lenguaje orientado a objetos «a lo Java». Hoy tiene genéricos, LINQ, async, patrones, records y uniones. Cada versión agregó algo sin romper lo anterior: un programa de 2002 todavía compila.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Cronologia from '../../../../components/Cronologia.astro';
+import MapaEras from '../../../../components/MapaEras.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Ordena from '../../../../components/ejercicios/Ordena.astro';
+
+<MapaEras actual="csharp" />
+
+## El mismo programa, con veinticuatro años de diferencia
+
+Así se filtraban productos en 2002, con C# 1:
+
+<Ejemplo id="29/estilo-2002" titulo="Tienda.cs · C# 1" />
+
+Y así en 2026, con C# 15:
+
+<Ejemplo id="29/estilo-2026" titulo="Program.cs · C# 15" />
+
+La misma salida, con una quinta parte del código. Cada línea que desapareció es una versión del lenguaje: `List<T>` (C# 2) en vez de `ArrayList` y sus casts, `var`, lambdas y `Where` (C# 3), interpolación (C# 6), records e instrucciones de nivel superior (C# 9), `global using` implícitos (C# 10) y collection expressions (C# 12). Y el programa de 2002 sigue compilando hoy.
+
+## Versión por versión
+
+<Cronologia hitos={[
+  { anio: '2002', tipo: 'cs', etiqueta: '.NET Framework 1.0', titulo: 'C# 1', texto: 'Clases, interfaces, propiedades, eventos, delegados, <code>foreach</code>, <code>struct</code> y <code>enum</code>, atributos y <code>unsafe</code>.' },
+  { anio: '2005', tipo: 'cs', etiqueta: '.NET Framework 2.0', titulo: 'C# 2', texto: '<b>Genéricos</b>, tipos por valor anulables (<code>int?</code>), iteradores con <code>yield return</code>, métodos anónimos y clases <code>partial</code>.' },
+  { anio: '2007', tipo: 'cs', etiqueta: '.NET Framework 3.5', titulo: 'C# 3', texto: '<b>LINQ</b> y todo lo que lo hace posible: lambdas, métodos de extensión, <code>var</code>, tipos anónimos, inicializadores de objetos y propiedades automáticas.' },
+  { anio: '2010', tipo: 'cs', etiqueta: '.NET Framework 4.0', titulo: 'C# 4', texto: '<code>dynamic</code>, argumentos con nombre y opcionales, y varianza en interfaces genéricas (<code>IEnumerable&lt;out T&gt;</code>).' },
+  { anio: '2012', tipo: 'cs', etiqueta: '.NET Framework 4.5', titulo: 'C# 5', texto: '<b><code>async</code> y <code>await</code></b>, y los atributos de información del llamador (<code>[CallerMemberName]</code>).' },
+  { anio: '2015', tipo: 'cs', etiqueta: 'Roslyn', titulo: 'C# 6', texto: 'El primero compilado por Roslyn: interpolación de cadenas, <code>nameof</code>, <code>?.</code>, miembros con cuerpo de expresión, filtros de excepciones y <code>using static</code>.' },
+  { anio: '2017', tipo: 'cs', etiqueta: '7.0 a 7.3', titulo: 'C# 7', texto: '<b>Tuplas</b> y deconstrucción, primeros patrones (<code>is</code> y <code>switch</code> con tipos), variables <code>out</code> en línea, funciones locales, descartes, <code>ref</code> locales y retornos, y <code>Span&lt;T&gt;</code> con <code>ref struct</code>.' },
+  { anio: '2019', tipo: 'cs', etiqueta: '.NET Core 3.0', titulo: 'C# 8', texto: '<b>Referencias anulables</b>, expresiones <code>switch</code>, rangos e índices (<code>^1</code>, <code>1..3</code>), streams asincrónicos, <code>using</code> sin llaves y miembros por defecto en interfaces.' },
+  { anio: '2020', tipo: 'cs', etiqueta: '.NET 5', titulo: 'C# 9', texto: '<b>Records</b>, <code>init</code>, instrucciones de nivel superior, <code>new()</code> con tipo de destino y patrones relacionales y lógicos (<code>and</code>, <code>or</code>, <code>not</code>).' },
+  { anio: '2021', tipo: 'cs', etiqueta: '.NET 6', titulo: 'C# 10', texto: '<code>global using</code>, espacios de nombres de archivo, <code>record struct</code>, y lambdas con tipo natural.' },
+  { anio: '2022', tipo: 'cs', etiqueta: '.NET 7', titulo: 'C# 11', texto: 'Raw strings (<code>"""</code>), matemática genérica (miembros <code>static abstract</code> en interfaces), patrones de lista, miembros <code>required</code> y tipos <code>file</code>.' },
+  { anio: '2023', tipo: 'cs', etiqueta: '.NET 8', titulo: 'C# 12', texto: 'Constructores primarios en clases, <b>collection expressions</b> (<code>[1, 2, 3]</code>), parámetros por defecto en lambdas y alias para cualquier tipo.' },
+  { anio: '2024', tipo: 'cs', etiqueta: '.NET 9', titulo: 'C# 13', texto: '<code>params</code> de colecciones, el tipo <code>Lock</code>, la secuencia <code>\\e</code>, propiedades <code>partial</code> y <code>ref struct</code> que implementan interfaces.' },
+  { anio: '2025', tipo: 'cs', etiqueta: '.NET 10', titulo: 'C# 14', texto: '<b>Miembros de extensión</b> (propiedades y operadores en bloques <code>extension</code>), la palabra clave <code>field</code>, asignación con <code>?.=</code> y conversiones implícitas a <code>Span</code>.' },
+  { anio: '2026', tipo: 'cs', etiqueta: '.NET 11', titulo: 'C# 15', texto: '<b>Uniones</b> (<code>union</code>), jerarquías <code>closed</code>, argumentos en collection expressions, indexadores de extensión y <code>break</code>/<code>continue</code> con etiqueta.' },
+]} />
+
+## Las grandes olas
+
+Mirando de lejos, C# cambió de personalidad tres veces:
+
+1. **Orientado a objetos** (C# 1 y 2): clases, interfaces y, con los genéricos, colecciones con tipos.
+2. **Funcional** (C# 3 en adelante): lambdas, LINQ, inmutabilidad, records, patrones y, por último, uniones. El C# moderno se parece más a F# que a su versión de 2002.
+3. **Rendimiento** (C# 7 en adelante): `Span<T>`, `ref struct`, `stackalloc` seguro e *inline arrays*, para escribir código que compite con C++ sin perder la seguridad de memoria.
+
+<Nota titulo="Dónde se diseña C#">
+  Desde 2015, cada propuesta del lenguaje se discute en público, en el repositorio `dotnet/csharplang` de GitHub, con las notas de cada reunión del equipo de diseño. Ahí puedes leer por qué una idea entró, o por qué se descartó. Anders Hejlsberg dejó el diseño diario de C# para crear TypeScript (2012), pero el equipo sigue sus principios: compatibilidad hacia atrás y ningún cambio que rompa programas que ya funcionan.
+</Nota>
+
+<Ejercicios>
+  <Ordena
+    id="cs-orden"
+    pregunta="Ordena estas novedades según la versión de C# en que llegaron."
+    elementos={['Genéricos', 'LINQ y lambdas', '<code>async</code> y <code>await</code>', 'Tuplas', 'Records', 'Uniones']}
+    explicacion="C# 2, C# 3, C# 5, C# 7, C# 9 y C# 15."
+  />
+  <Opciones
+    id="cs-viejo"
+    pregunta="¿Compila con el SDK de .NET 11 un programa escrito en C# 1, en 2002?"
+    opciones={['No: hay que migrarlo', 'Sí: C# casi nunca rompe código que ya funcionaba', 'Solo con un modo especial', 'Solo en Windows']}
+    correcta={1}
+    explicacion="La compatibilidad hacia atrás es una regla del diseño de C#. El ejemplo de 2002 de esta lección compila y se ejecuta en el mismo motor que el de 2026."
+  />
+  <Opciones
+    id="cs-roslyn"
+    pregunta="¿Cuál fue la primera versión de C# compilada por Roslyn?"
+    opciones={['C# 3', 'C# 5', 'C# 6', 'C# 9']}
+    correcta={2}
+    explicacion="C# 6, en 2015, con Visual Studio 2015 y .NET Framework 4.6. Desde entonces, el compilador está escrito en C#."
+  />
+</Ejercicios>

@@ -1,0 +1,39 @@
+---
+titulo: Channels
+linea: lenguaje
+seccion: concurrencia-y-paralelismo
+tema: channels
+minutos: 8
+resumen: 'El patrón productor/consumidor con System.Threading.Channels: canales con y sin límite, WriteAsync, ReadAllAsync, Complete, y la contrapresión que frena al productor cuando el consumidor no da abasto.'
+intro: 'Un hilo recibe pedidos y otro los procesa. ¿Cómo se pasan los pedidos sin condiciones de carrera ni esperas activas? Con un <b>canal</b>: una cola segura y asíncrona, hecha para comunicar tareas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="19/channels" fijo />
+
+- `Channel.CreateBounded<T>(3)` crea un canal que guarda como máximo 3 elementos. (`CreateUnbounded` no tiene límite.)
+- El **productor** escribe con `WriteAsync`. Si el canal está lleno, **espera** sin bloquear hasta que haya lugar.
+- El **consumidor** lee con `await foreach` sobre `ReadAllAsync()`. Si el canal está vacío, espera.
+- `Complete()` avisa que no habrá más elementos: el `await foreach` termina cuando se vacía.
+
+<Analogia titulo="Una cinta transportadora">
+  El cocinero pone platos en una cinta con lugar para tres. Si la cinta está llena, espera a que el mozo se lleve uno. Si está vacía, el mozo espera al cocinero.
+  <Fragment slot="rompe">
+    En un canal puede haber varios cocineros y varios mozos a la vez, y ningún plato se entrega dos veces.
+  </Fragment>
+</Analogia>
+
+Ese freno al productor cuando el consumidor va lento se llama **contrapresión** (*backpressure*). Sin él, un productor rápido llenaría la memoria con trabajo pendiente.
+
+<Ejercicios>
+  <Opciones
+    id="ch-lleno"
+    pregunta="En un canal con límite 3 y lleno, ¿qué pasa con <code>await canal.Writer.WriteAsync(x)</code>?"
+    opciones={['Lanza una excepción', 'Espera, sin bloquear el hilo, hasta que el consumidor saque un elemento', 'Descarta x', 'Reemplaza el elemento más viejo']}
+    correcta={1}
+    explicacion="Es el comportamiento por defecto (<code>BoundedChannelFullMode.Wait</code>). Se puede configurar para descartar elementos."
+  />
+</Ejercicios>

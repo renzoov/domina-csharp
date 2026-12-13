@@ -1,0 +1,64 @@
+---
+titulo: Excepciones o resultados
+linea: lenguaje
+seccion: errores-y-excepciones
+tema: excepciones-o-resultados
+minutos: 9
+resumen: 'No todo error merece una excepción: el patrón Try, devolver un resultado con el error, y un criterio para elegir. Adelanto de las uniones de C# 15 como la forma moderna de devolver «esto o un error».'
+intro: 'Que la persona escriba «abc» donde iba su edad no es excepcional: va a pasar todo el tiempo. Lanzar una excepción para eso es caro y hace el código más difícil de seguir. Para los errores esperables hay otra herramienta: devolver el error como un valor.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+## Dos clases de error
+
+- **Errores excepcionales**: no deberían pasar si el programa está bien hecho, o vienen de afuera y no se pueden prever. Un archivo que desapareció, la red caída, un argumento `null` que nadie debió pasar, un error de programación. → **Excepción**.
+- **Errores esperables**: son parte normal del uso. Datos mal escritos, un usuario que no existe, un formulario incompleto. → **Devolver un resultado**.
+
+## El patrón Try
+
+Ya lo conoces: `int.TryParse` devuelve `bool` y trae el valor en un `out`. Es la forma clásica de .NET para los errores esperables, y muchos métodos tienen las dos versiones: `Parse`, que lanza, y `TryParse`, que devuelve `false`; `dic[clave]` y `dic.TryGetValue`.
+
+## Devolver el error
+
+<Ejemplo id="5/resultado" />
+
+Una tupla con un indicador, el valor y el mensaje de error es simple y no necesita nada nuevo. Quien llama ve en la firma del método que puede fallar, y está obligado a mirar el resultado.
+
+<Nuevo version="C# 15" titulo="Uniones">
+  Con las uniones de C# 15 puedes declarar un tipo que es **exactamente** uno de varios casos, por ejemplo `union Resultado(Edad, ErrorDeValidacion)`, y el compilador te obliga a manejar los dos en un `switch`. Es la forma moderna de este patrón, y tiene su propia sección (la 10).
+</Nuevo>
+
+## Cómo elegir
+
+| Pregunta | Si la respuesta es sí |
+|---|---|
+| ¿Pasa seguido, como parte del uso normal? | Resultado o `Try` |
+| ¿Quien llama puede y debe decidir qué hacer en ese momento? | Resultado o `Try` |
+| ¿Es un error de programación (argumento inválido, estado imposible)? | Excepción |
+| ¿Es un fallo del entorno (disco, red, permisos)? | Excepción |
+| ¿El error tiene que atravesar muchos métodos hasta alguien que sepa qué hacer? | Excepción |
+
+<Nota titulo="No mezcles sin criterio">
+  Lo peor es un método que a veces lanza y a veces devuelve `null` para el mismo tipo de problema. Elige una estrategia por tipo de error y respétala en todo el programa.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="res-elegir"
+    pregunta="Un formulario de registro valida que el correo tenga una «@». ¿Cómo informas que no la tiene?"
+    opciones={['Lanzando una excepción', 'Devolviendo un resultado con el error, porque es un error esperable', 'Cerrando el programa', 'Ignorándolo']}
+    correcta={1}
+    explicacion="Las personas se equivocan al escribir todo el tiempo: es parte del uso normal. Lanzar excepciones para eso es caro y complica el flujo."
+  />
+  <Opciones
+    id="res-excepcion"
+    pregunta="¿En cuál de estos casos sí corresponde una excepción?"
+    opciones={['El usuario escribió letras en el campo de la edad', 'El archivo de configuración que el programa necesita para arrancar no existe', 'La búsqueda no encontró resultados', 'La contraseña es incorrecta']}
+    correcta={1}
+    explicacion="Sin su configuración, el programa no puede seguir, y no es algo que quien llama pueda resolver en ese momento. Los otros tres son resultados normales de usar el programa."
+  />
+</Ejercicios>

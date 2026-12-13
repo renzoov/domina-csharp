@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 12 · Relojería · domina-csharp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+  /* Relojería: el viaje es un mecanismo de precisión. Cada programa es una pieza montada en una esfera. */
+  :root {
+    --fondo: #0e0d0c; --lateral-fondo: #121110; --superficie: #171614; --superficie-2: #211f1b; --hundido: rgba(0, 0, 0, .3);
+    --borde: rgba(217, 178, 107, .14); --borde-fuerte: rgba(217, 178, 107, .3);
+    --texto: #f2ece0; --texto-2: #c3baa8; --texto-3: #877e6d;
+    --l1: #d9b26b; --l2: #e0596f; --l3: #a993f0; --acento: #d9b26b; --sobre-acento: #1c1404;
+    --ok: #9fd4a3; --mal: #e0596f; --c-analogia: #d9b26b; --c-capo: #a993f0; --c-nuevo: #e0596f;
+    --fuente-titulo: 'Playfair Display', serif; --fuente-texto: 'DM Sans', sans-serif; --fuente-mono: 'DM Mono', monospace;
+    --radio: 10px; --radio-chico: 6px; --titulo-espaciado: -0.01em;
+    --mapa-fondo: #121110; --mapa-enlace: rgba(217, 178, 107, .4); --mapa-nodo: #1b1915; --mapa-nodo-borde: #8a7246;
+    --mapa-paquete: #e0596f; --sobre-paquete: #ffffff;
+    --codigo-fondo: #0b0a09; --k: #d9b26b; --t: #e9c99a; --s: #a8cf9a; --n: #e0596f; --c: #6c6456; --m: #a993f0;
+  }
+  [data-tema="claro"] {
+    --fondo: #f6f0e2; --lateral-fondo: #f1e9d7; --superficie: #fdf9f0; --superficie-2: #ebe1cb; --hundido: rgba(80, 60, 20, .05);
+    --borde: rgba(110, 80, 30, .16); --borde-fuerte: rgba(110, 80, 30, .32);
+    --texto: #1d1a14; --texto-2: #4c4538; --texto-3: #857a66;
+    --l1: #9a6f1e; --l2: #b02a45; --l3: #5d43c2; --acento: #1d1a14; --sobre-acento: #f6f0e2;
+    --ok: #2f7a3e; --mal: #b02a45; --c-analogia: #9a6f1e; --c-capo: #5d43c2; --c-nuevo: #b02a45;
+    --mapa-fondo: #fbf6ea; --mapa-enlace: rgba(29, 26, 20, .35); --mapa-nodo: #fffcf4; --mapa-nodo-borde: #9a6f1e;
+    --mapa-paquete: #b02a45; --sobre-paquete: #ffffff;
+    --codigo-fondo: #fffcf5; --k: #9a6f1e; --t: #6b4a12; --s: #3f6f2a; --n: #b02a45; --c: #a69b86; --m: #5d43c2;
+  }
+  [data-tema="claro"] .portada h1 em { color: var(--l1); }
+  .portada h1 em { font-style: italic; }
+  .enlace { stroke-width: 1.2; }
+  .ruta { stroke-width: 2.2; }
+  .nodo-forma { stroke-width: 2; }
+  .rubi { fill: var(--l2); }
+  .tornillo { fill: none; stroke: var(--mapa-nodo-borde); stroke-width: 1.2; }
+  .esfera { fill: none; stroke: var(--borde-fuerte); stroke-width: 1; }
+  .hora { stroke: var(--texto-3); stroke-width: 1.5; }
+  .romano { font: italic 600 13px var(--fuente-titulo); fill: var(--texto-3); text-anchor: middle; dominant-baseline: central; }
+  .rueda { fill: none; stroke: var(--borde-fuerte); stroke-width: 1.4; }
+  .marcador { border-radius: 50%; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+  function rueda(r, n) {
+    const p = [];
+    for (let i = 0; i < n * 2; i++) { const a = (i * Math.PI) / n; const rr = i % 2 ? r : r * 1.1; p.push(`${(rr * Math.cos(a)).toFixed(1)},${(rr * Math.sin(a)).toFixed(1)}`); }
+    return p.join(' ');
+  }
+  window.BOCETO = {
+    layout: 'dial', trazo: 'curva', nodo: 'circulo', paquete: 'punto', lema: 'El mecanismo de C#',
+    titular: 'C#, pieza por pieza, <em>como un reloj</em>',
+    logo: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--texto)" stroke-width="2"/>
+      <circle cx="20" cy="20" r="13" fill="none" stroke="var(--borde-fuerte)" stroke-width="1" stroke-dasharray="1 3.1"/>
+      <path d="M20 20 L20 9 M20 20 L27 24" stroke="var(--texto)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="20" r="2.6" fill="var(--l2)"/></svg>`,
+    despues({ svg, el, gsap, reducido, capaFondo, ORDEN }) {
+      el('ellipse', { class: 'esfera', cx: 400, cy: 190, rx: 360, ry: 175 }, capaFondo);
+      const romanos = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+      ORDEN.forEach((k, i) => {
+        const g = svg.querySelector(`.nodo-${k}`);
+        for (let j = 0; j < 4; j++) { const a = (j * Math.PI) / 2 + Math.PI / 4; el('circle', { class: 'tornillo', cx: 24 * Math.cos(a), cy: 24 * Math.sin(a), r: 2.2 }, g); }
+        el('circle', { class: 'rubi', cx: 0, cy: -14, r: 3 }, g);
+        g.querySelector('.nodo-icono').setAttribute('y', 4);
+        const a = ((210 - i * 40) * Math.PI) / 180;
+        el('text', { class: 'romano', x: 400 + 250 * Math.cos(a), y: 200 - 95 * Math.sin(a) }, capaFondo).textContent = romanos[i];
+      });
+      const r1 = el('polygon', { class: 'rueda', points: rueda(34, 16), transform: 'translate(400,205)' }, capaFondo);
+      const r2 = el('polygon', { class: 'rueda', points: rueda(20, 10), transform: 'translate(446,236)' }, capaFondo);
+      if (!reducido) {
+        gsap.to(r1, { rotation: 360, svgOrigin: '400 205', duration: 40, repeat: -1, ease: 'steps(160)' });
+        gsap.to(r2, { rotation: -360, svgOrigin: '446 236', duration: 24, repeat: -1, ease: 'steps(96)' });
+      }
+    },
+    portada({ capa, gsap, reducido }) {
+      capa.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMax slice" style="opacity:.5">
+        <polygon class="rueda e1" points="${rueda(160, 30)}" transform="translate(1140,560)"/><polygon class="rueda e2" points="${rueda(70, 15)}" transform="translate(940,560)"/>
+        <circle cx="1140" cy="560" r="40" class="rueda"/></svg>`;
+      if (!reducido) {
+        gsap.to(capa.querySelector('.e1'), { rotation: 360, svgOrigin: '1140 560', duration: 60, repeat: -1, ease: 'steps(240)' });
+        gsap.to(capa.querySelector('.e2'), { rotation: -360, svgOrigin: '940 560', duration: 26, repeat: -1, ease: 'steps(104)' });
+      }
+    },
+  };
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

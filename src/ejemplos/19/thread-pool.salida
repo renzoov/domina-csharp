@@ -1,0 +1,2 @@
+Hilo principal, ¿del pool? False
+Las 6 tareas de Task.Run corrieron en hilos del pool: True

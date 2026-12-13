@@ -1,0 +1,37 @@
+---
+titulo: 'Reto de la sección: Iteradores y LINQ'
+linea: lenguaje
+seccion: iteradores-y-linq
+tema: reto
+minutos: 12
+reto: true
+resumen: 'Reto de la sección 14: enumeradores, yield, consultas LINQ, ejecución diferida e IQueryable.'
+intro: 'LINQ es lo que más vas a usar de C# en el día a día. Estos casos mezclan iteradores perezosos con consultas, que es donde aparecen las sorpresas.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto14-predice"
+    ejemplo="retos/r14-predice"
+    explicacion="El iterador entrega números de a uno, y <code>Where</code> y <code>Take</code> piden solo los necesarios: después del segundo par, <code>Take(2)</code> deja de pedir, así que el 5 nunca se genera."
+    pistas={['LINQ es perezoso de punta a punta: cada elemento pasa por toda la cadena antes de generar el siguiente.', '¿Cuántos números necesita pedir <code>Take(2)</code>?']}
+  />
+  <Opciones
+    id="reto14-doble"
+    pregunta="<code>var caros = productos.Where(EsCaro);</code> y después haces <code>caros.Count()</code> y <code>foreach (var p in caros)</code>. ¿Cuántas veces se llama a <code>EsCaro</code> por producto?"
+    opciones={['Una', 'Dos: cada recorrido ejecuta la consulta de nuevo', 'Ninguna', 'Depende del compilador']}
+    correcta={1}
+    explicacion="La consulta es diferida: <code>Count</code> la recorre y el <code>foreach</code> la recorre otra vez. Un <code>ToList()</code> al crearla lo evitaría."
+  />
+  <Laboratorio
+    id="reto14-lab"
+    ejemplo="retos/r14-palabras"
+    enunciado="Con LINQ, muestra las 3 palabras más frecuentes del texto (sin distinguir mayúsculas), con su cantidad, de más a menos frecuente; a igual cantidad, en orden alfabético."
+    explicacion="Se separa, se pasa a minúsculas, se cuenta con <code>CountBy</code>, se ordena por cantidad descendente y después por palabra, y se toman 3."
+    pistas={['<code>texto.ToLower().Split(&apos; &apos;, StringSplitOptions.RemoveEmptyEntries)</code>', '<code>.CountBy(p =&gt; p).OrderByDescending(x =&gt; x.Value).ThenBy(x =&gt; x.Key).Take(3)</code>']}
+  />
+</Ejercicios>

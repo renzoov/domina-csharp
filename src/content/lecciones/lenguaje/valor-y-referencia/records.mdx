@@ -1,0 +1,60 @@
+---
+titulo: Records
+linea: lenguaje
+seccion: valor-y-referencia
+tema: records
+minutos: 10
+resumen: 'Clases con igualdad por valor en una línea: record con parámetros posicionales, ToString automático, with para copias modificadas, deconstrucción, cuerpo con validación, y record class contra record struct.'
+intro: 'Muchos tipos solo transportan datos: una persona, una línea de pedido, una respuesta de una API. Escribir a mano el constructor, las propiedades, <code>Equals</code>, <code>GetHashCode</code> y <code>ToString</code> para cada uno es tedioso y fácil de hacer mal. Un <code>record</code> lo hace en una línea.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejemplo id="8/record" />
+
+`record Persona(string Nombre, string Apellido, int Anio);` genera:
+
+- Un constructor con esos parámetros y propiedades `init` con esos nombres.
+- **Igualdad por valor**: dos records con los mismos datos son `==`, aunque sean objetos distintos.
+- `ToString()` con todos los datos, ideal para depurar.
+- `with`: una copia con algunas propiedades cambiadas (el original no cambia).
+- Deconstrucción en variables.
+
+Sigue siendo una **clase** (por referencia): `ReferenceEquals` dice que son dos objetos.
+
+## Con cuerpo
+
+<Ejemplo id="8/record-cuerpo" />
+
+Un record puede tener cuerpo con propiedades calculadas, métodos y validación. Para validar un parámetro, se redeclara la propiedad con el mismo nombre y se inicializa con el parámetro.
+
+<Nuevo version="C# 9 y C# 10" titulo="record y record struct">
+  `record` (que es `record class`) llegó en C# 9. `record struct` llegó en C# 10, con las mismas ventajas para tipos por valor, y se usa con `readonly` para que sea inmutable.
+</Nuevo>
+
+<Nota titulo="¿Cuándo un record?">
+  Para datos: mensajes, resultados, configuraciones, entidades de valor (un `Dinero`, un `Rango`). No tanto para objetos con identidad que cambian con el tiempo, como una `Cuenta` cuyo saldo se modifica: ahí la igualdad por valor no tiene sentido (dos cuentas con el mismo saldo no son la misma cuenta).
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="rec-predice"
+    ejemplo="8/record"
+    explicacion="El <code>ToString</code> generado muestra todas las propiedades. Los dos records son iguales por valor, pero son objetos distintos. <code>with</code> crea uno nuevo con el año cambiado, y la deconstrucción saca nombre y apellido."
+  />
+  <Laboratorio
+    id="rec-lab"
+    ejemplo="8/lab-moneda"
+    enunciado="Declara <code>Dinero</code> como un <code>readonly record struct</code> con <code>Monto</code> y <code>Moneda</code>, y un método <code>Sumar</code> que devuelva un <code>Dinero</code> nuevo."
+    explicacion="<code>this with { Monto = Monto + otro.Monto }</code> crea la copia con el monto sumado. En un código real, <code>Sumar</code> debería además comprobar que las monedas coinciden."
+    pistas={['<code>readonly record struct Dinero(decimal Monto, string Moneda) { … }</code>', 'Dentro del método, <code>this with { … }</code> crea una copia del propio valor.']}
+  />
+</Ejercicios>

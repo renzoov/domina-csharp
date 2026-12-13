@@ -1,0 +1,48 @@
+---
+titulo: Patrones de propiedad y posicionales
+linea: lenguaje
+seccion: pattern-matching
+tema: patrones-de-propiedad-y-posicionales
+minutos: 9
+resumen: 'Mirar dentro de un objeto en un patrón: { Propiedad: patrón }, propiedades anidadas con punto, patrones posicionales con deconstrucción, y var para capturar partes.'
+intro: 'Saber que algo es un <code>Pedido</code> no alcanza: quieres saber si el total es mayor a 1000 o si el destino es Lima. Los patrones pueden entrar en las propiedades de un objeto y comprobar cada una con su propio patrón.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nuevo from '../../../../components/Nuevo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Patrones de propiedad
+
+<Ejemplo id="9/propiedad" />
+
+`{ Total: >= 1000m }` coincide con los objetos cuya propiedad `Total` cumple el patrón `>= 1000m`. Puedes combinar varias propiedades (todas tienen que cumplirse) y entrar en propiedades anidadas con un punto: `{ Destino.Pais: "PE" }`.
+
+El orden importa: Ada tiene destino en Lima, pero el primer brazo (pedido grande) gana antes.
+
+<Nuevo version="C# 10" titulo="Patrones de propiedad extendidos">
+  `{ Destino.Pais: "PE" }` es la forma corta de C# 10. Antes había que anidar llaves: `{ Destino: { Pais: "PE" } }`.
+</Nuevo>
+
+## Patrones posicionales
+
+<Ejemplo id="9/posicional" />
+
+Si el tipo se puede **deconstruir** (los records posicionales y las tuplas se pueden), el patrón puede listar sus partes en orden: `(0, 0)` es «X es 0 e Y es 0». `_` descarta una posición, y `var (x, y)` captura las partes en variables para usarlas en la guarda o en el resultado.
+
+<Ejercicios>
+  <PrediceSalida
+    id="prop-predice2"
+    ejemplo="9/propiedad"
+    explicacion="Ada supera los 1000 y su envío es gratis aunque esté en Lima. Grace y Linus no están en Perú: internacional. Ana está en Perú pero no en Lima: nacional."
+    pistas={['El primer brazo que coincide gana.']}
+  />
+  <Opciones
+    id="pos-desc"
+    pregunta="Con <code>record Punto(int X, int Y)</code>, ¿qué coincide con el patrón <code>(_, 0)</code>?"
+    opciones={['Solo el origen', 'Cualquier punto con Y igual a 0', 'Cualquier punto con X igual a 0', 'Ninguno']}
+    correcta={1}
+    explicacion="La primera posición es X, descartada con <code>_</code>; la segunda, Y, tiene que ser 0."
+  />
+</Ejercicios>

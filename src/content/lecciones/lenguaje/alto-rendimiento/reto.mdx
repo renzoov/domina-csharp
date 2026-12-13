@@ -1,0 +1,35 @@
+---
+titulo: 'Reto de la sección: Alto rendimiento'
+linea: lenguaje
+seccion: alto-rendimiento
+tema: reto
+minutos: 8
+reto: true
+resumen: 'Reto de la sección 20: Span, Memory, ref struct, stackalloc, ArrayPool, unsafe, SIMD, medición y P/Invoke.'
+intro: 'El rendimiento en .NET moderno consiste sobre todo en no asignar memoria que no hace falta. Estos casos piden elegir la herramienta adecuada.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto20-predice"
+    ejemplo="retos/r20-predice"
+    explicacion="El span mira el arreglo, así que <code>Reverse</code> lo invierte en el lugar. El segundo span mira solo los tres del medio: <code>Fill</code> pone ceros ahí y deja los extremos."
+  />
+  <Opciones
+    id="reto20-elegir"
+    pregunta="Un servidor parsea millones de líneas por segundo con <code>Split</code> y el GC trabaja sin parar. ¿Qué cambio ataca la causa?"
+    opciones={['Más memoria RAM', 'Parsear con <code>ReadOnlySpan&lt;char&gt;</code> en lugar de <code>Split</code> y <code>Substring</code>', 'Llamar a <code>GC.Collect()</code>', 'Usar <code>unsafe</code> en todo']}
+    correcta={1}
+    explicacion="Cada <code>Split</code> crea un arreglo y strings. Con spans, el parseo no asigna nada y el GC deja de tener trabajo."
+  />
+  <Opciones
+    id="reto20-campo"
+    pregunta="Tu clase necesita guardar una referencia a un pedazo de un arreglo para usarla después. ¿Qué tipo de campo usas?"
+    opciones={['<code>Span&lt;T&gt;</code>', '<code>Memory&lt;T&gt;</code>', '<code>stackalloc</code>', 'Un puntero sin <code>fixed</code>']}
+    correcta={1}
+    explicacion="Un <code>Span</code> no puede ser campo de una clase; <code>Memory</code> sí."
+  />
+</Ejercicios>

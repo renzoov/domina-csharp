@@ -1,0 +1,84 @@
+---
+titulo: Bloques, ámbito y declaraciones
+linea: lenguaje
+seccion: control-de-flujo
+tema: bloques-y-ambito
+minutos: 8
+resumen: 'Qué es un bloque, dónde existe cada variable (su ámbito), por qué no se puede reutilizar un nombre de un ámbito que lo contiene, y la diferencia entre declaraciones, instrucciones y expresiones.'
+intro: 'Cada par de llaves <code>{ }</code> crea un espacio propio. Las variables que nacen adentro no existen afuera. Entender esos límites explica muchos errores CS0103 y te ayuda a escribir código más ordenado.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Bloques y ámbito
+
+Un **bloque** es un grupo de instrucciones entre llaves. El **ámbito** (*scope*) de una variable es la parte del código donde existe: desde que se declara hasta que se cierra el bloque que la contiene.
+
+<Ejemplo id="2/bloques" />
+
+- `doble` se declara dentro del bloque del `for`: existe solo en una vuelta, y en la siguiente se crea de nuevo.
+- `i`, declarada en el `for`, existe dentro del bucle y no después.
+- Un bloque suelto, sin `if` ni bucle, también crea un ámbito: los dos `mensaje` no chocan porque cada uno vive en su bloque.
+- `total`, declarada afuera, se ve desde adentro de todos los bloques.
+
+Fuera de su bloque, la variable ya no existe:
+
+<Ejemplo id="2/ambito-error" />
+
+Si necesitas el valor después del bucle, declara la variable **antes**, en el ámbito de afuera.
+
+<Analogia titulo="Habitaciones con ventanas">
+  Cada bloque es una habitación dentro de otra. Desde adentro ves lo que hay en las habitaciones que te contienen, pero desde afuera no ves lo que hay en las de adentro.
+  <Fragment slot="rompe">
+    En una casa puede haber dos lámparas iguales en habitaciones anidadas. En C#, no: un bloque interno no puede declarar un nombre que ya usa un bloque que lo contiene.
+  </Fragment>
+</Analogia>
+
+## Nombres que no se pueden repetir
+
+<Ejemplo id="2/ambito-sombra" />
+
+Otros lenguajes permiten «tapar» una variable de afuera con otra del mismo nombre adentro (*shadowing*). C# lo prohíbe dentro de un mismo método, porque es una fuente de confusiones: ¿cuál `contador` se usa en cada línea? Dos bloques **hermanos**, en cambio, sí pueden repetir nombres, como los dos `mensaje` de arriba.
+
+## Declaraciones, instrucciones y expresiones
+
+Tres palabras que vas a ver en documentación y mensajes de error:
+
+- Una **expresión** produce un valor: `2 + 3`, `edad >= 18`, `nombre.ToUpper()`, `x > 0 ? "sí" : "no"`.
+- Una **instrucción** (*statement*) es una acción completa del programa: `Console.WriteLine(x);`, un `if`, un `for`, un `return`.
+- Una **declaración** introduce un nombre nuevo: una variable (`int x = 5;`), y más adelante un método, una clase.
+
+La diferencia importa: donde C# espera una expresión (a la derecha de un `=`, en un argumento, en una interpolación) no puedes poner un `if`, pero sí un ternario o una expresión `switch`, que son expresiones.
+
+<BajoElCapo titulo="El ámbito no existe en el IL">
+  El ámbito es una regla del lenguaje: la revisa el compilador y después desaparece. En el IL, todas las variables locales de un método se declaran juntas al principio, en una lista. Roslyn incluso puede **reutilizar** la misma posición para dos variables de bloques hermanos, porque nunca existen a la vez.
+</BajoElCapo>
+
+<Ejercicios>
+  <Detective
+    id="amb-detective"
+    ejemplo="2/ambito-error"
+    pregunta="¿Por qué <code>cuadrado</code> no existe en la última línea?"
+    opciones={['Porque está mal escrito', 'Porque se declaró dentro del bloque del <code>for</code> y su ámbito termina en la llave de cierre', 'Porque los <code>int</code> se borran después de un bucle', 'Porque falta inicializarlo']}
+    correcta={1}
+    explicacion="Una variable existe solo dentro del bloque donde se declara. Para usarla después, declárala antes del <code>for</code>."
+  />
+  <Opciones
+    id="amb-expresion"
+    pregunta="¿Cuál de estas es una <b>expresión</b>?"
+    opciones={['<code>if (x &gt; 0) { }</code>', '<code>for (;;) { }</code>', '<code>x &gt; 0 ? 1 : -1</code>', '<code>break;</code>']}
+    correcta={2}
+    explicacion="El ternario produce un valor, así que es una expresión. <code>if</code>, <code>for</code> y <code>break</code> son instrucciones."
+  />
+  <Opciones
+    id="amb-hermanos"
+    pregunta="¿Compila este código? <code>{ int a = 1; } { int a = 2; }</code>"
+    opciones={['Sí: son dos bloques hermanos y cada <code>a</code> vive en el suyo', 'No: <code>a</code> ya existe', 'Solo si se usa <code>var</code>', 'No: los bloques sueltos no están permitidos']}
+    correcta={0}
+    explicacion="Los bloques hermanos no se contienen entre sí, así que cada uno puede tener su propia <code>a</code>."
+  />
+</Ejercicios>

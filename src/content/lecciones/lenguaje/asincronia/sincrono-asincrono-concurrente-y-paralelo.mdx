@@ -1,0 +1,49 @@
+---
+titulo: Síncrono, asíncrono, concurrente y paralelo
+linea: lenguaje
+seccion: asincronia
+tema: sincrono-asincrono-concurrente-y-paralelo
+minutos: 8
+resumen: 'Cuatro palabras que se confunden: qué significa esperar sin bloquear, la diferencia entre trabajo que espera (E/S) y trabajo que calcula (CPU), y por qué async no es lo mismo que paralelo.'
+intro: 'Antes de escribir <code>async</code>, conviene tener claras cuatro palabras que se usan como sinónimos y no lo son. Una cafetería alcanza para explicarlas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Analogia titulo="Un barista">
+  - **Síncrono**: el barista prepara el café, se queda mirando la cafetera hasta que termina, y recién entonces empieza la tostada.
+  - **Asíncrono**: pone la cafetera y, **mientras espera**, empieza la tostada. Cuando la cafetera suena, vuelve a ella. Un solo barista, sin tiempos muertos.
+  - **Concurrente**: hay varias tareas en curso al mismo tiempo (café, tostada, jugo), aunque una sola persona las vaya alternando.
+  - **Paralelo**: hay **varios baristas**, cada uno con lo suyo, trabajando literalmente a la vez.
+  <Fragment slot="rompe">
+    Un barista que alterna rápido parece estar haciendo todo a la vez, pero no puede exprimir dos naranjas al mismo tiempo. Si todo el trabajo es «hacer» y no «esperar», la asincronía no ayuda: hacen falta más manos.
+  </Fragment>
+</Analogia>
+
+<Ejemplo id="18/cafeteria" fijo />
+
+Tres esperas de 300 ms: una tras otra suman 900 ms; lanzadas a la vez, 300. Y **no hizo falta ningún hilo extra**: mientras se espera, el hilo queda libre.
+
+## Esperar o calcular
+
+| Trabajo | Ejemplos | Qué ayuda |
+|---|---|---|
+| **De E/S** (entrada/salida): esperar algo de afuera | Red, disco, base de datos, un temporizador | `async`/`await`: liberar el hilo mientras se espera |
+| **De CPU**: calcular | Comprimir, procesar imágenes, ordenar millones de datos | Paralelismo: repartir el cálculo en varios núcleos (sección 19) |
+
+<Nota titulo="async no es paralelo">
+  `async` no crea hilos ni hace que un cálculo vaya más rápido. Sirve para no desperdiciar un hilo mientras se espera. Un servidor web lo aprovecha así: con unos pocos hilos atiende miles de pedidos, porque casi todo el tiempo están esperando a la base de datos.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="sacp-cual"
+    pregunta="Tu programa descarga 50 páginas web. ¿Qué tipo de trabajo es y qué ayuda?"
+    opciones={['De CPU: paralelismo', 'De E/S: asincronía, para lanzar las descargas y esperarlas sin bloquear', 'Ninguno', 'De CPU: async']}
+    correcta={1}
+    explicacion="Descargar es casi todo espera de red. Lanzar las 50 de forma asíncrona y esperarlas juntas aprovecha esa espera."
+  />
+</Ejercicios>

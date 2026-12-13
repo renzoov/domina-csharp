@@ -1,0 +1,49 @@
+---
+titulo: 'Uniones genéricas y con cuerpo: `Resultado<T>` y `Opcion<T>`'
+linea: lenguaje
+seccion: uniones
+tema: uniones-genericas-resultado-y-opcion
+minutos: 10
+resumen: 'Uniones con parámetros de tipo y con métodos propios: Resultado<T> para devolver un valor o un error sin excepciones, y Opcion<T> para un valor que puede faltar.'
+intro: 'Dos uniones aparecen en casi todos los lenguajes que las tienen: «un resultado o un error» y «un valor o nada». Con genéricos y un cuerpo con métodos, puedes escribirlas en C# 15 en pocas líneas.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## `Resultado<T>`
+
+<Ejemplo id="10/union-generica" />
+
+- `union Resultado<T>(Ok<T>, Error)` es genérica: `Resultado<int>`, `Resultado<Usuario>`…
+- Tiene **cuerpo**: métodos y propiedades, como `ValorO`, que da el valor o uno por defecto. Dentro del cuerpo, `Value` es el contenido.
+- `Dividir` devuelve un `Ok<int>` o un `Error` con el operador ternario, y la conversión implícita los convierte en `Resultado<int>`.
+
+Es la versión con uniones del patrón «excepciones o resultados» de la sección 5: quien llama ve en el tipo que la operación puede fallar, y el compilador lo obliga a manejar los dos casos.
+
+## `Opcion<T>`
+
+<Ejemplo id="10/union-opcion" />
+
+Un valor que puede estar o no. Para referencias ya tienes `T?`; `Opcion<T>` es más explícita y funciona igual con cualquier tipo.
+
+<Nota titulo="Lo que no puede tener el cuerpo">
+  El cuerpo de una unión no puede declarar campos de instancia ni propiedades automáticas: el único dato es el caso que contiene. Tampoco genera igualdad, `with` ni deconstrucción, como un record: los casos sí pueden ser records y tenerlos.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="gen-predice"
+    ejemplo="10/union-generica"
+    explicacion="10 / 2 da un <code>Ok</code> con 5; 1 / 0 da un <code>Error</code>. <code>ValorO(-1)</code> da 5 para el primero y −1 para el segundo: la suma es 4."
+  />
+  <Opciones
+    id="gen-ventaja"
+    pregunta="¿Qué gana un método que devuelve <code>Resultado&lt;Usuario&gt;</code> frente a uno que devuelve <code>Usuario</code> y lanza una excepción si falla?"
+    opciones={['Es más corto', 'La posibilidad de fallar queda en el tipo: quien llama tiene que manejar los dos casos, y el compilador lo comprueba', 'Nada', 'No necesita <code>using</code>']}
+    correcta={1}
+    explicacion="Una excepción es invisible en la firma. Un <code>Resultado</code> obliga a mirar el error, y un <code>switch</code> exhaustivo comprueba que se mire."
+  />
+</Ejercicios>

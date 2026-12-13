@@ -1,0 +1,4 @@
+404: error del cliente
+500: error del servidor, reintento
+503: error del servidor, reintento
+401: hay que iniciar sesión

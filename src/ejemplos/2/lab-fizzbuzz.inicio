@@ -1,0 +1,6 @@
+// Del 1 al 15: múltiplos de 3 → "Fizz", de 5 → "Buzz", de ambos → "FizzBuzz",
+// y si no, el número.
+for (int i = 1; i <= 15; i++)
+{
+    Console.WriteLine(i);
+}

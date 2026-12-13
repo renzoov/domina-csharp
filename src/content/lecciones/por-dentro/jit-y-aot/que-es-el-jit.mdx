@@ -1,0 +1,56 @@
+---
+titulo: ¿Qué es el JIT?
+linea: por-dentro
+seccion: jit-y-aot
+tema: que-es-el-jit
+minutos: 8
+resumen: 'El compilador que convierte IL en código máquina mientras el programa corre: cuándo actúa (la primera llamada de cada método), qué ventajas tiene compilar en la máquina final, su costo en el arranque, y RyuJIT.'
+intro: 'El IL no lo entiende ningún procesador. Alguien tiene que traducirlo a instrucciones de x64 o ARM64. En .NET lo hace el <b>JIT</b> (<i>Just-In-Time</i>): un compilador que trabaja <b>mientras tu programa corre</b>, método por método, justo antes de que se ejecuten.'
+---
+import StubJit from '../../../../components/anim/StubJit.astro';
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="27/primera-llamada" fijo />
+
+La primera llamada a `Calcular` es más lenta que las demás: incluye el tiempo de compilarlo. Desde la segunda, el código máquina ya está listo (como viste en la sección 26, el *precode* se actualiza para saltar directo).
+
+<StubJit />
+
+## Por qué compilar tan tarde
+
+Compilar en la máquina final, al ejecutar, tiene ventajas que un compilador previo no tiene:
+
+- **Conoce el procesador exacto**: si tiene AVX2 o AVX-512, puede usar esas instrucciones. Un ejecutable compilado antes tiene que funcionar en cualquier procesador de la familia.
+- **Conoce el programa en marcha**: qué clases están cargadas, qué valores tienen los campos `static readonly` (y puede tratarlos como constantes), qué caminos se usan de verdad (PGO, en la próxima lección).
+- **Un solo `.dll` para todas las plataformas**: el mismo archivo corre en Windows x64, Linux ARM64 o macOS.
+
+El costo es el **arranque**: cada método que se usa por primera vez hay que compilarlo. Para eso existen la compilación por niveles, ReadyToRun y Native AOT.
+
+<BajoElCapo titulo="RyuJIT">
+  El JIT de .NET se llama **RyuJIT** y está escrito en C++. Es el mismo para x64, ARM64, x86 y LoongArch: toma el IL, lo convierte en una representación propia (árboles y bloques), aplica optimizaciones (inlining, eliminación de comprobaciones, asignación de registros) y genera el código máquina. También lo usan ReadyToRun y Native AOT, cada uno a su manera.
+</BajoElCapo>
+
+<Nota titulo="El JIT no es un intérprete">
+  Un intérprete ejecuta instrucción por instrucción, cada vez. El JIT traduce un método entero a código máquina **una vez**, y después ese código corre directo en el procesador, tan rápido como uno compilado de antemano (o más).
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="jit-cuando"
+    pregunta="¿Cuándo compila el JIT un método?"
+    opciones={['Cuando se compila el proyecto', 'Al arrancar el programa, todos juntos', 'Justo antes de su primera ejecución', 'Cada vez que se llama']}
+    correcta={2}
+    explicacion="«Justo a tiempo»: la primera vez que hace falta. Los métodos que nunca se llaman nunca se compilan."
+  />
+  <Opciones
+    id="jit-ventaja"
+    pregunta="¿Qué ventaja tiene el JIT sobre un compilador que genera código máquina antes de distribuir?"
+    opciones={['Arranca más rápido', 'Puede aprovechar las instrucciones exactas del procesador donde corre y lo que observa del programa en marcha', 'Ocupa menos memoria', 'No necesita el runtime']}
+    correcta={1}
+    explicacion="El arranque es su punto débil; su fuerza es optimizar para la máquina y el uso reales."
+  />
+</Ejercicios>

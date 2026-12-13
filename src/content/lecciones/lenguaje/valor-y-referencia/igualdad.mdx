@@ -1,0 +1,53 @@
+---
+titulo: Igualdad
+linea: lenguaje
+seccion: valor-y-referencia
+tema: igualdad
+minutos: 9
+resumen: 'Qué significa que dos cosas sean iguales en C#: igualdad de referencia e igualdad de valor, ==, Equals y ReferenceEquals, el caso de string y de los records, comparar textos sin distinguir mayúsculas y comparar números de punto flotante.'
+intro: '¿Son iguales dos cajas con el mismo contenido? Depende de qué preguntes: si son <b>la misma</b> caja, o si tienen <b>lo mismo</b>. C# distingue las dos preguntas, y cada tipo decide cuál responde su <code>==</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="8/igualdad" />
+
+| Tipo | `==` compara | `Equals` compara |
+|---|---|---|
+| Numéricos, `bool`, `char`, enums | El valor | El valor |
+| `string` | El contenido (está redefinido) | El contenido |
+| Clase sin redefinir | La referencia | La referencia |
+| `record` | El contenido | El contenido |
+| `struct` sin redefinir | No compila | El contenido, campo por campo (con reflexión: lento) |
+
+`ReferenceEquals(a, b)` siempre responde «¿son el mismo objeto?», sin importar lo que el tipo haya redefinido.
+
+## Texto: cultura y mayúsculas
+
+`string.Equals(a, b, StringComparison.OrdinalIgnoreCase)` compara sin distinguir mayúsculas. Usa siempre una sobrecarga con `StringComparison` en vez de `a.ToLower() == b.ToLower()`, que crea dos textos nuevos y puede fallar con algunos idiomas (verás por qué en la sección 15).
+
+## Números con decimales
+
+`0.1 + 0.2 == 0.3` da `False`: en binario, ni 0.1 ni 0.2 se pueden representar exactos (como 1/3 en decimal), y la suma queda apenas distinta. Para comparar `double`, se mira si la diferencia es menor que un margen chico. Para dinero, usa `decimal`, que no tiene este problema con los decimales de base 10.
+
+<Nota titulo="Si redefines la igualdad, hazlo completo">
+  Para que un tipo tuyo tenga igualdad por valor, redefine `Equals(object)`, `GetHashCode()`, implementa `IEquatable<T>` y define `==` y `!=`. Es mucho código y fácil de olvidar una parte: por eso existen los records, que lo generan todo.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="igu-predice"
+    ejemplo="8/igualdad"
+    explicacion="Los dos textos tienen el mismo contenido (<code>==</code> da <code>True</code>) pero son objetos distintos. La clase compara referencias con <code>==</code> y con <code>Equals</code>; el record compara contenido. La comparación sin mayúsculas da <code>True</code>, y la suma de <code>double</code> no es exactamente 0.3, pero está dentro del margen."
+  />
+  <Opciones
+    id="igu-record"
+    pregunta="<code>record P(int X);</code> ¿Qué da <code>new P(1) == new P(1)</code>?"
+    opciones={['<code>True</code>', '<code>False</code>', 'No compila', 'Depende del GC']}
+    correcta={0}
+    explicacion="Los records generan igualdad por valor, incluido el operador <code>==</code>."
+  />
+</Ejercicios>

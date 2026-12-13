@@ -1,0 +1,3 @@
+Distancia en bytes: 16
+x = 42, sizeof(long) = 8
+10, 20, 30, 40

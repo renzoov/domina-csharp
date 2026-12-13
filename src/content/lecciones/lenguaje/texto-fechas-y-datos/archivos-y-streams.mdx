@@ -1,0 +1,57 @@
+---
+titulo: Archivos y streams
+linea: lenguaje
+seccion: texto-fechas-y-datos
+tema: archivos-y-streams
+minutos: 10
+resumen: 'Leer y escribir archivos con File (ReadAllText, ReadLines, WriteAllText, AppendAllLines), rutas con Path, y streams: StreamReader, StreamWriter, FileStream y MemoryStream, con using.'
+intro: 'Para un archivo pequeño, una línea basta: <code>File.ReadAllText(ruta)</code>. Para uno de varios gigas, o para datos que llegan por la red, se trabaja con <b>streams</b>: un flujo de bytes que se lee de a poco.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## La clase `File`
+
+<Ejemplo id="15/archivos" />
+
+| Método | Qué hace |
+|---|---|
+| `File.ReadAllText` / `ReadAllLines` | Lee todo el archivo a memoria |
+| `File.ReadLines` | Lee línea por línea, perezoso (como un iterador) |
+| `File.WriteAllText` / `WriteAllLines` | Crea o reemplaza el archivo |
+| `File.AppendAllText` / `AppendAllLines` | Agrega al final |
+| `File.Exists`, `File.Delete`, `File.Copy`, `File.Move` | Operaciones sobre el archivo |
+
+`Path` arma y desarma rutas sin preocuparse por `\` o `/`: `Path.Combine`, `GetFileName`, `GetExtension`, `GetTempPath`. Nunca armes rutas concatenando texto.
+
+## Streams
+
+<Ejemplo id="15/streams" />
+
+Un `Stream` es una secuencia de bytes con `Read` y `Write`. Hay uno por cada origen: `FileStream` (archivos), `MemoryStream` (memoria), `NetworkStream` (red)… y todos se usan igual.
+
+Sobre un stream de bytes, `StreamReader` y `StreamWriter` leen y escriben **texto**, con una codificación (UTF-8 por defecto). Se ve en el ejemplo: los primeros 8 bytes del archivo son los códigos de «producto». Y «¡ñ!» ocupa 5 bytes en UTF-8, no 3: «¡» y «ñ» necesitan dos bytes cada uno.
+
+<Nota titulo="Siempre con using" tipo="cuidado">
+  Un stream abierto bloquea el archivo y usa recursos del sistema operativo. `using` lo cierra al terminar el bloque, incluso si hay una excepción. Además, `StreamWriter` guarda lo escrito en un búfer: sin cerrarlo, las últimas líneas pueden no llegar al disco. La sección 16 explica `using` por dentro.
+</Nota>
+
+<Ejercicios>
+  <Opciones
+    id="ar-grande"
+    pregunta="Tienes que contar las líneas con «ERROR» en un log de 5 GB. ¿Qué usas?"
+    opciones={['<code>File.ReadAllText</code>', '<code>File.ReadLines</code> con <code>Count</code>', '<code>File.ReadAllLines</code>', '<code>File.ReadAllBytes</code>']}
+    correcta={1}
+    explicacion="<code>ReadLines</code> lee de a una línea: la memoria usada no depende del tamaño del archivo. Las otras cargan los 5 GB."
+  />
+  <Laboratorio
+    id="ar-lab"
+    ejemplo="15/lab-csv"
+    enunciado="Lee el CSV (saltando el encabezado) y muestra el total por mes con el formato «2026-11: 200.50»."
+    explicacion="Se divide en líneas, se salta la primera, se separa cada línea por la coma, se leen fecha y monto con la cultura invariante, y se agrupa por año-mes."
+    pistas={['<code>csv.Split(&apos;\\n&apos;, StringSplitOptions.RemoveEmptyEntries).Skip(1)</code>', 'Agrupa con <code>GroupBy(x =&gt; x.Fecha.ToString(&quot;yyyy-MM&quot;, inv))</code>.']}
+  />
+</Ejercicios>

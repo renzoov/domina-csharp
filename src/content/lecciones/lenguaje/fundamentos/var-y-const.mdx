@@ -1,0 +1,88 @@
+---
+titulo: '`var` y `const`'
+linea: lenguaje
+seccion: fundamentos
+tema: var-y-const
+minutos: 8
+resumen: 'Inferencia de tipos con var (el tipo sigue siendo fijo), cuándo conviene usarla, new() con tipo de destino, y constantes con const.'
+intro: 'Escribir <code>Dictionary&lt;string, List&lt;int&gt;&gt; datos = new Dictionary&lt;string, List&lt;int&gt;&gt;();</code> es repetir lo mismo dos veces. C# te deja escribir el tipo una sola vez, y también marcar valores que no deben cambiar nunca.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## `var`: que el compilador deduzca el tipo
+
+<Ejemplo id="1/var" />
+
+Con `var`, el compilador mira el valor inicial y deduce el tipo: `30` es `int`, `"Linus"` es `string`, `4.5m` es `decimal`. Esto se llama **inferencia de tipos**.
+
+`var` **no** es un tipo dinámico. La variable tiene un tipo fijo, igual que si lo hubieras escrito; solo te ahorras escribirlo:
+
+<Ejemplo id="1/var-error" />
+
+Y como el tipo sale del valor inicial, una variable con `var` tiene que inicializarse al declararla:
+
+<Ejemplo id="1/var-sin-valor" />
+
+## ¿`var` o el tipo?
+
+Es cuestión de estilo, pero hay un criterio práctico: usa `var` cuando el tipo **se ve** en la misma línea, y escribe el tipo cuando no.
+
+```cs
+var clientes = new List<Cliente>();      // el tipo se ve: List<Cliente>
+var total = CalcularTotal(pedido);       // ¿int? ¿decimal? No se ve
+decimal total = CalcularTotal(pedido);   // mejor así
+```
+
+En este curso, al principio, los ejemplos escriben los tipos para que siempre sepas qué es cada cosa.
+
+## `new()` con tipo de destino
+
+La otra forma de no repetir: escribe el tipo a la izquierda y `new()` sin tipo a la derecha. El compilador sabe qué crear porque ve dónde se guarda.
+
+<Ejemplo id="1/new-destino" />
+
+## `const`: valores que no cambian
+
+<Ejemplo id="1/const" />
+
+Una **constante** es un valor fijo, conocido al compilar: no se puede volver a asignar.
+
+<Ejemplo id="1/const-error" />
+
+- Sirven para números con significado (`DiasPorSemana` dice más que un `7` suelto) y se escriben en *PascalCase*.
+- Solo pueden ser de tipos simples (números, `bool`, `char`, `string`) y su valor tiene que poder calcularse al compilar: `const DateTime Hoy = DateTime.Now;` no vale.
+- Para valores que se fijan una vez pero al ejecutar, existe `readonly`, que verás con las clases en la sección 6.
+
+<BajoElCapo titulo="Una constante desaparece al compilar">
+  El compilador reemplaza cada uso de una `const` por su valor: en el IL no hay ninguna variable `Gravedad`, solo el número `9.81` donde se usaba. Por eso `"Hola, " + "mundo"` se une al compilar y no cuesta nada al ejecutar. Ojo con una consecuencia: si una librería cambia el valor de una `const` pública, los programas que la usan siguen con el valor viejo hasta que se recompilan.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="var-que-es"
+    pregunta="<code>var x = 10;</code> y en la línea siguiente <code>x = 2.5;</code>. ¿Qué pasa?"
+    opciones={['<code>x</code> pasa a ser <code>double</code>', 'Error: <code>x</code> es <code>int</code> y 2.5 no entra sin cast', '<code>x</code> vale 2', '<code>x</code> vale 12.5']}
+    correcta={1}
+    explicacion="<code>var</code> deduce <code>int</code> a partir de 10, y el tipo queda fijo. Un <code>double</code> no se convierte solo a <code>int</code>."
+  />
+  <Detective
+    id="var-detective"
+    ejemplo="1/var-sin-valor"
+    pregunta="¿Qué le falta a esta declaración?"
+    opciones={['Un punto y coma', 'Un valor inicial, para que el compilador sepa el tipo', 'La palabra <code>new</code>', 'Nada: el error está en la línea 2']}
+    correcta={1}
+    explicacion="Con <code>var</code> el tipo sale del valor inicial. Sin valor, no hay de dónde deducirlo. Escribe <code>var resultado = 10;</code> o <code>int resultado;</code>."
+  />
+  <Opciones
+    id="const-cual"
+    pregunta="¿Cuál de estas constantes es válida?"
+    opciones={['<code>const int Maximo = 100;</code>', '<code>const DateTime Hoy = DateTime.Now;</code>', '<code>const var Pi = 3.14;</code>', '<code>const List&lt;int&gt; Vacia = new();</code>']}
+    correcta={0}
+    explicacion="Una <code>const</code> necesita un tipo simple y un valor conocido al compilar. <code>DateTime.Now</code> cambia en cada ejecución, y <code>var</code> no se puede usar con <code>const</code>."
+  />
+</Ejercicios>

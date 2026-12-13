@@ -1,0 +1,36 @@
+---
+titulo: 'Reto de la sección: Texto, fechas y datos'
+linea: lenguaje
+seccion: texto-fechas-y-datos
+tema: reto
+minutos: 10
+reto: true
+resumen: 'Reto de la sección 15: strings inmutables, formato, cultura, expresiones regulares, fechas y JSON.'
+intro: 'Texto, números, fechas y JSON aparecen en cualquier programa real, y es donde más errores silenciosos hay. Estos casos los combinan.'
+---
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+<Ejercicios titulo="Casos de la sección" enLinea>
+  <PrediceSalida
+    id="reto15-predice"
+    ejemplo="retos/r15-predice"
+    explicacion="<code>Trim</code> y <code>Replace</code> devuelven strings nuevos que no se guardan, así que <code>s</code> no cambia; solo la asignación de <code>ToUpper</code> lo modifica. El formato con D3 rellena con ceros y P0 multiplica por 100."
+  />
+  <Opciones
+    id="reto15-cultura"
+    pregunta="Un programa lee «1,500» de un archivo con <code>decimal.Parse(texto)</code>. En un equipo da 1500 y en otro 1.5. ¿Por qué?"
+    opciones={['Un error de .NET', 'Usa la cultura del equipo: en uno la coma separa miles y en otro es el separador decimal', 'Por el redondeo', 'Por la versión de C#']}
+    correcta={1}
+    explicacion="Sin cultura explícita, <code>Parse</code> usa la del sistema. Para archivos, <code>CultureInfo.InvariantCulture</code>."
+  />
+  <Laboratorio
+    id="reto15-lab"
+    ejemplo="retos/r15-log"
+    enunciado="Con una expresión regular, extrae de cada línea del log la hora y el nivel, y cuenta cuántas líneas hay de cada nivel."
+    explicacion="Un patrón con grupos con nombre extrae las partes; LINQ cuenta por nivel."
+    pistas={['<code>@&quot;^\\[(?&lt;hora&gt;\\d{2}:\\d{2})\\] (?&lt;nivel&gt;\\w+):&quot;</code>', '<code>CountBy(m =&gt; m.Groups[&quot;nivel&quot;].Value)</code>']}
+  />
+</Ejercicios>

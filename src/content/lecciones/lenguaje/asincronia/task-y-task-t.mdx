@@ -1,0 +1,43 @@
+---
+titulo: '`Task` y `Task<T>`'
+linea: lenguaje
+seccion: asincronia
+tema: task-y-task-t
+minutos: 8
+resumen: 'Task como la promesa de un trabajo que termina en el futuro: Task y Task<T>, Task.Run, Task.FromResult, estados (en curso, completada, fallida, cancelada) y por qué no usar .Result ni .Wait().'
+intro: 'Toda la asincronía de .NET gira alrededor de un tipo: <code>Task</code>. Una <code>Task</code> representa un trabajo que <b>terminará en algún momento</b>, bien o mal. Es la «ficha» que te dan en la cafetería para retirar tu pedido.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+<Ejemplo id="18/task" />
+
+- **`Task`**: un trabajo que termina sin devolver nada (como `void`).
+- **`Task<T>`**: uno que termina con un resultado de tipo `T`.
+- **`Task.Run(…)`**: ejecuta un cálculo en un hilo del *thread pool* y devuelve su `Task`. Útil para sacar trabajo de CPU del hilo actual.
+- **`Task.FromResult(x)`**: una tarea ya terminada con un valor. **`Task.FromException`**: una ya fallida.
+- **`await tarea`**: espera a que termine y da su resultado (o relanza su excepción).
+
+Una tarea pasa por estados: en curso, y después `RanToCompletion` (bien), `Faulted` (con excepción) o `Canceled`.
+
+<Nota titulo="No bloquees con .Result o .Wait()" tipo="cuidado">
+  `tarea.Result` y `tarea.Wait()` también esperan, pero **bloqueando** el hilo: justo lo que la asincronía quiere evitar. En aplicaciones con interfaz gráfica pueden congelar el programa para siempre (un *deadlock*). La regla: si estás en un método `async`, usa `await`.
+</Nota>
+
+<Ejercicios>
+  <PrediceSalida
+    id="task-predice"
+    ejemplo="18/task"
+    explicacion="<code>Task.Run</code> suma del 1 al 1000 (500500) y <code>await</code> da el resultado; la tarea termina en <code>RanToCompletion</code>. <code>FromResult</code> ya está terminada y <code>FromException</code> ya falló."
+  />
+  <Opciones
+    id="task-tipo"
+    pregunta="¿Qué tipo devuelve un método asíncrono que al terminar da un <code>string</code>?"
+    opciones={['<code>string</code>', '<code>Task&lt;string&gt;</code>', '<code>Task</code>', '<code>async string</code>']}
+    correcta={1}
+    explicacion="El método devuelve enseguida una <code>Task&lt;string&gt;</code>; el <code>string</code> llega al terminar, y se obtiene con <code>await</code>."
+  />
+</Ejercicios>

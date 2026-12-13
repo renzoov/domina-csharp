@@ -1,0 +1,2 @@
+// Usa una pila para escribir las palabras de la frase en orden inverso.
+string frase = "C# hasta el último transistor";

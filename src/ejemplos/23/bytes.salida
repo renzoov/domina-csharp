@@ -1,0 +1,4 @@
+Un int ocupa 4 bytes
+2 1 0 0
+¿El byte menos significativo va primero? True
+00000000000000000000000100000010

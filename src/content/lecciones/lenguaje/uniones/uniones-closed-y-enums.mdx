@@ -1,0 +1,45 @@
+---
+titulo: 'Uniones, `closed` y enums: cuándo usar cada uno'
+linea: lenguaje
+seccion: uniones
+tema: uniones-closed-y-enums
+minutos: 7
+resumen: 'Tres formas de decir «uno de estos»: un enum para valores sin datos, una jerarquía closed para tipos relacionados con comportamiento común, y una union para casos que no tienen nada en común.'
+intro: 'Con C# 15 tienes tres herramientas para un conjunto cerrado de posibilidades. Se parecen, pero cada una encaja mejor en un caso distinto.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+
+<Ejemplo id="10/union-vs-closed" />
+
+| | `enum` | Jerarquía `closed` | `union` |
+|---|---|---|---|
+| Los casos son | Nombres para números | Clases o records que heredan de la base | Tipos cualesquiera |
+| Cada caso trae datos | No | Sí, distintos en cada uno | Sí, distintos en cada uno |
+| Comportamiento común | No | Sí: métodos virtuales en la base | Métodos en el cuerpo de la unión |
+| `switch` sin `_` | Nunca: un enum es un número | Sí | Sí (con `null` para la unión vacía) |
+| Casos que ya existen (`string`, `int`, tipos de otras librerías) | No | No: tienen que heredar | Sí |
+
+## Cómo elegir
+
+- **Enum**: valores que solo son una etiqueta. Un estado, un día de la semana, un color de semáforo.
+- **`closed`**: una familia de tipos que **son** algo en común y comparten comportamiento. Figuras con un `Area()` virtual, nodos de un árbol de expresiones.
+- **`union`**: casos que no tienen nada que ver entre sí, o que ya existen y no puedes hacer heredar. Un resultado o un error, un texto o un número, un `Perro` o un `Gato` que vienen de librerías distintas.
+
+<Ejercicios>
+  <Opciones
+    id="elegir-1"
+    pregunta="Un método de lectura de configuración devuelve el valor leído (un <code>string</code>) o un <code>ErrorDeArchivo</code>. ¿Qué usas?"
+    opciones={['Un <code>enum</code>', 'Una jerarquía <code>closed</code>', 'Una <code>union</code>', 'Un <code>int</code>']}
+    correcta={2}
+    explicacion="<code>string</code> no puede heredar de una base tuya, y los dos casos no tienen nada en común: es justo el caso de una unión."
+  />
+  <Opciones
+    id="elegir-2"
+    pregunta="El estado de un pedido: pendiente, pagado, enviado o entregado, sin datos extra. ¿Qué usas?"
+    opciones={['Un <code>enum</code>', 'Una <code>union</code> de cuatro records vacíos', 'Una jerarquía <code>closed</code>', 'Un <code>string</code>']}
+    correcta={0}
+    explicacion="Son etiquetas sin datos. Si mañana «enviado» necesita el número de seguimiento, ahí conviene pasar a una unión o a una jerarquía cerrada."
+  />
+</Ejercicios>

@@ -1,0 +1,60 @@
+---
+// Pila y heap: copiar un int copia el valor; copiar una referencia copia la flecha, y los dos
+// nombres ven el mismo objeto. Al terminar el método, el marco desaparece y el objeto queda huérfano.
+import AnimPasos from '../AnimPasos.astro';
+
+const LINEAS = [
+  '<tspan class="k">int</tspan> a = <tspan class="n">5</tspan>;',
+  '<tspan class="k">int</tspan> b = a;',
+  '<tspan class="k">var</tspan> p = <tspan class="k">new</tspan> <tspan class="ty">Punto</tspan>(<tspan class="n">1</tspan>, <tspan class="n">2</tspan>);',
+  '<tspan class="k">var</tspan> q = p;',
+  'q.X = <tspan class="n">9</tspan>;',
+];
+const L = (i: number) => 74 + i * 34; // línea base de cada línea de código
+const SLOTS = [
+  { k: 'a', n: 'a', v: '5', tipo: 'int' },
+  { k: 'b', n: 'b', v: '5', tipo: 'int' },
+  { k: 'p', n: 'p', v: 'ref', tipo: 'Punto' },
+  { k: 'q', n: 'q', v: 'ref', tipo: 'Punto' },
+];
+const SY = (i: number) => 52 + i * 54;
+const linea = (i: number) => ({ y: (i - 0) * 34 });
+
+const pasos = [
+  { t: 'Antes de empezar', x: 'Al llamar a un método, el runtime reserva un <b>marco</b> en la pila para sus variables locales. El heap es la otra zona de memoria: ahí viven los objetos.', e: { resalte: { o: 0 } } },
+  { t: '1 · int a = 5', x: '<code>a</code> es un <code>int</code>, un tipo por valor: el 5 se guarda <b>directamente</b> en su lugar del marco.', e: { resalte: { o: 1, y: 0 }, a: { o: 1, s: 'on' } } },
+  { t: '2 · int b = a', x: 'Asignar un tipo por valor <b>copia el valor</b>. <code>b</code> tiene su propio 5: si después cambias <code>b</code>, <code>a</code> no se entera.', e: { resalte: linea(1), a: { s: '' }, b: { o: 1, s: 'on' } } },
+  { t: '3 · new Punto(1, 2)', x: '<code>new</code> crea el objeto en el <b>heap</b>. En el marco, <code>p</code> no guarda el objeto: guarda una <b>referencia</b>, la dirección donde está.', e: { resalte: linea(2), b: { s: '' }, obj: { o: 1, s: 'on', d: 0.1 }, p: { o: 1, s: 'on' }, fp: { o: 1, s: 'on', d: 0.4 } } },
+  { t: '4 · var q = p', x: 'Asignar una referencia también copia lo que hay en la variable… que es la dirección. Ahora hay <b>dos flechas al mismo objeto</b>: no se copió el <code>Punto</code>.', e: { resalte: linea(3), p: { s: '' }, fp: { s: '' }, obj: { s: '' }, q: { o: 1, s: 'on' }, fq: { o: 1, s: 'on', d: 0.3 } } },
+  { t: '5 · q.X = 9', x: 'Cambiar el objeto a través de <code>q</code> lo cambia para todos: <code>p.X</code> también vale 9, porque <code>p</code> y <code>q</code> miran el mismo objeto.', e: { resalte: linea(4), q: { s: '' }, fq: { s: 'on' }, fp: { s: 'on' }, obj: { s: 'on' }, ox: { txt: 'X = 9', s: 'on' } } },
+  { t: '6 · El método termina', x: 'El marco se descarta entero, de un golpe: liberar la pila no cuesta nada. El <code>Punto</code> sigue en el heap, pero ya nadie apunta a él: es <b>basura</b>, y el recolector lo reclamará cuando le toque.', e: { resalte: { o: 0 }, a: { o: 0 }, b: { o: 0 }, p: { o: 0 }, q: { o: 0 }, fp: { o: 0 }, fq: { o: 0 }, obj: { s: 'mal' }, ox: { s: '' }, marco: { o: 0.25 } } },
+];
+---
+<AnimPasos titulo="Pila y heap, paso a paso" pasos={pasos} viewBox="0 0 800 300" etiqueta="El código a la izquierda; en el centro, el marco de la pila con las variables; a la derecha, el heap con un objeto Punto">
+  <text class="et" x="20" y="30">CÓDIGO</text>
+  <rect class="resalte" data-k="resalte" x="14" y={L(0) - 19} width="262" height="27" rx="4" data-o="0" />
+  {LINEAS.map((l, i) => <text class="cod" x="24" y={L(i)} set:html={l} />)}
+
+  <text class="et" x="300" y="30">PILA · MARCO DEL MÉTODO</text>
+  <rect class="region" data-k="marco" x="296" y="40" width="216" height="226" rx="6" />
+  {SLOTS.map((s, i) => (
+    <g data-k={s.k} data-o="0">
+      <rect class="caja" x="308" y={SY(i)} width="192" height="40" rx="4" />
+      <text class="t" x="320" y={SY(i) + 25}>{s.n}</text>
+      <text class="t chico tenue" x="344" y={SY(i) + 25}>{s.tipo}</text>
+      <text class="t c" x="462" y={SY(i) + 25}>{s.v === 'ref' ? '●' : s.v}</text>
+    </g>
+  ))}
+
+  <text class="et" x="560" y="30">HEAP</text>
+  <rect class="region" x="556" y="40" width="228" height="226" rx="6" />
+  <path class="flecha" data-k="fp" data-o="0" d={`M470,${SY(2) + 20} C520,${SY(2) + 20} 540,120 588,120`} />
+  <path class="flecha" data-k="fq" data-o="0" d={`M470,${SY(3) + 20} C530,${SY(3) + 20} 540,158 588,158`} />
+  <g data-k="obj" data-o="0">
+    <rect class="caja" x="590" y="92" width="184" height="96" rx="4" />
+    <text class="t" x="604" y="116">Punto</text>
+    <text class="t chico tenue" x="604" y="134">encabezado · MethodTable</text>
+    <text class="t" x="604" y="158" data-k="ox">X = 1</text>
+    <text class="t" x="604" y="178">Y = 2</text>
+  </g>
+</AnimPasos>

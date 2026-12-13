@@ -1,0 +1,13 @@
+using System.Text.RegularExpressions;
+
+string[] log =
+[
+    "[09:15] INFO: servidor iniciado",
+    "[09:16] WARN: memoria al 80%",
+    "[09:20] INFO: 12 usuarios conectados",
+    "[09:31] ERROR: no se pudo conectar a la base de datos",
+    "[09:32] INFO: reintentando",
+];
+
+// Extrae hora y nivel de cada línea con una regex, y cuenta las líneas por nivel.
+// Formato: «INFO: 3»

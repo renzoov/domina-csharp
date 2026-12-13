@@ -1,0 +1,15 @@
+---
+// Pie común de los ejercicios: las pistas (se piden de a una) y el resultado con su explicación.
+interface Props { pistas?: string[]; explicacion: string }
+const { pistas = [], explicacion } = Astro.props;
+---
+{pistas.length > 0 && (
+  <div class="ej-pistas">
+    <button type="button" class="ej-pista-btn" data-pedir-pista>Pedir una pista</button>
+    {pistas.map((p, i) => <p class="ej-pista" data-pista hidden><b>Pista {i + 1}.</b> <span set:html={p} /></p>)}
+  </div>
+)}
+<div class="ej-resultado" data-resultado aria-live="polite" hidden>
+  <p class="ej-veredicto" data-veredicto></p>
+  <p data-explicacion hidden set:html={explicacion} />
+</div>

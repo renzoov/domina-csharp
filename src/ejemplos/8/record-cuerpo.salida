@@ -1,0 +1,3 @@
+640
+LineaPedido { Producto = Monitor, Precio = 320, Cantidad = 2, Subtotal = 640 }
+Cantidad
