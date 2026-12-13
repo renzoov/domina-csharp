@@ -27,3 +27,8 @@ pnpm-debug.log*
 public/compilador/
 motor/**/bin/
 motor/**/obj/
+
+# Claude Code y skills: se reinstalan, no van al repo
+.claude/
+.agents/
+skills-lock.json
