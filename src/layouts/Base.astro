@@ -67,10 +67,10 @@ const FUENTES = [fTitulo, fTitulo6, fTexto, fTexto6, fTexto7, fMono, fMono6];
         </header>
         <slot />
         <footer class="pie">
-          <p class="pie-fin" aria-hidden="true"><span><b>Proceso finalizado</b> · código de salida <em>0</em></span></p>
+          <div class="pie-linea" aria-hidden="true"></div>
           <div class="pie-filas">
             <div class="pie-texto">
-              <p><b>domina<span>.</span>csharp</b> · C# de cero a C# 15, y lo que pasa por dentro. En español, gratis y paso a paso. Tu progreso se guarda solo en este navegador.</p>
+              <p><b>domina<span>.</span>csharp</b> · <i class="v">C# de cero a C# 15</i>, y <i class="c">lo que pasa por dentro</i>. En <i class="a">español</i>, <i class="a">gratis</i> y <i class="a">paso a paso</i>. Tu progreso se guarda <i class="g">solo en este navegador</i>.</p>
               <p class="pie-autor">
                 Creado por <span class="firma" data-descifra="@renzoov" aria-label="@renzoov"><span aria-hidden="true">@renzoov</span></span>
                 <a class="pie-github" href={REPO} target="_blank" rel="noopener noreferrer" title="Código en GitHub">
@@ -138,17 +138,21 @@ const FUENTES = [fTitulo, fTitulo6, fTexto, fTexto6, fTexto7, fMono, fMono6];
   .derecha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
   .pie { margin-top: auto; padding: 0 var(--margen) 28px; }
-  .pie-fin { display: flex; align-items: center; gap: 14px; margin: 44px 0 0; font: 400 .82rem/1.4 var(--mono); color: var(--texto-3); }
-  .pie-fin::before, .pie-fin::after { content: ''; flex: 1; min-width: 24px; border-top: 1px solid var(--borde-fuerte); }
-  .pie-fin b { color: var(--l2); font-weight: 600; }
-  .pie-fin em { font-style: normal; color: var(--ok); }
-  .pie-filas { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-top: 16px; }
+  /* Línea de color: del violeta al ámbar, y se desvanece */
+  .pie-linea { height: 2px; margin-top: 44px; background: linear-gradient(90deg, var(--l1), var(--l2) 55%, transparent); box-shadow: 0 0 12px rgba(169, 116, 255, .35); }
+  .pie-filas { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-top: 18px; }
   .pie-texto p { margin: 0; font: 400 .84rem/1.5 var(--mono); color: var(--texto-3); max-width: 70ch; }
+  .pie-texto p:first-child { color: var(--texto-2); }
+  .pie-texto i { font-style: normal; }
+  .pie-texto .v { color: var(--l1); }
+  .pie-texto .c { color: var(--l3); }
+  .pie-texto .a { color: var(--l2); }
+  .pie-texto .g { color: var(--ok); }
   .pie-texto b { color: var(--texto); font-weight: 600; }
   .pie-texto b span { color: var(--acento); }
   .pie-autor { display: flex; align-items: center; gap: 10px; margin-top: 12px !important; }
   .firma { font: 600 1.05rem/1 var(--mono); color: var(--acento); letter-spacing: .04em; white-space: pre; }
-  .firma :global(.ya) { color: var(--texto); }
+  .firma :global(.ya) { color: var(--lila); }
   .pie-github { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--texto-2); border: 1px solid transparent; transition: color .2s, background .2s, border-color .2s, box-shadow .2s, transform .2s; }
   .pie-github svg { width: 22px; height: 22px; fill: currentColor; transition: filter .2s; }
   /* Al pasar el mouse (o con el teclado) se enciende en oro, con brillo, y se inclina */

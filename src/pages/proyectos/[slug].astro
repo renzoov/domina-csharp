@@ -7,6 +7,7 @@ import EspacioProyecto from '../../components/proyectos/EspacioProyecto.astro';
 import Descargable, { type DisenoDescarga } from '../../components/proyectos/Descargable.astro';
 import { lineaDe, ruta, SLUG_RETO } from '../../data/temario';
 import { NIVELES, PROYECTOS, TIPOS, type Proyecto } from '../../data/proyectos';
+import { reportarProyecto } from '../../data/sitio';
 import type { GuiaDescarga, GuiaProyecto } from '../../proyectos/tipos';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
@@ -79,11 +80,18 @@ const espacio = guia && p.tipo === 'navegador'
       : guiaDescarga && descarga
         ? <Descargable slug={p.slug} titulo={p.titulo} nivel={p.nivel} horas={p.horas} diseno={disenoDescarga} guia={guiaDescarga} conEscena={!!Escena} {...descarga}>{Escena && <Escena slot="escena" />}</Descargable>
         : <p class="obras">La guía y el espacio de trabajo de este proyecto están en construcción.</p>}
+
+    <p class="reporte" data-pagefind-ignore>
+      ¿Viste un error en este proyecto? <a href={reportarProyecto(`/proyectos/${p.slug}`, p.titulo)} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="solo-lector"> (se abre en otra pestaña)</span></a> y lo corrijo.
+    </p>
   </main>
 </Base>
 
 <style>
-  .proyecto { width: 100%; padding: clamp(20px, 4vw, 44px) var(--margen) 72px; outline: none; }
+  /* Igual que al final de cada lección ([tema].astro). */
+  .reporte { margin: 48px 0 0; padding-top: 18px; border-top: 1px dashed var(--borde-fuerte); max-width: var(--medida); font: 400 .84rem/1.5 var(--mono); color: var(--texto-3); }
+  .reporte a { color: var(--texto); font-weight: 600; }
+  .proyecto { width: 100%; padding: clamp(20px, 4vw, 44px) var(--margen) 0; outline: none; }
   .etiqueta a { color: inherit; }
   .titulo { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; margin: 10px 0 14px; }
   h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0; }

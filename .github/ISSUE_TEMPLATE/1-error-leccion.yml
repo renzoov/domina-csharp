@@ -1,5 +1,5 @@
-name: Error en una lección o ejercicio
-description: Algo está mal explicado, un dato no es correcto, un ejemplo no hace lo que dice, una animación muestra algo raro o un ejercicio no se puede resolver.
+name: Error en una lección, un ejercicio o un proyecto
+description: Algo está mal explicado, un dato no es correcto, un ejemplo no hace lo que dice, una animación muestra algo raro, o un ejercicio o un proyecto no se puede resolver.
 title: "[Lección] "
 labels: ["contenido"]
 body:
@@ -7,12 +7,12 @@ body:
     attributes:
       value: |
         ¡Gracias por avisar! Cada reporte ayuda a que el curso sea mejor para todos.
-        Si llegaste desde el enlace al final de una lección, la página ya viene completada.
+        Si llegaste desde el enlace al final de una lección o de un proyecto, la página ya viene completada.
   - type: input
     id: pagina
     attributes:
       label: Página
-      description: La dirección de la lección donde viste el problema.
+      description: La dirección de la lección o del proyecto donde viste el problema.
       placeholder: https://domina-csharp.pages.dev/lenguaje/fundamentos/variables-y-tipos
     validations:
       required: true
@@ -27,6 +27,8 @@ body:
         - En una animación (el viaje del código, el recolector de basura, la línea de tiempo)
         - En un recuadro (Analogía, Bajo el capó, Nuevo en C#, Consejo)
         - En un ejercicio o en el laboratorio
+        - En un proyecto del navegador (la guía, las pruebas de un paso o el espacio de trabajo)
+        - En un proyecto descargable (el .zip, sus pruebas, la solución o la guía)
         - Otro
     validations:
       required: true
@@ -34,7 +36,7 @@ body:
     id: que-paso
     attributes:
       label: ¿Qué está mal?
-      description: Si es un ejemplo, di cuál y qué esperabas que imprimiera. Si es un ejercicio, di cuál (su enunciado) y qué respondiste o qué código escribiste.
+      description: Si es un ejemplo, di cuál y qué esperabas que imprimiera. Si es un ejercicio, di cuál (su enunciado) y qué respondiste o qué código escribiste. Si es un proyecto, di en qué paso o tarea, y pega el código y lo que mostraron las pruebas.
       placeholder: En el laboratorio «Preséntate», mi programa escribe las tres líneas iguales y aun así no me lo da por resuelto.
     validations:
       required: true

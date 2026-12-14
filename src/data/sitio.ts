@@ -19,6 +19,16 @@ export function reportarLeccion(ruta: string, titulo: string): string {
   return `${REPO}/issues/new?${q}`;
 }
 
+/** Lo mismo para un proyecto: el mismo formulario, con «[Proyecto]» en el título. */
+export function reportarProyecto(ruta: string, titulo: string): string {
+  const q = new URLSearchParams({
+    template: '1-error-leccion.yml',
+    title: `[Proyecto] ${titulo}: `,
+    pagina: `${SITIO}${ruta}`,
+  });
+  return `${REPO}/issues/new?${q}`;
+}
+
 /** Páginas de apoyo del lateral («Para el camino»). Las que no existen todavía van como «pronto». */
 interface Enlace { href: string; titulo: string; icono: string; /** Color del enlace (variable CSS) */ color: string; destacado?: boolean; /** Todavía no existe: se muestra «pronto» */ pronto?: boolean }
 
