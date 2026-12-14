@@ -19,6 +19,7 @@
 - [Trabajar en el proyecto](#trabajar-en-el-proyecto)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Reportar un error](#reportar-un-error)
+- [Licencia](#licencia)
 
 ## Qué tiene el curso
 
@@ -234,6 +235,13 @@ docs/                  decisiones, temario, bocetos de diseño e imágenes de es
 
 Al final de cada lección y de cada proyecto hay un enlace **«Avísame en GitHub»** que abre el formulario de errores con la página ya completada. También se puede abrir uno directamente en [Issues](https://github.com/renzoov/domina-csharp/issues/new/choose): error en una lección o proyecto, error del sitio o sugerencia.
 
+## Licencia
+
+- **El código** (el sitio, el motor, las herramientas, los ejemplos y los proyectos) va bajo la licencia [MIT](LICENSE). Los ejemplos se pueden copiar en cualquier programa.
+- **El contenido** (el texto de las lecciones, las guías de los proyectos, las ilustraciones y las imágenes) va bajo [CC BY 4.0](LICENSE-CONTENIDO.md): se puede compartir y adaptar, también con fines comerciales, dando crédito.
+
+Roslyn y el runtime de .NET son de la .NET Foundation, con licencia MIT. Los créditos completos están en la página [Créditos y licencias](https://domina-csharp.pages.dev/creditos). C#, .NET y Visual Studio son marcas de Microsoft; este sitio no está afiliado a Microsoft.
+
 ---
 
-Hecho por [@renzoov](https://github.com/renzoov). Roslyn y el runtime de .NET son de la .NET Foundation, con licencia MIT; los créditos completos están en la página [Créditos y licencias](https://domina-csharp.pages.dev/creditos).
+Hecho por [@renzoov](https://github.com/renzoov).
