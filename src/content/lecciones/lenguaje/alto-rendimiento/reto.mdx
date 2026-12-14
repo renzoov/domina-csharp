@@ -5,7 +5,7 @@ seccion: alto-rendimiento
 tema: reto
 minutos: 8
 reto: true
-resumen: 'Reto de la sección 20: Span, Memory, ref struct, stackalloc, ArrayPool, unsafe, SIMD, medición y P/Invoke.'
+resumen: 'Reto de la sección 20: Span, Memory, ref locals y ref returns, ref struct, stackalloc, ArrayPool, unsafe, SIMD, medición y P/Invoke.'
 intro: 'El rendimiento en .NET moderno consiste sobre todo en no asignar memoria que no hace falta. Estos casos piden elegir la herramienta adecuada.'
 ---
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
@@ -44,5 +44,12 @@ import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.ast
     opciones={['<code>Span&lt;T&gt;</code>', '<code>Memory&lt;T&gt;</code>', '<code>stackalloc</code>', 'Un puntero sin <code>fixed</code>']}
     correcta={1}
     explicacion="Un <code>Span</code> no puede ser campo de una clase; <code>Memory</code> sí."
+  />
+  <Opciones
+    id="reto20-ref"
+    pregunta="<code>Punto[] puntos</code> es un arreglo de structs. ¿Cuál de estas líneas cambia el primer punto <b>dentro</b> del arreglo?"
+    opciones={['<code>var p = puntos[0]; p.X = 5;</code>', '<code>ref var p = ref puntos[0]; p.X = 5;</code>', '<code>Punto p = puntos[0] with { X = 5 };</code>', 'Ninguna: los structs no se pueden modificar']}
+    correcta={1}
+    explicacion="<code>var p = puntos[0]</code> copia el struct, y <code>with</code> crea otro. Una variable <code>ref</code> apunta al elemento dentro del arreglo, así que escribir en ella cambia el original."
   />
 </Ejercicios>

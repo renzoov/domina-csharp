@@ -5,7 +5,7 @@ seccion: valor-y-referencia
 tema: reto
 minutos: 12
 reto: true
-resumen: 'Reto de la sección 8: copias de valor y referencia, structs, records, enums, boxing, igualdad y null.'
+resumen: 'Reto de la sección 8: copias de valor y referencia, structs, records, enums, boxing, igualdad, operadores propios y null.'
 intro: 'Esta sección explica la mitad de los errores que vas a encontrar en código ajeno. Estos casos mezclan todo para que distingas, de un vistazo, qué se copia y qué se comparte.'
 ---
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
@@ -45,5 +45,12 @@ import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.ast
     opciones={['Lanza <code>NullReferenceException</code>', 'Da 8080', 'Da 0', 'Da <code>null</code>']}
     correcta={1}
     explicacion="<code>config?.Puerto</code> da <code>null</code> sin excepción, y <code>??</code> lo reemplaza por 8080."
+  />
+  <Opciones
+    id="reto8-operadores"
+    pregunta="Tu <code>record struct Metros(double Valor)</code> tiene <code>public static implicit operator double(Metros m)</code>. ¿Qué escribe <code>Console.WriteLine(new Metros(3))</code>, si el record tiene un <code>ToString</code> que devuelve <code>3 m</code>?"
+    opciones={['<code>3 m</code>', '<code>3</code>: el compilador elige <code>WriteLine(double)</code> gracias a la conversión implícita', '<code>Metros { Valor = 3 }</code>', 'No compila: es ambiguo']}
+    correcta={1}
+    explicacion="Entre <code>WriteLine(double)</code> y <code>WriteLine(object)</code>, la de <code>double</code> es más específica, y la conversión implícita la vuelve válida. Por eso las conversiones implícitas se reservan para casos sin sorpresas."
   />
 </Ejercicios>

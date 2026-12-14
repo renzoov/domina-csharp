@@ -1,0 +1,1 @@
+(6,16): error CS8168: No se puede devolver por referencia la variable local 'resultado' porque no es de tipo ref.

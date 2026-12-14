@@ -1,0 +1,8 @@
+var a = new Vector(1, 2);
+var b = new Vector(3, 4);
+Console.WriteLine(a + b);
+Console.WriteLine(a * 3);
+Console.WriteLine(-b);
+
+// Declara Vector como un readonly record struct con X e Y (int),
+// y los operadores + (dos vectores), * (un vector por un int) y - (unario).

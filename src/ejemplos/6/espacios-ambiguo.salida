@@ -1,0 +1,1 @@
+(4,13): error CS0104: 'Producto' es una referencia ambigua entre 'Tienda.Inventario.Producto' y 'Tienda.Pedidos.Producto'

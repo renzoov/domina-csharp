@@ -1,0 +1,98 @@
+---
+titulo: 'Depurar: pausar el programa y mirar adentro'
+linea: lenguaje
+seccion: antes-de-empezar
+tema: depurar
+minutos: 10
+resumen: 'Qué hacer cuando el programa compila pero da un resultado equivocado: puntos de interrupción, avanzar línea por línea, entrar y salir de los métodos, mirar variables y la pila de llamadas, puntos condicionales, y dejar rastros con Console.WriteLine cuando no hay depurador.'
+intro: 'Que un programa compile no quiere decir que haga lo que querías. Cuando el resultado es raro, adivinar no sirve: hay que <b>mirar</b> qué valor tiene cada variable en cada momento. Para eso está el depurador, y para cuando no lo tienes a mano, un buen rastro.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Analogia from '../../../../components/Analogia.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+
+## Un error que el compilador no ve
+
+<Ejemplo id="0/rastro" />
+
+El promedio de 7, 8 y 10 es 8,33, pero el programa dice 8. No hay ningún error de compilación: el código es C# válido, solo que no hace lo que creíamos. Los rastros (`Rastro`) muestran dónde se pierde: la suma es 25, la cantidad es 3, y el resultado ya es 8 **antes** de devolverlo. El problema está en `suma / notas.Length`: los dos son `int`, así que la división es **entera** y descarta los decimales. Después se guarda en un `double`, pero ya es tarde. Se arregla con `(double)suma / notas.Length`.
+
+<Analogia titulo="Pausar la película">
+  Ejecutar un programa es como ver una película a toda velocidad: solo ves el final. Depurar es poder pausarla en cualquier escena, mirar dónde está cada personaje y avanzar cuadro por cuadro hasta ver el momento exacto en que algo sale mal.
+</Analogia>
+
+## El depurador
+
+Todos los editores de C# traen un depurador: Visual Studio, VS Code con C# Dev Kit y Rider. Se usa siempre igual:
+
+1. **Pon un punto de interrupción** (*breakpoint*): haz clic en el margen, a la izquierda del número de línea. Aparece un punto rojo.
+2. **Ejecuta depurando** (no con `dotnet run`, sino desde el editor). El programa corre normal hasta llegar a esa línea, y se **detiene antes de ejecutarla**.
+3. **Mira**: pasa el mouse sobre una variable para ver su valor, o mira el panel de variables locales.
+4. **Avanza** de a una línea y mira cómo cambian los valores.
+
+| Acción | Visual Studio y VS Code | Para qué |
+|---|---|---|
+| Iniciar depurando / continuar | F5 | Corre hasta el próximo punto de interrupción |
+| Poner o quitar un punto | F9 | Marca dónde detenerse |
+| Paso a paso por encima | F10 | Ejecuta la línea entera, aunque llame a un método |
+| Paso a paso por instrucciones | F11 | Si la línea llama a un método tuyo, entra en él |
+| Salir del método | Shift+F11 | Termina el método actual y vuelve a quien lo llamó |
+| Detener | Shift+F5 | Termina el programa |
+
+En Rider los atajos son otros según el mapa de teclas que elijas, pero los botones de la barra de depuración son los mismos.
+
+## Qué mirar mientras está detenido
+
+- **Variables locales**: todas las variables del método actual, con su valor. Los objetos se despliegan para ver sus propiedades.
+- **Inspección** (*watch*): escribe una expresión, como `suma / notas.Length` o `(double)suma / notas.Length`, y el depurador la calcula. Sirve para probar un arreglo antes de escribirlo.
+- **Pila de llamadas** (*call stack*): la cadena de métodos que llevó hasta aquí, del más reciente al más viejo. Haz clic en uno para ver sus variables. Es lo mismo que la traza de una excepción, pero en vivo.
+
+## Puntos con condiciones
+
+Si el error aparece en la vuelta 5000 de un bucle, detenerse en cada vuelta no sirve. Haz clic derecho en el punto de interrupción:
+
+- **Condición**: se detiene solo si una expresión es verdadera, como `i == 5000` o `cliente.Nombre == "Ana"`.
+- **Punto de registro** (*tracepoint* o *logpoint*): no se detiene, solo escribe un mensaje con valores en la salida. Es un `Console.WriteLine` que no ensucia tu código.
+
+Y cuando una excepción salta, el depurador se detiene justo en la línea que la lanzó, con todas las variables a la vista: mucho más que el mensaje de la consola.
+
+## Cuando no hay depurador
+
+A veces no puedes depurar: el programa corre en un servidor, en este sitio o en la computadora de otra persona. Entonces se deja un rastro: escribir valores en la consola en los puntos clave, como hace `Rastro` en el ejemplo. Dos ayudas del lenguaje:
+
+- `[CallerMemberName]` y `[CallerLineNumber]`: el compilador completa solo el nombre del método y la línea desde donde se llamó. Existen también `[CallerFilePath]` y `[CallerArgumentExpression]` (que te da el texto del argumento).
+- `Debug.WriteLine` y `Debug.Assert` (en `System.Diagnostics`): solo existen en la compilación **Debug**. En Release, el compilador borra esas llamadas, así que puedes dejarlas sin que cuesten nada. `Debug.Assert(cantidad > 0)` es una forma de anotar «esto nunca debería pasar» y enterarte si pasa: si la condición es falsa, el depurador se detiene ahí, y sin depurador el programa termina con el mensaje y la pila de llamadas.
+
+<Nota titulo="Un rastro se borra al terminar">
+  Los <code>Console.WriteLine</code> de depuración se olvidan fácil y terminan en la salida del programa. Bórralos cuando encuentres el problema, o usa <code>Debug.WriteLine</code>, que no llega a Release. Para programas que corren en serio, lo que se usa es un sistema de logs con niveles (<code>ILogger</code>), que se puede encender y apagar sin tocar el código.
+</Nota>
+
+<BajoElCapo titulo="¿Cómo sabe el depurador en qué línea está?" mas="/por-dentro/roslyn/emitir-il-y-metadatos">
+  El programa que corre no tiene líneas: es IL compilado a código de máquina. Al compilar en Debug, el compilador escribe además un archivo <code>.pdb</code> que dice qué instrucción corresponde a qué línea de qué archivo, y cómo se llamaba cada variable. Por eso se depura en Debug: en Release el compilador reordena y quita variables, y el depurador a veces no puede mostrarlas.
+</BajoElCapo>
+
+<Ejercicios>
+  <Opciones
+    id="dep-pasos"
+    pregunta="El depurador está detenido en <code>var total = Calcular(pedido);</code>. Quieres ver qué pasa <b>dentro</b> de <code>Calcular</code>. ¿Qué haces?"
+    opciones={['F10: paso a paso por encima', 'F11: paso a paso por instrucciones', 'F5: continuar', 'Shift+F11: salir del método']}
+    correcta={1}
+    explicacion="F11 entra en el método que llama la línea. F10 la ejecuta entera y se detiene en la siguiente, sin mostrarte lo de adentro."
+  />
+  <Opciones
+    id="dep-condicion"
+    pregunta="Un bucle procesa 10 000 pedidos y el error aparece solo con el pedido 4821. ¿Qué es lo más rápido?"
+    opciones={['Un punto de interrupción y F5 hasta llegar', 'Un punto de interrupción con la condición <code>pedido.Numero == 4821</code>', 'Un <code>Console.WriteLine</code> en cada vuelta y leer la salida', 'Borrar los otros pedidos del archivo']}
+    correcta={1}
+    explicacion="El punto condicional deja correr el bucle a toda velocidad y se detiene justo en el caso que te interesa, con todas sus variables a la vista."
+  />
+  <PrediceSalida
+    id="dep-predice"
+    ejemplo="0/rastro"
+    explicacion="<code>Rastro</code> recibe solo el mensaje: el compilador completa el método (<code>Promedio</code>) y la línea desde donde se lo llamó. <code>25 / 3</code> entre dos <code>int</code> es una división entera y da 8, así que el resultado ya es 8 antes de convertirse en <code>double</code>."
+  />
+</Ejercicios>

@@ -5,7 +5,7 @@ seccion: clases-y-objetos
 tema: reto
 minutos: 12
 reto: true
-resumen: 'Reto de la sección 6: clases, objetos y referencias, propiedades, constructores, init y required, static y acceso.'
+resumen: 'Reto de la sección 6: clases, objetos y referencias, propiedades, constructores, init y required, static, acceso y espacios de nombres.'
 intro: 'Diseñar una clase es decidir qué sabe, qué hace y qué deja ver. Estos casos piden diseñar una, y entender exactamente qué pasa con sus objetos en la memoria.'
 ---
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
@@ -46,5 +46,12 @@ import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.ast
     enunciado="Completa la clase <code>Cuenta</code>: el saldo solo se lee desde afuera, <code>Depositar</code> rechaza montos que no sean positivos y <code>Retirar</code> devuelve <code>false</code> si no alcanza el saldo."
     explicacion="<code>{ get; private set; }</code> deja leer el saldo pero no escribirlo desde afuera. La validación va en cada método."
     pistas={['<code>public decimal Saldo { get; private set; }</code>', 'Para el monto inválido: <code>ArgumentOutOfRangeException.ThrowIfNegativeOrZero(monto);</code>']}
+  />
+  <Opciones
+    id="reto6-espacios"
+    pregunta="Un archivo importa <code>Tienda.Inventario</code> y <code>Tienda.Pedidos</code>, y los dos tienen una clase <code>Producto</code>. ¿Qué pasa al escribir <code>new Producto()</code>?"
+    opciones={['Usa el del primer <code>using</code>', 'Usa el del último <code>using</code>', 'Error CS0104: referencia ambigua. Se arregla con el nombre completo o un alias', 'Crea los dos']}
+    correcta={2}
+    explicacion="El orden de los <code>using</code> no importa: si un nombre corto coincide en dos espacios importados, el compilador no elige. <code>Tienda.Inventario.Producto</code> o <code>using Producto = Tienda.Inventario.Producto;</code> lo resuelven."
   />
 </Ejercicios>

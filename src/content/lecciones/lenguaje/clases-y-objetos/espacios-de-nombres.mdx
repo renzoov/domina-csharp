@@ -1,0 +1,89 @@
+---
+titulo: 'Espacios de nombres, `using` y `file`'
+linea: lenguaje
+seccion: clases-y-objetos
+tema: espacios-de-nombres
+minutos: 9
+resumen: 'Cómo se organizan los tipos de un proyecto: namespace de bloque y de archivo, la convención carpeta = espacio de nombres, using, using static, alias (también de tuplas), global using y los usings implícitos, los nombres ambiguos y global::, y el modificador file.'
+intro: 'Con diez clases alcanza un archivo. Con cien, dos se van a llamar <code>Producto</code>. Los espacios de nombres le dan a cada tipo un apellido, y <code>using</code> te deja llamarlo por su nombre de pila cuando no hay confusión.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Detective from '../../../../components/ejercicios/Detective.astro';
+
+## Un apellido para cada tipo
+
+Todo tipo vive en un espacio de nombres (*namespace*). Su nombre completo es el espacio más el nombre: `Tienda.Pedidos.Pedido`, `System.Collections.Generic.List<T>`. Los puntos no son carpetas de verdad: son solo parte del nombre, una forma de agrupar.
+
+<Ejemplo id="6/espacios-de-nombres" />
+
+En un archivo con instrucciones de nivel superior, como este, los espacios se declaran **con llaves**. En un proyecto normal, cada archivo tiene un solo espacio de nombres, y se escribe sin llaves y sin sangría, **para todo el archivo** (C# 10):
+
+```csharp
+namespace Tienda.Pedidos;
+
+public record Pedido(int Numero);
+public class Carrito { /* … */ }
+```
+
+La convención es que el espacio de nombres siga las carpetas: `src/Tienda/Pedidos/Carrito.cs` declara `namespace Tienda.Pedidos;`. El compilador no lo exige, pero los editores lo proponen y lo avisan si no coincide.
+
+## Las formas de `using`
+
+| Escribes | Qué hace |
+|---|---|
+| `using Tienda.Pedidos;` | Usar los tipos de ese espacio por su nombre corto |
+| `using static System.Math;` | Usar los miembros estáticos sin el nombre de la clase: `Sqrt(16)` en vez de `Math.Sqrt(16)` |
+| `using Inv = Tienda.Inventario;` | Un alias para un espacio: `Inv.Producto` |
+| `using Coordenada = (double X, double Y);` | Un alias para cualquier tipo, también tuplas y arreglos (C# 12) |
+| `global using System.Text.Json;` | Un `using` que vale en **todos** los archivos del proyecto |
+
+Los `using` van arriba de todo, antes de cualquier otra cosa del archivo. Un `using` normal solo vale en su archivo; por eso existe `global using`, que se suele juntar en un archivo `GlobalUsings.cs`.
+
+Los **usings implícitos** del proyecto (los que viste en «Proyectos, soluciones y la CLI») son justamente eso: al compilar, el SDK genera un archivo con siete `global using` en la carpeta `obj/`.
+
+## Cuando dos tipos se llaman igual
+
+<Detective
+  id="esp-ambiguo"
+  ejemplo="6/espacios-ambiguo"
+  pregunta="Dos espacios de nombres importados tienen un <code>Producto</code>. ¿Cómo se arregla?"
+  opciones={['Renombrar uno de los dos tipos: no pueden existir dos <code>Producto</code>', 'Escribir el nombre completo, <code>new Tienda.Inventario.Producto(\"Café\")</code>, o un alias: <code>using Producto = Tienda.Inventario.Producto;</code>', 'Cambiar el orden de los <code>using</code>: gana el último', 'Agregar <code>global using</code>']}
+  correcta={1}
+  explicacion="Los dos tipos pueden existir: tienen nombres completos distintos. El problema es solo el nombre corto. Con el nombre completo o un alias le dices al compilador cuál quieres. El orden de los <code>using</code> no importa."
+/>
+
+Si un nombre tuyo tapa uno de .NET (por ejemplo, tienes tu propia clase `System` o un espacio `Tienda.System`), `global::System.Console` empieza a buscar desde la raíz, sin confusión. Lo vas a ver sobre todo en código generado por herramientas.
+
+## `file`: solo en este archivo
+
+`public`, `internal` y `private` dicen quién puede usar un tipo. `file` (C# 11) es todavía más chico: el tipo existe **solo dentro de su archivo**. Otro archivo del mismo proyecto puede tener su propio `Formato` sin chocar con el del ejemplo.
+
+Sirve para ayudantes que no le importan a nadie más. Y es lo que usan los generadores de código (sección 21): agregan sus tipos internos con `file`, así nunca chocan con los tuyos.
+
+<Nota titulo="Un espacio de nombres no es un permiso">
+  Que un tipo esté en <code>Tienda.Interno</code> no lo esconde: cualquiera puede escribir <code>using Tienda.Interno;</code>. Para que no se use desde afuera, lo que cuenta son los modificadores: <code>internal</code> (solo este proyecto), <code>file</code> (solo este archivo) o <code>private</code> (solo el tipo que lo contiene).
+</Nota>
+
+<BajoElCapo titulo="En el ensamblado, el espacio de nombres es parte del nombre" mas="/por-dentro/el-ensamblado/que-hay-dentro-de-un-dll">
+  En la tabla de tipos de un <code>.dll</code>, cada tipo tiene dos textos: su espacio de nombres y su nombre. No hay una tabla de espacios de nombres: existen solo porque algún tipo los nombra. Los <code>using</code> ni siquiera llegan al ensamblado: el compilador los usa para encontrar cada tipo y escribe siempre su nombre completo. Y un tipo <code>file</code> recibe un nombre inventado, con <code>&lt;</code> y una huella del archivo, para que no choque con nada.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="esp-predice"
+    ejemplo="6/espacios-de-nombres"
+    explicacion="El <code>using</code> deja escribir <code>Pedido</code> a secas, y el alias <code>Inv</code> llega a <code>Producto</code>. <code>FullName</code> muestra el nombre completo. Con <code>using static System.Math</code>, <code>Max(3, 9) + Sqrt(16)</code> es 9 + 4. El alias de tupla es una tupla común: la hipotenusa de 3 y 4 es 5."
+  />
+  <Opciones
+    id="esp-global"
+    pregunta="Usas <code>System.Text.Json</code> en treinta archivos del proyecto. ¿Qué es lo más prolijo?"
+    opciones={['Un <code>using System.Text.Json;</code> en cada archivo', 'Un <code>global using System.Text.Json;</code> en un solo archivo', 'Escribir siempre <code>System.Text.Json.JsonSerializer</code>', 'Mover todo a un solo archivo']}
+    correcta={1}
+    explicacion="Un <code>global using</code> vale para todos los archivos del proyecto. Se suelen juntar en <code>GlobalUsings.cs</code> para encontrarlos fácil."
+  />
+</Ejercicios>

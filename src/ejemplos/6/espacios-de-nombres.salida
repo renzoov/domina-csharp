@@ -1,0 +1,6 @@
+Pedido { Numero = 7 }
+Producto { Nombre = Café }
+Tienda.Pedidos.Pedido
+13
+5
+[listo]

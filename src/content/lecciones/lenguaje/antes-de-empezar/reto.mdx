@@ -5,7 +5,7 @@ seccion: antes-de-empezar
 tema: reto
 minutos: 10
 reto: true
-resumen: 'Reto de la sección 0: C# y .NET, el SDK, la CLI dotnet y leer errores del compilador.'
+resumen: 'Reto de la sección 0: C# y .NET, el SDK, la CLI dotnet, leer errores del compilador y depurar.'
 intro: 'Ya sabes qué es C#, qué es .NET, cómo se crea y se ejecuta un programa y cómo leer lo que te dice el compilador. Estos casos lo ponen todo junto.'
 ---
 import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
@@ -56,5 +56,12 @@ import Autoevaluacion from '../../../../components/ejercicios/Autoevaluacion.ast
     enunciado="Este programa tiene cuatro errores. Arréglalos para que escriba la tarjeta del lenguaje."
     explicacion="Faltaba un <code>;</code>, <code>2000</code> va sin comillas en un <code>int</code>, el método es <code>WriteLine</code> (con L mayúscula) y la variable es <code>pais</code>, en minúscula."
     pistas={['Arregla un error, mira cuál aparece después y sigue.', 'Revisa las mayúsculas de cada nombre: de métodos y de variables.']}
+  />
+  <Opciones
+    id="reto0-depurar"
+    pregunta="Tu programa compila, pero dice que 7 + 8 + 10 dividido 3 es 8. ¿Qué es lo primero que haces?"
+    opciones={['Leer el error del compilador', 'Poner un punto de interrupción en la división y mirar los valores y sus tipos', 'Reinstalar el SDK', 'Cambiar <code>int</code> por <code>var</code> en todas partes']}
+    correcta={1}
+    explicacion="No hay error de compilación: el programa hace algo distinto de lo que esperabas. El depurador (o un rastro con <code>Console.WriteLine</code>) muestra que la suma es 25 y la cantidad 3, las dos <code>int</code>: la división es entera."
   />
 </Ejercicios>

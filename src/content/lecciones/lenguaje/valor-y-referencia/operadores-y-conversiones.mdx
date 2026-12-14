@@ -1,0 +1,87 @@
+---
+titulo: Operadores y conversiones propios
+linea: lenguaje
+seccion: valor-y-referencia
+tema: operadores-y-conversiones
+minutos: 10
+resumen: 'Darle a tus tipos los operadores de siempre: sobrecargar +, -, * y los relacionales, conversiones implicit y explicit (y por qué las implícitas son peligrosas), y los += y ++ propios de C# 14, que modifican el mismo objeto.'
+intro: 'Si <code>decimal</code> se suma con <code>+</code>, ¿por qué tu <code>Dinero</code> tendría que sumarse con <code>.Sumar(…)</code>? C# te deja definir qué significan los operadores para tus tipos, y cómo se convierten en otros. Bien usado, el código se lee como una fórmula; mal usado, nadie entiende qué hace un <code>+</code>.'
+---
+import Ejemplo from '../../../../components/Ejemplo.astro';
+import Nota from '../../../../components/Nota.astro';
+import BajoElCapo from '../../../../components/BajoElCapo.astro';
+import Ejercicios from '../../../../components/ejercicios/Ejercicios.astro';
+import Opciones from '../../../../components/ejercicios/Opciones.astro';
+import PrediceSalida from '../../../../components/ejercicios/PrediceSalida.astro';
+import Laboratorio from '../../../../components/ejercicios/Laboratorio.astro';
+
+## Sobrecargar un operador
+
+Un operador es un método `public static` con un nombre especial: `operator +`, `operator *`, `operator -`… Al menos uno de sus parámetros tiene que ser del tipo que lo declara.
+
+<Ejemplo id="8/operadores" />
+
+- `+` recibe dos `Dinero` y devuelve uno nuevo. Si las monedas no coinciden, lanza: sumar dólares con euros no tiene un resultado razonable.
+- `*` recibe un `Dinero` y un `decimal`: los dos lados no tienen que ser del mismo tipo.
+- `-` con un solo parámetro es el **unario** (cambiar el signo); con dos, la resta. Son dos operadores distintos.
+- `==` ya lo genera el `record struct`. En un tipo propio, si defines `==` tienes que definir `!=`; lo mismo con `<` y `>`, y con `<=` y `>=`.
+
+Una vez definido `+`, `total += envio` funciona solo: el compilador lo escribe como `total = total + envio`.
+
+| Se pueden sobrecargar | No se pueden |
+|---|---|
+| `+ - * / %`, los unarios `+ - ! ~ ++ --` | `=`, `.`, `?:`, `??`, `new`, `is`, `as` |
+| `== != < > <= >=` (de a pares) | `&&` y `\|\|` (salen de `&`, `\|`, `true` y `false`) |
+| `& \| ^ << >> >>>` | `[]`: para eso están los indexadores |
+| `true` y `false`, y versiones `checked` (C# 11) | |
+
+<Nota titulo="Un operador tiene que ser obvio" tipo="cuidado">
+  Sobrecarga un operador solo si su significado es el que cualquiera imaginaría: sumar dinero, multiplicar vectores, comparar fechas. Si tienes que explicar qué hace el <code>+</code> de tu tipo, es un método con nombre: <code>Agregar</code>, <code>Combinar</code>, <code>Unir</code>.
+</Nota>
+
+## Conversiones: `implicit` y `explicit`
+
+También puedes definir cómo se convierte tu tipo en otro, y otro en el tuyo:
+
+<Ejemplo id="8/conversiones-propias" />
+
+- Una conversión `implicit` ocurre sola, sin pedirla. Úsala solo si **no se pierde nada y no puede fallar**: un número de grados es un `Celsius` sin más.
+- Una conversión `explicit` se pide con un cast: `(Fahrenheit)hoy`. Úsala cuando hay una cuenta, se puede perder precisión o puede fallar. Es la misma regla de `int` a `long` (implícita) y de `double` a `int` (explícita, porque pierde los decimales).
+
+La última línea muestra el peligro de las implícitas. `Console.WriteLine` tiene una versión que recibe un `double`, y como `Celsius` se convierte solo en `double`, el compilador la elige antes que la de `object`: se escribe `25`, sin tu `ToString`. Cuantas más conversiones implícitas tiene un tipo, más lugares hay donde el compilador elige algo que no esperabas.
+
+## `+=` y `++` propios (C# 14)
+
+Hasta C# 13, `a += b` siempre era `a = a + b`: se crea un objeto nuevo y se reemplaza el viejo. Para un valor chico como `Dinero` está perfecto. Para una colección o un búfer grande, crear una copia entera en cada `+=` es un desperdicio.
+
+Desde C# 14 puedes definir `+=`, `-=`, `++` y los demás como métodos **de instancia** que modifican el mismo objeto:
+
+<Ejemplo id="8/asignacion-compuesta" />
+
+No son `static` ni devuelven nada: se aplican sobre `this`. Si un tipo define los dos, `+` sigue creando uno nuevo y `+=` modifica el existente.
+
+<BajoElCapo titulo="Un operador es un método con otro nombre" mas="/por-dentro/el-ensamblado/leer-il-de-verdad">
+  En el ensamblado no hay ningún operador: <code>operator +</code> se compila como un método estático llamado <code>op_Addition</code>, y <code>precio + envio</code> como una llamada a ese método. <code>implicit</code> es <code>op_Implicit</code>, <code>explicit</code> es <code>op_Explicit</code>, y el <code>+=</code> de C# 14 es <code>op_AdditionAssignment</code>. Por eso otros lenguajes de .NET pueden usar tus operadores aunque no tengan esa sintaxis: les alcanza con llamar al método.
+</BajoElCapo>
+
+<Ejercicios>
+  <PrediceSalida
+    id="ope-predice"
+    ejemplo="8/operadores"
+    explicacion="<code>+</code> suma los montos (25.00 USD), <code>*</code> lo triplica, el <code>-</code> unario cambia el signo. <code>precio &gt; envio</code> usa la resta: 14.98 es mayor que cero. El <code>==</code> generado por el record compara contenido, y sumar monedas distintas lanza la excepción, que se atrapa y se escribe."
+  />
+  <Opciones
+    id="ope-implicita"
+    pregunta="Tienes <code>record struct Porcentaje(double Valor)</code>, que solo admite valores entre 0 y 100. ¿Cómo defines la conversión desde <code>double</code>?"
+    opciones={['<code>implicit</code>: es más cómodo escribir <code>Porcentaje p = 50;</code>', '<code>explicit</code>: puede fallar (si el número está fuera de rango), así que hay que pedirla a propósito', 'No se puede convertir a un record', 'Con un <code>operator =</code>']}
+    correcta={1}
+    explicacion="Una conversión que puede fallar o perder información tiene que ser explícita: quien escribe <code>(Porcentaje)x</code> sabe que ahí puede saltar una excepción. Una implícita que lanza sorprende en lugares donde nadie ve una conversión."
+  />
+  <Laboratorio
+    id="ope-lab"
+    ejemplo="8/lab-vector"
+    enunciado="Declara <code>Vector</code> como un <code>readonly record struct</code> con <code>X</code> e <code>Y</code>, y los operadores <code>+</code> (dos vectores), <code>*</code> (un vector por un <code>int</code>) y <code>-</code> unario."
+    explicacion="Cada operador es un método <code>public static</code> que devuelve un <code>Vector</code> nuevo. El <code>ToString</code> lo genera el record."
+    pistas={['<code>public static Vector operator +(Vector a, Vector b) =&gt; new(a.X + b.X, a.Y + b.Y);</code>', 'El unario tiene un solo parámetro: <code>operator -(Vector v)</code>.']}
+  />
+</Ejercicios>

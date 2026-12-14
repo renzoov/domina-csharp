@@ -77,7 +77,7 @@ Hay problemas que el compilador no puede ver, porque dependen de los valores que
 
 <Ejemplo id="0/excepcion" />
 
-Este programa compila perfectamente, pero el arreglo tiene tres notas (posiciones 0, 1 y 2) y se pide la posición 3. Al llegar a esa línea, el programa se detiene con una `IndexOutOfRangeException`. Las líneas anteriores sí se ejecutaron; las siguientes, no. Las excepciones tienen su propia sección, la [5](/lenguaje#errores-y-excepciones).
+Este programa compila perfectamente, pero el arreglo tiene tres notas (posiciones 0, 1 y 2) y se pide la posición 3. Al llegar a esa línea, el programa se detiene con una `IndexOutOfRangeException`. Las líneas anteriores sí se ejecutaron; las siguientes, no. Las excepciones tienen su propia sección, la [5](/lenguaje#errores-y-excepciones). Y hay errores todavía más callados, que ni siquiera lanzan nada: el programa termina normal con un resultado equivocado. Para esos está el depurador, en la [lección siguiente](/lenguaje/antes-de-empezar/depurar).
 
 <Nota titulo="Un método para cualquier error">
   1) Lee el mensaje completo, despacio. 2) Ve a la línea y columna que indica. 3) Mira también la línea anterior: muchas veces el problema empezó ahí. 4) Arregla solo el primer error y vuelve a compilar. 5) Si no lo entiendes, busca el código CS####.
