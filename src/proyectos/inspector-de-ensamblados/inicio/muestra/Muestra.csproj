@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- La biblioteca que vas a inspeccionar. Compílala en Debug y en Release y compara su IL. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.2.3</Version>
+  </PropertyGroup>
+
+</Project>

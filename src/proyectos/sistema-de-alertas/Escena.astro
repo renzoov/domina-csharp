@@ -1,0 +1,64 @@
+---
+// El dibujo del diseño «escena»: cada pieza con data-paso="N" se enciende al superar el paso N
+// (src/scripts/proyecto.ts le pone .hecho, .actual o .mal).
+---
+<div class="alertas">
+  <div class="pieza sensor" data-paso="1">
+    <span class="icono">🌡</span>
+    <b>cocina</b>
+    <span class="valor">31.5°</span>
+    <code>Midio?.Invoke(…)</code>
+  </div>
+
+  <div class="cable" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="subs">
+    <div class="pieza sub" data-paso="2">
+      <code class="filtro">l =&gt; l.Valor &gt; 30</code>
+      <span>⚠ ALERTA cocina: 31.5</span>
+    </div>
+    <div class="pieza sub niveles" data-paso="3">
+      <code class="filtro">Niveles([10, 20, 30])</code>
+      <span class="barras"><i class="si">&gt;10</i><i class="si">&gt;20</i><i class="si">&gt;30</i></span>
+    </div>
+    <div class="pieza sub baja" data-paso="4">
+      <code class="filtro">registro.Dispose()</code>
+      <span>dado de baja: ya no recibe</span>
+    </div>
+    <div class="pieza sub falla" data-paso="5">
+      <code class="filtro">{"try { s(lectura); } catch …"}</code>
+      <span>✗ «sin papel» · los demás igual se enteran</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .alertas { display: grid; grid-template-columns: 170px 70px 1fr; align-items: center; gap: 6px; max-width: 760px; margin-inline: auto; font-family: var(--mono); }
+  .pieza { opacity: .35; border: 1.5px dashed var(--texto-3); border-radius: 8px; transition: opacity .4s ease, border-color .4s ease, box-shadow .4s ease; }
+  .pieza.actual { opacity: 1; border-color: var(--l2); box-shadow: 0 0 14px -4px var(--l2); animation: latido 1.6s ease-in-out infinite; }
+  .pieza.hecho { opacity: 1; border-style: solid; border-color: var(--acento); box-shadow: 0 0 14px -6px var(--acento); }
+  .pieza.mal { opacity: 1; border-color: var(--mal); box-shadow: 0 0 14px -4px var(--mal); animation: temblor .4s ease 1; }
+
+  .sensor { display: grid; justify-items: center; gap: 4px; padding: 14px 10px; background: rgb(0 0 0 / .25); text-align: center; }
+  .icono { font-size: 2rem; }
+  .sensor b { font: 700 .95rem var(--cuerpo); color: var(--texto); }
+  .valor { font: 700 1.3rem var(--mono); color: var(--l2); }
+  .sensor code { font-size: .66rem; color: var(--texto-3); }
+
+  .cable { display: grid; gap: 22px; }
+  .cable i { display: block; height: 2px; background: repeating-linear-gradient(90deg, var(--acento) 0 6px, transparent 6px 11px); background-size: 22px 2px; animation: fluye 1s linear infinite; }
+
+  .subs { display: grid; gap: 8px; }
+  .sub { display: grid; gap: 3px; padding: 7px 10px; background: var(--superficie-2); font-size: .74rem; color: var(--texto-2); }
+  .filtro { font-size: .7rem; color: var(--lila); }
+  .barras { display: flex; gap: 4px; }
+  .barras i { font-style: normal; padding: 1px 6px; border-radius: 3px; background: color-mix(in srgb, var(--ok) 25%, transparent); color: var(--ok); }
+  .baja span { text-decoration: line-through; color: var(--texto-3); }
+  .falla span { color: var(--mal); }
+
+  @keyframes latido { 50% { box-shadow: 0 0 22px -2px var(--l2); } }
+  @keyframes temblor { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  @keyframes fluye { to { background-position: 22px 0; } }
+  @media (max-width: 560px) { .alertas { grid-template-columns: 1fr; } .cable { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .pieza.actual, .pieza.mal, .cable i { animation: none; } }
+</style>

@@ -1,0 +1,345 @@
+---
+// Página de un proyecto descargable: el .zip se resuelve en la computadora con `dotnet test`.
+// La parte de abajo es igual en todos los diseños: las tareas (que el alumno marca a mano), los
+// comandos, la solución detrás de un aviso y «Lo terminé». Lo que cambia es la portada:
+//   ficha-descarga  qué vas a construir, un botón grande y la lista de tareas al lado
+//   terminal        la salida de `dotnet test`, que pasa de rojo a verde con las tareas marcadas
+//   explorador      el árbol de la solución, con los archivos por completar
+//   escena          el dibujo del programa (src/proyectos/<slug>/Escena.astro), que se enciende con las tareas
+//   caratula        como la caja de un juego: el frente con el dibujo y el dorso con lo que trae
+//   tablero         los números del proyecto en recuadros y el avance en segmentos
+// El comportamiento está en src/scripts/descarga.ts.
+import type { GuiaDescarga } from '../../proyectos/tipos';
+
+export type DisenoDescarga = 'ficha-descarga' | 'terminal' | 'explorador' | 'escena' | 'caratula' | 'tablero';
+
+interface Props {
+  slug: string;
+  titulo: string;
+  nivel: string;
+  horas: string;
+  diseno: DisenoDescarga;
+  guia: GuiaDescarga;
+  /** Los archivos de la solución, con / y si tienen algún TODO */
+  archivos: { ruta: string; porCompletar: boolean }[];
+  /** Los nombres de las pruebas de cada clase (DisplayName) */
+  pruebas: Record<string, string[]>;
+  /** Cuántas pruebas corre `dotnet test` (un [Theory] cuenta una vez por caso) */
+  totalPruebas: number;
+  /** Tamaño de los .zip, en KB */
+  kb: number;
+  kbSolucion: number;
+  /** Si el proyecto tiene Escena.astro (Astro.slots.has da true aunque el slot llegue vacío) */
+  conEscena: boolean;
+}
+const { slug, titulo, nivel, horas, diseno, guia, archivos, pruebas, totalPruebas: total, kb, kbSolucion, conEscena } = Astro.props;
+const tareas = guia.tareas;
+const lineasTerminal = tareas.reduce((s, t) => s + (pruebas[t.pruebas]?.length ?? 0), 0);
+const porCompletar = archivos.filter((a) => a.porCompletar).length;
+const zip = `${slug}.zip`;
+const tareaDe = (ruta: string) => tareas.findIndex((t) => t.archivo === ruta);
+const tieneEscena = conEscena;
+const nivelTexto = nivel === 'final' ? 'Proyecto final' : 'Avanzado';
+
+// El árbol: cada carpeta una vez, antes de sus archivos.
+const filas: { nombre: string; nivel: number; dir: boolean; ruta?: string; porCompletar?: boolean }[] = [];
+const vistas = new Set<string>();
+for (const a of archivos) {
+  const partes = a.ruta.split('/');
+  partes.slice(0, -1).forEach((p, i) => {
+    const clave = partes.slice(0, i + 1).join('/');
+    if (!vistas.has(clave)) { vistas.add(clave); filas.push({ nombre: p, nivel: i, dir: true }); }
+  });
+  filas.push({ nombre: partes.at(-1)!, nivel: partes.length - 1, dir: false, ruta: a.ruta, porCompletar: a.porCompletar });
+}
+
+---
+<div class:list={['descarga', diseno]} data-descarga data-slug={slug} data-total={tareas.length}>
+
+  {/* ---------- Portadas ---------- */}
+  {diseno === 'ficha-descarga' && (
+    <section class="portada p-ficha">
+      <div>
+        <p class="intro" set:html={guia.intro} />
+        <a class="bajar grande" href={`/descargas/${zip}`} download>⬇ Descargar {zip} <small>{kb} KB</small></a>
+        <ol class="pasos-inicio">
+          <li>Descomprime y abre la carpeta en tu editor</li>
+          <li><code>dotnet test</code>: verás las pruebas en rojo</li>
+          <li>Completa los <code>TODO</code> hasta que todas pasen</li>
+        </ol>
+      </div>
+      <div class="caja">
+        <p class="g-et">Tareas · <span data-hechas>0</span> de {tareas.length}</p>
+        <ul class="mini">{tareas.map((t, i) => <li data-de-tarea={i}><a href={`#tarea-${i + 1}`}>{t.titulo}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {diseno === 'terminal' && (
+    <section class="portada p-terminal">
+      <pre class="term" aria-label="Lo que muestra dotnet test"><span class="pr">~/{slug} $</span> dotnet test{'\n'}{tareas.map((t, i) => (pruebas[t.pruebas] ?? []).map((n) => (
+        <span class="linea" data-de-tarea={i}>  <b class="r">Con error</b><b class="v">Correcto </b>  {n}{'\n'}</span>
+      )))}{'\n'}<span class="tot">Pruebas: {lineasTerminal} · Correctas: <span data-correctas>0</span> · Con error: <span data-con-error>{lineasTerminal}</span></span>{'\n'}<span class="pr">~/{slug} $</span> <span class="cursor">▌</span></pre>
+      <div>
+        <p class="intro" set:html={guia.intro} />
+        <a class="bajar grande" href={`/descargas/${zip}`} download>⬇ Descargar {zip} <small>{kb} KB</small></a>
+        <p class="sub">Necesitas: el SDK de .NET 11{guia.requisitos?.map((r) => ` · ${r}`)}</p>
+      </div>
+    </section>
+  )}
+
+  {diseno === 'explorador' && (
+    <section class="portada p-explorador">
+      <ul class="arbol" aria-label="Archivos de la solución">
+        <li class="raiz">{slug}/</li>
+        {filas.map((f) => {
+          const t = f.ruta ? tareaDe(f.ruta) : -1;
+          return (
+            <li class:list={{ dir: f.dir, todo: f.porCompletar }} style={`--n:${f.nivel + 1}`} data-de-tarea={t >= 0 ? t : undefined}>
+              {t >= 0 ? <a href={`#tarea-${t + 1}`}>{f.nombre}</a> : <span>{f.nombre}{f.dir && '/'}</span>}
+              {f.porCompletar && <small>TODO</small>}
+            </li>
+          );
+        })}
+      </ul>
+      <div>
+        <p class="intro" set:html={guia.intro} />
+        <p class="sub">{archivos.length} archivos · {porCompletar} por completar · {total} pruebas</p>
+        <a class="bajar grande" href={`/descargas/${zip}`} download>⬇ Descargar {zip} <small>{kb} KB</small></a>
+        <p class="sub">Los archivos marcados con <b class="todo-m">TODO</b> son los que vas a completar: haz clic en uno para ver su tarea.</p>
+      </div>
+    </section>
+  )}
+
+  {diseno === 'escena' && (
+    <section class="portada p-escena">
+      <div class="dibujo" data-escena aria-hidden="true"><slot name="escena" /></div>
+      <div>
+        <p class="intro" set:html={guia.intro} />
+        <a class="bajar grande" href={`/descargas/${zip}`} download>⬇ Descargar {zip} <small>{kb} KB</small></a>
+        <div class="etiquetas">{guia.aprender.map((a) => <span>{a}</span>)}</div>
+      </div>
+    </section>
+  )}
+
+  {diseno === 'caratula' && (
+    <section class="portada p-caratula">
+      <div class="frente">
+        <span class="sello">{nivelTexto}</span>
+        {tieneEscena ? <div class="dibujo chico" data-escena aria-hidden="true"><slot name="escena" /></div> : <div class="logo" aria-hidden="true">C#</div>}
+        <p class="f-titulo">{titulo}</p>
+      </div>
+      <div class="dorso">
+        <p class="intro" set:html={guia.intro} />
+        <p class="g-et">Vas a aprender</p>
+        <ul class="aprender">{guia.aprender.map((a) => <li>{a}</li>)}</ul>
+        <p class="sub">{tareas.length} tareas · {total} pruebas · {horas} · {kb} KB</p>
+        <a class="bajar grande" href={`/descargas/${zip}`} download>⬇ Descargar {zip}</a>
+      </div>
+    </section>
+  )}
+
+  {diseno === 'tablero' && (
+    <section class="portada p-tablero">
+      <div class="stat"><b>{horas}</b><span>tiempo estimado</span></div>
+      <div class="stat"><b>{total}</b><span>pruebas</span></div>
+      <div class="stat"><b>{porCompletar}</b><span>{porCompletar === 1 ? 'archivo' : 'archivos'} por completar</span></div>
+      <div class="stat ambar"><b>{kb} KB</b><span>el .zip</span></div>
+      <div class="centro">
+        <p class="intro" set:html={guia.intro} />
+        <a class="bajar grande" href={`/descargas/${zip}`} download>⬇ Descargar {zip}</a>
+      </div>
+      <div class="avance">
+        <p class="g-et">Tu avance</p>
+        <div class="segs">{tareas.map((_, i) => <i data-de-tarea={i}></i>)}</div>
+        <small><span data-hechas>0</span> de {tareas.length} tareas</small>
+      </div>
+    </section>
+  )}
+
+  {/* ---------- Igual en todos ---------- */}
+  <div class="cuerpo">
+    <section class="tareas" aria-labelledby={`t-${slug}`}>
+      <h2 id={`t-${slug}`}>Tareas</h2>
+      <p class="ayuda">Cada tarea tiene sus pruebas. Cuando se pongan en verde con <code>dotnet test</code>, márcala: tu avance se guarda en este navegador.</p>
+      <ol>
+        {tareas.map((t, i) => (
+          <li class="tarea" id={`tarea-${i + 1}`} data-de-tarea={i}>
+            <label class="marca">
+              <input type="checkbox" data-marcar={i} />
+              <span class="num">{i + 1}</span>
+              <span class="t-titulo">{t.titulo}</span>
+            </label>
+            <p class="archivo"><code>{t.archivo}</code> · prueba: <code>{t.pruebas}</code></p>
+            <p class="consigna" set:html={t.consigna} />
+            {(pruebas[t.pruebas]?.length ?? 0) > 0 && (
+              <ul class="nombres">{pruebas[t.pruebas].map((n) => <li>{n}</li>)}</ul>
+            )}
+            <details class="pistas">
+              <summary>Pistas ({t.pistas.length})</summary>
+              <ol>{t.pistas.map((p) => <li set:html={p} />)}</ol>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <aside class="lado">
+      <div class="bloque">
+        <p class="g-et">Para empezar</p>
+        <a class="bajar" href={`/descargas/${zip}`} download>⬇ Descargar {zip} <small>{kb} KB</small></a>
+        <p class="sub">Necesitas el SDK de .NET 11{guia.requisitos?.map((r) => ` y ${r}`)}.</p>
+        <dl class="comandos">
+          <dt><code>dotnet test</code></dt><dd>Corre las pruebas: al principio fallan casi todas</dd>
+          {guia.comandos?.map((c) => <Fragment><dt><code>{c.comando}</code></dt><dd>{c.para}</dd></Fragment>)}
+        </dl>
+      </div>
+      {guia.ejemplo && (
+        <div class="bloque">
+          <p class="g-et">Cómo se ve terminado</p>
+          <pre class="ejemplo">{guia.ejemplo}</pre>
+        </div>
+      )}
+      <div class="bloque">
+        <p class="g-et">Tu avance</p>
+        <div class="barra" aria-hidden="true"><span data-barra></span></div>
+        <p class="sub"><span data-hechas>0</span> de {tareas.length} tareas marcadas</p>
+        <button type="button" class="b1" data-termine>Lo terminé ✓</button>
+        <p class="hecho-msj" data-terminado hidden>✓ Proyecto terminado. ¡Bien hecho!</p>
+      </div>
+      <details class="bloque solucion">
+        <summary>Ver la solución</summary>
+        <p>Mírala cuando ya lo hayas intentado: comparar tu versión con otra es de lo que más enseña, pero copiarla antes no te deja nada.</p>
+        <a href={`/descargas/${slug}-solucion.zip`} download>⬇ Descargar la solución <small>{kbSolucion} KB</small></a>
+      </details>
+    </aside>
+  </div>
+</div>
+
+<script>
+  import { montarDescarga } from '../../scripts/descarga';
+  document.querySelectorAll<HTMLElement>('[data-descarga]').forEach(montarDescarga);
+</script>
+
+<style>
+  .descarga { margin-top: 8px; }
+  .g-et { margin: 0 0 6px; font: 600 .68rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--l3); }
+  .intro { margin: 0 0 12px; color: var(--texto-2); line-height: 1.65; max-width: 62ch; }
+  .intro :global(b) { color: var(--negrita); }
+  .sub { margin: 6px 0; font: 500 .78rem/1.5 var(--mono); color: var(--texto-3); }
+  .bajar { display: inline-flex; gap: 8px; align-items: baseline; padding: 9px 14px; border-radius: var(--radio-chico); background: var(--acento); color: var(--sobre-acento); font: 700 .88rem var(--cuerpo); text-decoration: none; }
+  .bajar:hover { filter: brightness(1.1); }
+  .bajar small { font-weight: 500; opacity: .75; }
+  .bajar.grande { padding: 13px 20px; font-size: 1rem; margin: 4px 0 10px; box-shadow: 0 8px 24px -12px var(--acento); }
+  .b1 { cursor: pointer; font: 700 .84rem var(--cuerpo); padding: 10px 14px; border-radius: var(--radio-chico); border: 0; background: var(--l2); color: #1a1205; }
+  .b1:hover { filter: brightness(1.08); }
+  .portada { margin-bottom: 28px; padding: 20px; border-radius: 10px; border: 1px solid var(--borde-fuerte); background: var(--superficie); }
+
+  /* Ficha de descarga */
+  .p-ficha { display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); gap: 24px; }
+  .pasos-inicio { margin: 6px 0 0; padding-left: 20px; color: var(--texto-2); display: grid; gap: 4px; }
+  .caja { padding: 14px; border-radius: 8px; background: var(--fondo); border: 1px solid var(--borde); }
+  .mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .mini li a { display: flex; gap: 8px; color: var(--texto-2); text-decoration: none; }
+  .mini li a::before { content: '☐'; color: var(--texto-3); }
+  .mini li.ok a { color: var(--texto-3); text-decoration: line-through; }
+  .mini li.ok a::before { content: '☑'; color: var(--ok); }
+
+  /* Terminal */
+  .p-terminal { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .term { margin: 0; padding: 14px 16px; border-radius: 8px; background: #07090c; border: 1px solid #2a2f38; font: .78rem/1.7 var(--mono); color: #c9ced8; overflow-x: auto; white-space: pre; }
+  .pr { color: var(--l3); }
+  .linea .r { color: var(--mal); font-weight: 600; } .linea .v { display: none; color: var(--ok); font-weight: 600; }
+  .linea.ok .r { display: none; } .linea.ok .v { display: inline; }
+  .tot { color: var(--texto); }
+  .cursor { animation: parpadeo 1s steps(1) infinite; color: var(--texto-2); }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+
+  /* Explorador */
+  .p-explorador { display: grid; grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr); gap: 24px; align-items: start; }
+  .arbol { list-style: none; margin: 0; padding: 10px 0; border-radius: 8px; background: #0b0d12; border: 1px solid var(--borde); font: .8rem/1.9 var(--mono); }
+  .arbol li { display: flex; gap: 8px; align-items: center; padding: 0 12px 0 calc(12px + var(--n, 0) * 16px); color: var(--texto-3); }
+  .arbol .raiz { color: var(--texto); font-weight: 600; }
+  .arbol .dir { color: var(--l3); }
+  .arbol .todo a { color: var(--l2); }
+  .arbol a { color: var(--texto-2); text-decoration: none; }
+  .arbol a:hover { text-decoration: underline; }
+  .arbol small, .todo-m { font: 700 .62rem var(--mono); padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--l2) 22%, transparent); color: var(--l2); }
+  .arbol li.ok small { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); }
+  .arbol li.ok small::before { content: '✓ '; }
+
+  /* Escena */
+  .p-escena { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 22px; align-items: center; background: radial-gradient(ellipse at 30% 50%, color-mix(in srgb, var(--acento) 12%, transparent), transparent 70%), var(--superficie); }
+  .dibujo > :global(*) { width: 100%; }
+  .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .etiquetas span { padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent); font: 500 .74rem var(--mono); color: var(--lila); }
+
+  /* Carátula */
+  .p-caratula { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+  .frente { position: relative; display: grid; align-content: center; justify-items: center; gap: 12px; min-height: 340px; padding: 30px 22px;
+    background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--acento) 35%, transparent), transparent 65%), linear-gradient(160deg, #1d1530, #0d0f15); }
+  .sello { position: absolute; top: 16px; left: 16px; transform: rotate(-6deg); padding: 4px 10px; border: 2px solid var(--l2); border-radius: 4px; font: 800 .72rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--l2); }
+  .logo { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 22px; border: 2px solid var(--acento); font: 800 2.6rem var(--titulo); color: var(--lila); box-shadow: 0 0 40px -8px var(--acento); }
+  .dibujo.chico { width: 100%; max-width: 420px; }
+  .f-titulo { margin: 0; text-align: center; font: 800 clamp(1.4rem, 3vw, 2rem)/1.1 var(--titulo); color: var(--texto); text-shadow: 0 2px 18px var(--acento); }
+  .dorso { padding: 24px; border-left: 1px dashed var(--borde-fuerte); }
+  .aprender { margin: 0 0 8px; padding-left: 18px; color: var(--texto-2); display: grid; gap: 3px; }
+
+  /* Tablero */
+  .p-tablero { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { display: grid; gap: 2px; padding: 14px; border-radius: 8px; background: var(--fondo); border: 1px solid var(--borde); }
+  .stat b { font: 800 1.6rem var(--titulo); color: var(--lila); }
+  .stat span { font: 500 .74rem var(--mono); color: var(--texto-3); }
+  .stat.ambar b { color: var(--l2); }
+  .centro { grid-column: 1 / 4; padding: 6px 4px; }
+  .avance { display: grid; align-content: center; gap: 8px; padding: 14px; border-radius: 8px; background: var(--fondo); border: 1px solid var(--borde); }
+  .avance small { color: var(--texto-3); font: 500 .74rem var(--mono); }
+  .segs { display: flex; gap: 4px; }
+  .segs i { flex: 1; height: 14px; border-radius: 3px; background: var(--superficie-2); transition: background .4s ease; }
+  .segs i.ok { background: linear-gradient(90deg, var(--acento), var(--l2)); }
+
+  /* ---------- Cuerpo ---------- */
+  .cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 330px); gap: 26px; align-items: start; }
+  .tareas h2 { margin: 0 0 4px; font: 700 1.4rem var(--titulo); color: var(--l2); }
+  .ayuda { margin: 0 0 14px; color: var(--texto-3); font-size: .9rem; }
+  .tareas > ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .tarea { padding: 14px 16px; border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde); scroll-margin-top: 90px; transition: border-color .3s ease; }
+  .tarea:target { border-color: var(--l2); box-shadow: 0 0 0 1px var(--l2); }
+  .tarea.ok { border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+  .marca { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  .marca input { width: 18px; height: 18px; accent-color: var(--ok); cursor: pointer; }
+  .num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; border: 1.5px solid var(--borde-fuerte); font: 700 .75rem var(--mono); color: var(--texto-2); }
+  .tarea.ok .num { background: var(--ok); border-color: var(--ok); color: #06210f; }
+  .t-titulo { font: 700 1.08rem var(--titulo); color: var(--texto); }
+  .tarea.ok .t-titulo { color: var(--texto-2); }
+  .archivo { margin: 6px 0 8px; font-size: .78rem; color: var(--texto-3); }
+  .consigna { margin: 0 0 8px; color: var(--texto-2); line-height: 1.6; }
+  .consigna :global(b) { color: var(--negrita); }
+  .nombres { margin: 0 0 8px; padding: 8px 12px 8px 28px; border-radius: 6px; background: var(--hundido); font: .76rem/1.7 var(--mono); color: var(--texto-3); }
+  .tarea.ok .nombres { color: color-mix(in srgb, var(--ok) 70%, var(--texto-3)); }
+  .pistas summary { cursor: pointer; color: var(--l2); font: 600 .84rem var(--cuerpo); }
+  .pistas ol { margin: 8px 0 0; padding-left: 20px; color: var(--texto-2); line-height: 1.6; display: grid; gap: 6px; }
+
+  .lado { display: grid; gap: 14px; position: sticky; top: 16px; min-width: 0; }
+  .tareas, .portada > * { min-width: 0; }
+  .bloque { min-width: 0; padding: 14px; border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde); }
+  .comandos { margin: 10px 0 0; display: grid; gap: 4px; }
+  .comandos dt code { font-size: .76rem; overflow-wrap: anywhere; }
+  .comandos dd { margin: 0 0 6px; font-size: .8rem; color: var(--texto-3); }
+  .ejemplo { margin: 0; padding: 10px; border-radius: 6px; background: #07090c; font: .72rem/1.6 var(--mono); color: #c9ced8; overflow-x: auto; }
+  .barra { height: 8px; border-radius: 4px; background: var(--hundido); overflow: hidden; }
+  .barra span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--acento), var(--ok)); transition: width .5s ease; }
+  .hecho-msj { margin: 8px 0 0; color: var(--ok); font-weight: 600; }
+  .solucion summary { cursor: pointer; font: 600 .9rem var(--cuerpo); color: var(--texto-2); }
+  .solucion p { color: var(--texto-3); font-size: .85rem; }
+  .solucion a { color: var(--l2); }
+
+  @media (max-width: 900px) {
+    .p-ficha, .p-terminal, .p-explorador, .p-escena, .p-caratula, .cuerpo { grid-template-columns: minmax(0, 1fr); }
+    .p-tablero { grid-template-columns: repeat(2, 1fr); }
+    .centro, .avance { grid-column: 1 / -1; }
+    .dorso { border-left: 0; border-top: 1px dashed var(--borde-fuerte); }
+    .lado { position: static; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+</style>

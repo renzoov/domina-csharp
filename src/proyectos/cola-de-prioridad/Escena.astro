@@ -1,0 +1,73 @@
+---
+// El dibujo del diseño «escena»: cada pieza con data-paso="N" se enciende al superar el paso N
+// (src/scripts/proyecto.ts le pone .hecho, .actual o .mal).
+// El montículo [1, 3, 2, 5, 4, 8, 9] como árbol: el padre de i está en (i - 1) / 2.
+const valores = [1, 3, 2, 5, 4, 8, 9];
+const pos = [[300, 70], [190, 135], [410, 135], [130, 200], [250, 200], [350, 200], [470, 200]];
+---
+<svg class="monticulo" viewBox="0 0 600 330" role="img" aria-label="Un montículo dibujado como árbol y guardado en una lista">
+  <g class="pieza" data-paso="1">
+    <rect x="150" y="6" width="300" height="34" rx="7" class="caja" />
+    <text x="300" y="28" class="t-tipo">ColaDePrioridad&lt;T&gt; where T : IComparable&lt;T&gt;</text>
+  </g>
+
+  <g class="pieza" data-paso="2">
+    {pos.slice(1).map(([x, y], i) => <line x1={pos[Math.floor(i / 2)][0]} y1={pos[Math.floor(i / 2)][1]} x2={x} y2={y} class="rama" />)}
+    {pos.map(([x, y], i) => <g><circle cx={x} cy={y} r="19" class="nodo" /><text x={x} y={y + 5} class="t-val">{valores[i]}</text></g>)}
+    <path d="M520 205 C 545 170, 545 150, 520 140" class="flecha" />
+    <text x="548" y="178" class="t-nota">subir</text>
+  </g>
+
+  <g class="pieza" data-paso="3">
+    <path d="M325 62 C 380 30, 430 40, 470 60" class="flecha" />
+    <text x="478" y="66" class="t-izq">Desencolar() → 1</text>
+    <text x="80" y="140" class="t-nota">bajar ↓</text>
+  </g>
+
+  <g class="pieza" data-paso="2">
+    {valores.map((v, i) => <g><rect x={90 + i * 60} y="250" width="54" height="34" rx="4" class="celda" /><text x={117 + i * 60} y="273" class="t-val">{v}</text><text x={117 + i * 60} y="300" class="t-indice">[{i}]</text></g>)}
+  </g>
+
+  <g class="pieza" data-paso="4">
+    <text x="20" y="326" class="t-izq">Tarea: Servidor caído (1) · Pagar luz (2)</text>
+  </g>
+  <g class="pieza" data-paso="5">
+    <text x="580" y="326" class="t-der">LosPrimeros(3) → 1, 2, 3</text>
+  </g>
+</svg>
+
+<style>
+  .monticulo { display: block; max-width: 760px; margin-inline: auto; font-family: var(--mono); }
+  text { text-anchor: middle; fill: var(--texto-3); font-size: 12px; }
+  .t-tipo { font-size: 12.5px; font-weight: 600; }
+  .t-val { font-size: 15px; font-weight: 700; }
+  .t-indice { font-size: 11px; }
+  .t-nota { font-size: 12px; font-style: italic; }
+  .t-izq { text-anchor: start; font-size: 13px; }
+  .t-der { text-anchor: end; font-size: 13px; }
+
+  .pieza { opacity: .35; transition: opacity .4s ease; }
+  .caja, .nodo, .celda { fill: transparent; stroke: var(--texto-3); stroke-width: 2; stroke-dasharray: 6 5; transition: fill .5s ease, stroke .5s ease; }
+  .rama { stroke: var(--texto-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .flecha { fill: none; stroke: var(--texto-3); stroke-width: 2; stroke-dasharray: 5 4; }
+
+  .pieza.actual { opacity: 1; }
+  .actual .caja, .actual .nodo, .actual .celda, .actual .flecha { stroke: var(--l2); animation: trazo 1.2s linear infinite; }
+  .actual .rama { stroke: var(--l2); }
+  .actual text { fill: var(--texto); }
+
+  .pieza.hecho { opacity: 1; }
+  .hecho .caja, .hecho .nodo, .hecho .celda { stroke: var(--acento); stroke-dasharray: none; fill: color-mix(in srgb, var(--acento) 22%, transparent); }
+  .hecho .rama, .hecho .flecha { stroke: var(--acento); stroke-dasharray: none; }
+  .hecho text { fill: var(--texto); }
+
+  .pieza.mal { animation: temblor .4s ease 1; }
+  .mal .caja, .mal .nodo, .mal .celda, .mal .flecha { stroke: var(--mal); fill: color-mix(in srgb, var(--mal) 14%, transparent); animation: none; }
+  .mal .rama { stroke: var(--mal); }
+  .mal .flecha { fill: none; }
+  .mal text { fill: var(--mal); }
+
+  @keyframes trazo { to { stroke-dashoffset: -22; } }
+  @keyframes temblor { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { .actual .caja, .actual .nodo, .actual .celda, .actual .flecha, .pieza.mal { animation: none; } }
+</style>

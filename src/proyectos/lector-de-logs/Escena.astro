@@ -1,0 +1,42 @@
+---
+// La carátula: una línea de log cortada en campos (sin copiarla), el arreglo prestado por el pool y
+// la memoria comparada. Cada pieza con data-paso="N" se enciende al marcar la tarea N.
+---
+<div class="logs">
+  <p class="linea">
+    <span class="f">2026-03-14T10:22:31Z</span>
+    <span class="pieza f" data-paso="1">ERROR</span>
+    <span class="f">GET</span>
+    <span class="pieza f" data-paso="3">/pagar</span>
+    <span class="pieza f" data-paso="2">500</span>
+    <span class="pieza f" data-paso="2">98ms</span>
+  </p>
+  <div class="pieza pool" data-paso="4">
+    <p class="et">ArrayPool&lt;char&gt; · prestado</p>
+    <div class="celdas">{Array.from({ length: 24 }, (_, i) => <i class:list={{ usada: i < 15 }}></i>)}</div>
+  </div>
+  <div class="pieza memoria" data-paso="5">
+    <p class="et">memoria por 10 000 líneas</p>
+    <p class="barra"><b style="width:100%"></b><span>Split · 4,5 MB</span></p>
+    <p class="barra tuya"><b style="width:1%"></b><span>Span · 853 B</span></p>
+  </div>
+</div>
+
+<style>
+  .logs { display: grid; gap: 12px; font-family: var(--mono); }
+  .pieza { opacity: .4; border: 1.5px dashed var(--texto-3); border-radius: 6px; transition: opacity .4s ease, border-color .4s ease, box-shadow .4s ease; }
+  .pieza.actual { opacity: 1; border-color: var(--l2); box-shadow: 0 0 14px -4px var(--l2); }
+  .pieza.hecho { opacity: 1; border-style: solid; border-color: var(--acento); box-shadow: 0 0 12px -6px var(--acento); }
+  .linea { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; font-size: .7rem; color: var(--texto-3); }
+  .f { padding: 2px 5px; border-radius: 4px; }
+  .linea .pieza { color: var(--texto); }
+  .et { margin: 0 0 6px; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lila); }
+  .pool, .memoria { padding: 8px 10px; background: rgb(0 0 0 / .3); }
+  .celdas { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
+  .celdas i { height: 12px; border-radius: 2px; background: var(--hundido); }
+  .celdas i.usada { background: color-mix(in srgb, var(--acento) 70%, transparent); }
+  .barra { position: relative; margin: 4px 0 0; height: 18px; border-radius: 4px; background: var(--hundido); overflow: hidden; }
+  .barra b { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--mal) 55%, transparent); }
+  .barra.tuya b { background: var(--ok); min-width: 3px; }
+  .barra span { position: relative; padding-left: 8px; font-size: .66rem; line-height: 18px; color: var(--texto); }
+</style>

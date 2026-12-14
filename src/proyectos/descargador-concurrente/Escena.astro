@@ -1,0 +1,42 @@
+---
+// El dibujo del diseño «escena»: cada pieza con data-paso="N" se enciende al marcar la tarea N
+// (src/scripts/descarga.ts le pone .hecho o .actual).
+const urls = ['/', '/blog', '/docs', '/api', '/tienda', '/ayuda'];
+---
+<div class="descargador">
+  <div class="pieza cola" data-paso="2">
+    <p class="et">urls</p>
+    {urls.map((u) => <span>{u}</span>)}
+  </div>
+  <div class="pieza carriles" data-paso="3">
+    <p class="et">SemaphoreSlim(3)</p>
+    {[0, 1, 2].map((i) => <div class="carril"><i style={`animation-delay:${i * -0.6}s`}></i></div>)}
+  </div>
+  <div class="resultados">
+    <p class="pieza r ok" data-paso="1"><b>✓</b> /blog · 200 · 18 KB</p>
+    <p class="pieza r re" data-paso="4"><b>↻</b> /api · 503 → 200</p>
+    <p class="pieza r tiempo" data-paso="5"><b>⏱</b> /tienda · Tiempo agotado</p>
+    <p class="pieza r cancel" data-paso="5"><b>■</b> Ctrl+C · cancelado</p>
+  </div>
+</div>
+
+<style>
+  .descargador { display: grid; grid-template-columns: 120px 1fr 1.2fr; gap: 14px; align-items: center; font-family: var(--mono); }
+  .pieza { opacity: .35; border: 1.5px dashed var(--texto-3); border-radius: 8px; transition: opacity .4s ease, border-color .4s ease, box-shadow .4s ease; }
+  .pieza.actual { opacity: 1; border-color: var(--l2); box-shadow: 0 0 14px -4px var(--l2); animation: latido 1.6s ease-in-out infinite; }
+  .pieza.hecho { opacity: 1; border-style: solid; border-color: var(--acento); box-shadow: 0 0 14px -6px var(--acento); }
+  .et { margin: 0 0 6px; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lila); }
+  .cola { display: grid; gap: 4px; padding: 10px; background: rgb(0 0 0 / .25); }
+  .cola span { padding: 2px 6px; border-radius: 4px; background: var(--superficie-2); font-size: .72rem; color: var(--texto-2); }
+  .carriles { display: grid; gap: 10px; padding: 12px; }
+  .carril { position: relative; height: 12px; border-radius: 6px; background: var(--hundido); overflow: hidden; }
+  .carril i { position: absolute; inset: 0 auto 0 0; width: 30%; border-radius: 6px; background: linear-gradient(90deg, var(--acento), var(--l2)); animation: baja 1.8s linear infinite; }
+  .resultados { display: grid; gap: 7px; }
+  .r { margin: 0; padding: 6px 10px; font-size: .74rem; color: var(--texto-2); background: var(--superficie-2); }
+  .r b { margin-right: 4px; }
+  .ok b { color: var(--ok); } .re b { color: var(--l3); } .tiempo b { color: var(--l2); } .cancel b { color: var(--mal); }
+  @keyframes baja { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+  @keyframes latido { 50% { box-shadow: 0 0 22px -2px var(--l2); } }
+  @media (max-width: 560px) { .descargador { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .pieza.actual, .carril i { animation: none; } }
+</style>

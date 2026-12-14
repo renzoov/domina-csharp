@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/LectorDeLogs/LectorDeLogs.csproj" />
+  <Project Path="tests/LectorDeLogs.Tests/LectorDeLogs.Tests.csproj" />
+  <Project Path="benchmarks/LectorDeLogs.Benchmarks/LectorDeLogs.Benchmarks.csproj" />
+</Solution>

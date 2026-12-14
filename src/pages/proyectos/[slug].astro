@@ -1,12 +1,13 @@
 ---
 // Página de un proyecto publicado: cabecera y, si su guía ya está escrita (src/proyectos/<slug>/),
-// el espacio de trabajo con el diseño que le toca. Los descargables llegarán con su propia página.
+// el espacio de trabajo con el diseño que le toca (navegador) o la página de descarga (descargable).
 import Base from '../../layouts/Base.astro';
 import Volver from '../../components/proyectos/Volver.astro';
 import EspacioProyecto from '../../components/proyectos/EspacioProyecto.astro';
+import Descargable, { type DisenoDescarga } from '../../components/proyectos/Descargable.astro';
 import { lineaDe, ruta, SLUG_RETO } from '../../data/temario';
 import { NIVELES, PROYECTOS, TIPOS, type Proyecto } from '../../data/proyectos';
-import type { GuiaProyecto } from '../../proyectos/tipos';
+import type { GuiaDescarga, GuiaProyecto } from '../../proyectos/tipos';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
 export function getStaticPaths() {
@@ -31,6 +32,31 @@ const fuente = (ruta: string) => {
   return f;
 };
 const diseno = p.diseno === 'banco' || p.diseno === 'ficha' || p.diseno === 'mision' ? p.diseno : p.diseno === 'escena' && Escena ? 'escena' : 'taller';
+// Descargables: la guía, los archivos de la solución (para el árbol y las pruebas) y el tamaño de los .zip.
+const descargas = import.meta.glob<GuiaDescarga>('/src/proyectos/*/descarga.ts', { eager: true, import: 'default' });
+const solucionDescarga = import.meta.glob<string>('/src/proyectos/*/inicio/**/*', { eager: true, query: '?raw', import: 'default' });
+const guiaDescarga = p.tipo === 'descargable' ? descargas[`/src/proyectos/${p.slug}/descarga.ts`] : undefined;
+// herramientas/descargables.mjs anota ahí el tamaño de los .zip al armarlos.
+const verificados = import.meta.glob<{ kb: number; kbSolucion: number; pruebas: number }>('/src/proyectos/*/verificado.json', { eager: true, import: 'default' });
+const descarga = guiaDescarga && (() => {
+  const prefijo = `/src/proyectos/${p.slug}/inicio/`;
+  const archivos = Object.entries(solucionDescarga).filter(([r]) => r.startsWith(prefijo)).map(([r, texto]) => ({ ruta: r.slice(prefijo.length), texto }))
+    .sort((a, b) => a.ruta.localeCompare(b.ruta));
+  const pruebas: Record<string, string[]> = {};
+  for (const a of archivos.filter((x) => x.ruta.startsWith('tests/') && x.ruta.endsWith('.cs')))
+    pruebas[a.ruta.split('/').at(-1)!.replace(/\.cs$/, '')] = [...a.texto.matchAll(/\[(?:Fact|Theory)\(DisplayName\s*=\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\"/g, '"'));
+  for (const t of guiaDescarga.tareas)
+    if (!pruebas[t.pruebas]?.length) throw new Error(`Proyecto ${p.slug}: la tarea «${t.titulo}» dice que la prueban «${t.pruebas}» y no hay pruebas con DisplayName en tests/**/${t.pruebas}.cs`);
+  return {
+    archivos: archivos.map((a) => ({ ruta: a.ruta, porCompletar: /\/\/ TODO\b/.test(a.texto) })),
+    pruebas,
+    totalPruebas: verificados[`/src/proyectos/${p.slug}/verificado.json`]?.pruebas ?? 0,
+    kb: verificados[`/src/proyectos/${p.slug}/verificado.json`]?.kb ?? 0,
+    kbSolucion: verificados[`/src/proyectos/${p.slug}/verificado.json`]?.kbSolucion ?? 0,
+  };
+})();
+const disenoDescarga = (['ficha-descarga', 'terminal', 'explorador', 'caratula', 'tablero'].includes(p.diseno) || (p.diseno === 'escena' && Escena)
+  ? p.diseno : 'ficha-descarga') as DisenoDescarga;
 const espacio = guia && p.tipo === 'navegador'
   ? { inicio: guia.archivos.map((a) => fuente(`inicio/${a.nombre}`)), pruebas: guia.pasos.map((_, i) => fuente(`pruebas/Paso${i + 1}.cs`)) }
   : null;
@@ -44,12 +70,15 @@ const espacio = guia && p.tipo === 'navegador'
       <li>{TIPOS[p.tipo]}</li>
       <li>~{p.horas}</li>
       {guia && <li>{guia.pasos.length} pasos</li>}
+      {guiaDescarga && <li>{guiaDescarga.tareas.length} tareas</li>}
       <li>Desde <a href={ruta(l.slug, s.slug, SLUG_RETO)}>la sección {s.n} · {s.titulo}</a></li>
       <li>Practica: {p.temas.join(', ')}</li>
     </ul>
     {guia && espacio
       ? <EspacioProyecto slug={p.slug} diseno={diseno} guia={guia} inicio={espacio.inicio} pruebas={espacio.pruebas}>{Escena && <Escena slot="escena" />}</EspacioProyecto>
-      : <p class="obras">La guía y el espacio de trabajo de este proyecto están en construcción.</p>}
+      : guiaDescarga && descarga
+        ? <Descargable slug={p.slug} titulo={p.titulo} nivel={p.nivel} horas={p.horas} diseno={disenoDescarga} guia={guiaDescarga} conEscena={!!Escena} {...descarga}>{Escena && <Escena slot="escena" />}</Descargable>
+        : <p class="obras">La guía y el espacio de trabajo de este proyecto están en construcción.</p>}
   </main>
 </Base>
 

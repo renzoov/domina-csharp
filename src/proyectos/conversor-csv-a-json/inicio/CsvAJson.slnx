@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/CsvAJson/CsvAJson.csproj" />
+  <Project Path="tests/CsvAJson.Tests/CsvAJson.Tests.csproj" />
+</Solution>

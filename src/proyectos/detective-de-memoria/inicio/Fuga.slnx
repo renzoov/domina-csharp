@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Fuga/Fuga.csproj" />
+  <Project Path="tests/Fuga.Tests/Fuga.Tests.csproj" />
+</Solution>

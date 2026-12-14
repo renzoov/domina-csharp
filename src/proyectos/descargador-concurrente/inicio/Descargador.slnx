@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Descargador/Descargador.csproj" />
+  <Project Path="tests/Descargador.Tests/Descargador.Tests.csproj" />
+</Solution>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Analizadores/Analizadores.csproj" />
+  <Project Path="tests/Analizadores.Tests/Analizadores.Tests.csproj" />
+  <Project Path="ejemplo/Ejemplo.csproj" />
+</Solution>

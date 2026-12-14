@@ -7,12 +7,13 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node herramientas/ejemplos.mjs --comprobar && node herramientas/proyectos.mjs && astro build && pagefind --site dist",
+    "build": "node herramientas/ejemplos.mjs --comprobar && node herramientas/proyectos.mjs && node herramientas/descargables.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
     "compilador": "node herramientas/compilador.mjs",
     "ejemplos": "node herramientas/ejemplos.mjs",
-    "proyectos": "node herramientas/proyectos.mjs"
+    "proyectos": "node herramientas/proyectos.mjs",
+    "descargables": "node herramientas/descargables.mjs --verificar"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",
